@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/uc2vO7opneScAaND3+quEmKh3b9KxNucZ/p+l7+nMY=' 'sha256-htlczm2Xg35m4PaJDRf82SjCuOSE1zf41xOHIXCo7e0='; style-src 'sha256-f2NCXoEFk5o3InIjTN2I5dDypSkIa7jmLpBPfDZJvgc='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/uc2vO7opneScAaND3+quEmKh3b9KxNucZ/p+l7+nMY=' 'sha256-7PVLfEAe883CNjicxs5wCZpzDadYdenAlWOYYouKqVw='; style-src 'sha256-rcJaHNpy/haiWAjgdknwp4KxJKX4tZUgt8zsXngViAs='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -191,8 +191,15 @@ a { color: var(--main); }
 .watchboard-guidance { color: var(--sub); margin: 6px 0 0; font-size: 14px; }
 .watchboard-guidance .source-link { min-height: 0; }
 .watchboard-footer { margin-top: 18px; padding-bottom: 20px; }
-.watchboard-footer h2 { margin-top: 12px; }
-.watchboard-footer ol { padding-inline-start: 2em; }
+.watchboard-sources { margin-top: 10px; border-top: 1px solid var(--rule); }
+.watchboard-sources summary {
+  min-height: 44px;
+  padding: 8px 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+.watchboard-sources ol { margin: 0; padding: 0; list-style: none; }
+.watchboard-source-number { font-variant-numeric: tabular-nums; }
 .watchboard-footer li:target { background: var(--active); }
 .watchboard-citation { color: var(--main); white-space: nowrap; font-size: 13px; }
 .news-headlines li:has(> .watchboard-citation) { display: flex; align-items: center; gap: 8px; padding-inline-end: 6px; }
@@ -200,32 +207,38 @@ a { color: var(--main); }
 
 /* 公開版の見張り板。ヘッダー・目次・日程表はMuse版の構成を引き継ぐ。 */
 .watchboard {
-  --bg: light-dark(#f2f6ef, #0c1710);
-  --surface: light-dark(#ffffff, #152419);
-  --active: light-dark(#e7efe0, #1c3020);
-  --text: light-dark(#17301d, #e4efe1);
-  --sub: light-dark(#47604d, #a7bfa6);
-  --main: light-dark(#155c9b, #9bcaf0);
-  --rule: light-dark(#cfdcc6, #2c4632);
-  --border: light-dark(#81987e, #799681);
-  --ok: light-dark(#216536, #8bd59d);
-  --on-ok: light-dark(#fff, #0c1710);
+  --paper: #f8faf5;
+  --ink: #17211b;
+  --green: #174f2d;
+  --bg: light-dark(color-mix(in srgb, var(--paper) 97%, var(--green)), var(--ink));
+  --surface: light-dark(var(--paper), color-mix(in srgb, var(--ink) 94%, var(--paper)));
+  --active: color-mix(in srgb, var(--green) 12%, var(--surface));
+  --text: light-dark(var(--ink), var(--paper));
+  --sub: color-mix(in srgb, var(--text) 78%, var(--bg));
+  --main: var(--ok);
+  --on-main: var(--on-ok);
+  --rule: color-mix(in srgb, var(--text) 20%, var(--bg));
+  --border: color-mix(in srgb, var(--text) 52%, var(--bg));
+  --ok: light-dark(var(--green), color-mix(in srgb, var(--paper) 75%, var(--green)));
+  --on-ok: light-dark(var(--paper), var(--ink));
+  --warn: var(--text);
+  --error: var(--text);
   --watchboard-heading: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", Georgia, serif;
 }
 .watchboard .site-header {
-  --text: #f3f8ef;
-  --sub: #d9e9d6;
-  --main: #efffdf;
-  --surface: #1b5031;
-  --active: #285e39;
-  --rule: #6c9476;
-  --border: #8ab092;
-  --ok: #c9f1b5;
-  --warn: #ffe6b2;
+  --text: var(--paper);
+  --sub: color-mix(in srgb, var(--paper) 88%, var(--green));
+  --main: var(--paper);
+  --surface: var(--green);
+  --active: color-mix(in srgb, var(--green) 88%, var(--paper));
+  --rule: color-mix(in srgb, var(--green) 60%, var(--paper));
+  --border: color-mix(in srgb, var(--green) 45%, var(--paper));
+  --ok: var(--paper);
+  --warn: var(--paper);
   max-width: none;
   padding: 4px max(16px, calc((100% - 1088px) / 2)) clamp(20px, 4vw, 38px);
   color: var(--text);
-  background: linear-gradient(145deg, #0d3d20 12%, #14532a 68%, #226c3d);
+  background: var(--green);
 }
 .watchboard .site-bar { margin-bottom: clamp(16px, 3vw, 32px); }
 .watchboard .theme-toggle { background: transparent; }
@@ -235,7 +248,6 @@ a { color: var(--main); }
   justify-items: start;
   gap: 5px;
 }
-.watchboard-name { margin: 0; color: var(--sub); font-size: 15px; font-weight: 700; letter-spacing: 0.1em; }
 .watchboard .hero-copy h1 {
   font: 700 clamp(31px, 6vw, 60px)/1.15 var(--watchboard-heading);
   letter-spacing: 0.01em;
@@ -275,7 +287,7 @@ a { color: var(--main); }
   border-radius: 12px;
   background: var(--surface);
 }
-.watchboard-overview-dates > h3, .watchboard-overview .card > h3, .watchboard-footer > h2 {
+.watchboard-overview-dates > h3, .watchboard-overview .card > h3, .watchboard-sources summary {
   font-family: var(--watchboard-heading);
   font-size: clamp(17px, 2.3vw, 22px);
 }
@@ -626,6 +638,7 @@ main > section > h2 {
     49% 69%, 52% 59%, 38% 54%, 24% 56%, 5% 49%, 1% 37%
   );
 }
+.watchboard .venue-diagram::before { background: color-mix(in srgb, var(--green) 22%, var(--surface)); }
 .venue-band { min-width: 0; padding: 6px; }
 .venue-band[data-band="central"] { margin-inline-start: 54%; margin-inline-end: 4%; }
 .venue-band[data-band="south"] { margin-inline-start: 33%; }
@@ -1617,38 +1630,49 @@ window.EXPO_DATA = {
   var viewingUnpublished = "観覧方法未発表";
   var watchboardSources = new Map();
 
+  function revealWatchboardSource(hash) {
+    var row = document.getElementById(hash);
+    if (!row) return;
+    var disclosure = row.closest("details");
+    if (disclosure) disclosure.open = true;
+    row.scrollIntoView({ block: "nearest" });
+  }
+
   function appendSource(target, url) {
     var source = watchboardSources.get(url);
     if (!source) return;
     var link = el("a", "watchboard-citation", "[" + source.number + "]");
     link.href = "#watchboard-source-" + source.number;
     link.setAttribute("aria-label", "出典 " + source.number + " " + source.label);
+    link.addEventListener("click", function () {
+      if (location.hash === link.hash) revealWatchboardSource(link.hash.slice(1));
+    });
     target.append(" ", link);
   }
 
   function setupWatchboard(sections) {
     var board = sections.watchboard;
     document.body.classList.add("watchboard");
-    function addSource(url, label, date, grade) {
+    function addSource(url, label, date) {
       if (safeUrl(url) && !watchboardSources.has(url)) {
         watchboardSources.set(url, {
           number: watchboardSources.size + 1, label: label || url,
-          date: date, grade: grade || "A"
+          date: date
         });
       }
     }
     Object.values(sections.survey.sources).forEach(function (source) {
-      addSource(source.url, source.label, source.published, source.grade);
+      addSource(source.url, source.label, source.published);
     });
     function scan(value) {
       if (!value || typeof value !== "object") return;
-      if (value.source_url) addSource(value.source_url, value.source_label || value.publisher || value.title, value.date, value.grade);
+      if (value.source_url) addSource(value.source_url, value.source_label || value.publisher || value.title, value.date);
       Object.values(value).forEach(scan);
     }
     scan(sections);
 
     var nav = el("nav", "watchboard-tabs");
-    nav.setAttribute("aria-label", "見張り板の入口");
+    nav.setAttribute("aria-label", "表示の切り替え");
     var publicView = el("a", "", "公開用");
     var volunteerView = el("a", "", "ボランティア");
     publicView.href = "#overview";
@@ -1659,7 +1683,6 @@ window.EXPO_DATA = {
     links.before(navigation);
     navigation.append(nav, links);
     document.querySelector(".hero-copy h1 a").href = "#overview";
-    document.querySelector(".hero-copy").prepend(el("p", "watchboard-name", "見張り板"));
     var overviewLink = el("a", "", "開催概要");
     overviewLink.href = "#overview";
     links.prepend(overviewLink);
@@ -1685,17 +1708,19 @@ window.EXPO_DATA = {
     document.querySelector(".site-header").appendChild(guidance());
     var footer = el("footer", "page-content watchboard-footer");
     footer.id = "watchboard-sources";
-    footer.append(guidance(), el("h2", "", "出典一覧"));
+    var disclosure = el("details", "watchboard-sources");
+    disclosure.appendChild(el("summary", "", "出典一覧"));
     var sourceList = el("ol");
     watchboardSources.forEach(function (source, url) {
       var row = el("li");
       row.id = "watchboard-source-" + source.number;
-      row.append(sourceLink(url, source.label), " ", source.grade);
+      row.append(el("span", "watchboard-source-number", "[" + source.number + "]"), " ", sourceLink(url, source.label));
       var published = dateTime(source.date);
       if (published) row.append(" · ", published);
       sourceList.appendChild(row);
     });
-    footer.appendChild(sourceList);
+    disclosure.appendChild(sourceList);
+    footer.append(guidance(), disclosure);
     document.querySelector("main").after(footer);
   }
 
@@ -2551,7 +2576,11 @@ window.EXPO_DATA = {
 
     function fromHash() {
       var hash = location.hash.slice(1);
-      if (hash === "main" || hash.startsWith("watchboard-source")) return;
+      if (hash === "main") return;
+      if (hash.startsWith("watchboard-source-")) {
+        revealWatchboardSource(hash);
+        return;
+      }
       var route = Object.hasOwn(sectionRoutes, hash) && sectionRoutes[hash];
       var id = route ? route[0] : hash;
       select(sections.some(function (section) { return section.id === id; }) ? id : initial);
