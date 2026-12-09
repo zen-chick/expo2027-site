@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oOQ/Sg/3slmRFxf/53dcW1kDRKss/0RvtQfTFRmVCvI=' 'sha256-ZF0VlFX1gLThofpTRaq4/2oAr9Cu1yLaj9npHIJ9s9U='; style-src 'sha256-XTnR8AqprpaKPUwGiJG7BdBl9RjFphdFbDoTIMBVUbU='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dakwVmOPdxajc+7j6YNx/ufBniVJoQ6fAkGAcgA65nY=' 'sha256-UHU5wyilzHlPJc3RkTrdLuHzAiTvneC0s3SG9qygY20='; style-src 'sha256-6hWvWR2ghfDz+IlnxeIeq2hyq18t3K7trlgzaHycPJw='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -322,19 +322,14 @@ a { color: var(--main); }
   padding: var(--row-block) var(--row-inset);
   border-bottom: 1px solid var(--rule);
 }
-.watchboard .volunteer-confirmed {
-  border-top: 1px solid var(--rule);
-}
 .watchboard .guide-entry h3 { margin: 0; }
-.watchboard .volunteer-confirmed h4 { margin: 0; font-size: 16px; }
 .volunteer-section-heading {
-  margin: 16px 0 0;
+  margin: 16px 0 8px;
   padding: 6px var(--row-inset);
   background: var(--section-band);
   color: var(--text);
   font-size: 15px;
 }
-.volunteer-section-heading:first-child { margin-top: 0; }
 .watchboard .guide-entry :is(.entry-date, .entry-status) { margin: 0; font-size: 13px; }
 .watchboard .guide-entry .note, .watchboard .survey-row > p { margin: 4px 0 0; }
 .watchboard .guide-entry .notice-confirm { margin-top: 6px; justify-self: start; }
@@ -424,6 +419,8 @@ a { color: var(--main); }
   --timeline-marker-style: dotted;
 }
 .watchboard-schedule .survey-elapsed { --timeline-date: light-dark(#85460b, #f0b269); }
+.volunteer-timeline .survey-undated { --timeline-date: var(--sub); }
+.volunteer-timeline .notice-confirm { margin-top: 4px; }
 .watchboard-schedule .survey-row:last-child { padding-bottom: 4px; }
 .watchboard-schedule .survey-row::before {
   content: "";
@@ -453,7 +450,8 @@ a { color: var(--main); }
   margin-bottom: 0;
   line-height: 1.35;
 }
-.watchboard-schedule .survey-row-heading h3 {
+.watchboard-schedule .survey-row-heading :is(h3, h4) {
+  margin: 0;
   font-size: 14px;
   line-height: 1.3;
 }
@@ -595,15 +593,6 @@ a { color: var(--main); }
 .watchboard .facility-progress :is(dt, dd) { padding: 6px var(--row-inset); }
 @media (min-width: 760px) {
   .watchboard-navigation { position: sticky; z-index: 2; top: 0; }
-  .watchboard #volunteer-board .guide-entry {
-    display: grid;
-    grid-template-columns: minmax(13rem, 27%) minmax(0, 1fr);
-    gap: 2px 16px;
-  }
-  .watchboard #volunteer-board .guide-entry > :not(.guide-entry-label) {
-    grid-column: 2;
-    margin-top: 0;
-  }
 }
 @media (max-width: 759px) {
   .watchboard-navigation .watchboard-tabs a { padding-inline: 7px; font-size: 14px; }
@@ -1781,14 +1770,18 @@ window.EXPO_DATA = {
       },
       {
         "title": "協会ボランティアの募集",
-        "note": "募集終了。",
+        "action": "募集終了",
         "source_url": "https://expo2027yokohama.or.jp/learn-enjoy/volunteer/",
         "source_label": "公式ボランティア案内",
         "publisher": "GREEN×EXPO協会"
       },
       {
         "title": "運営リハーサル（横浜市枠）",
-        "note": "申込期間は2026年12月14日午前9時〜2027年1月15日。",
+        "application": {
+          "date": "2026-12-14",
+          "endDate": "2027-01-15",
+          "startTime": "09:00"
+        },
         "source_url": "https://www.city.yokohama.lg.jp/city-info/seisaku/torikumi/engeihaku/rehearsal.html",
         "source_label": "横浜市の参加者募集",
         "publisher": "横浜市",
@@ -1797,7 +1790,11 @@ window.EXPO_DATA = {
       },
       {
         "title": "運営リハーサル（神奈川県枠）",
-        "note": "申込期間は2026年12月14日〜2027年1月15日。対象市区は県の募集ページに掲載。",
+        "application": {
+          "date": "2026-12-14",
+          "endDate": "2027-01-15"
+        },
+        "note": "対象市区は県の募集ページに掲載。",
         "source_url": "https://www.pref.kanagawa.jp/docs/rn7/2027_kokusaiengeihaku/unneiriha.html",
         "source_label": "神奈川県の参加者募集",
         "publisher": "神奈川県",
@@ -1806,7 +1803,11 @@ window.EXPO_DATA = {
       },
       {
         "title": "運営リハーサル（町田市枠）",
-        "note": "申込期間は2026年12月15日〜2027年1月15日。町田市在住者が対象。同伴者も町田市在住者に限る。",
+        "application": {
+          "date": "2026-12-15",
+          "endDate": "2027-01-15"
+        },
+        "note": "町田市在住者が対象。同伴者も町田市在住者に限る。",
         "source_url": "https://www.city.machida.tokyo.jp/kanko/osusume/kokusaiengeihaku/green-expo-rehearsal.html",
         "source_label": "町田市の参加者募集",
         "publisher": "町田市",
@@ -2577,8 +2578,7 @@ window.EXPO_DATA = {
     container.replaceChildren(facts, guide);
   }
 
-  function renderWatchboardSchedule(container, data, today) {
-    var dates = el("div", "watchboard-schedule");
+  function scheduleReference(today) {
     var dateToday = el("p", "schedule-today");
     dateToday.append("今日 ", dateTime(today));
     var legend = el("ul", "schedule-legend");
@@ -2588,7 +2588,12 @@ window.EXPO_DATA = {
     });
     var scheduleHeader = el("div", "schedule-reference");
     scheduleHeader.append(dateToday, legend);
-    dates.appendChild(scheduleHeader);
+    return scheduleHeader;
+  }
+
+  function renderWatchboardSchedule(container, data, today) {
+    var dates = el("div", "watchboard-schedule");
+    dates.appendChild(scheduleReference(today));
     var records = [
       ...data.sections.survey.milestones,
       ...data.sections.watchboard.schedule,
@@ -2599,16 +2604,20 @@ window.EXPO_DATA = {
     container.replaceChildren(dates);
   }
 
-  function renderWatchboardVolunteer(container, sections) {
+  function renderWatchboardVolunteer(container, sections, today) {
+    var timeline = el("div", "watchboard-schedule volunteer-timeline");
     var volunteerContent = el("div", "volunteer-confirmed");
-    renderEntries(volunteerContent, sections.volunteer, undefined, undefined, "h4");
-    var pending = overviewFactList(sections.watchboard.volunteerPending.map(function (entry) {
-      return [entry.title, entry.note];
-    }));
-    container.replaceChildren(
+    var records = sections.volunteer.map(function (entry) {
+      var action = entry.application ? "申込期間" : entry.action || entry.dateLabel;
+      return { ...entry, ...entry.application, dateLabel: undefined, action: action };
+    });
+    renderSurveyList(volunteerContent, records, sections.survey.sources, today, "h4");
+    var pending = el("div");
+    renderSurveyList(pending, sections.watchboard.volunteerPending, sections.survey.sources, today, "h4");
+    timeline.append(scheduleReference(today),
       el("h3", "volunteer-section-heading", "確定済み情報"), volunteerContent,
-      el("h3", "volunteer-section-heading", "未確定情報"), pending
-    );
+      el("h3", "volunteer-section-heading", "未確定情報"), pending);
+    container.replaceChildren(timeline);
     setupVolunteerNotices(volunteerContent, document.querySelector('.watchboard-tabs a[href="#volunteer-board"]'), sections.volunteer);
   }
 
@@ -2628,7 +2637,7 @@ window.EXPO_DATA = {
         } else if (section.id === "schedule") {
           renderWatchboardSchedule(container, data, today);
         } else if (section.id === "volunteer-board") {
-          renderWatchboardVolunteer(container, data.sections);
+          renderWatchboardVolunteer(container, data.sections, today);
         } else if (section.id === "news") {
           syncNewsScope = setupCombinedNews(container, data.sections, selectPavilion);
         } else {
@@ -2973,6 +2982,9 @@ window.EXPO_DATA = {
     var count = el("span", "notice-count");
     categoryTab.appendChild(count);
     var cards = Array.from(panel.querySelectorAll(".card"));
+    var noticeRows = new Map(Array.from(panel.querySelectorAll("[data-notice-id]"), function (row) {
+      return [row.dataset.noticeId, row];
+    }));
     var tabs = Array.from(panel.querySelectorAll(".item-tab"));
     var notices = entries.flatMap(function (entry, index) {
       if (!entry.noticeId) return [];
@@ -2980,7 +2992,7 @@ window.EXPO_DATA = {
       if (tabs[index]) tabs[index].appendChild(mark);
       var button = el("button", "notice-confirm", "お知らせを確認済みにする");
       button.type = "button";
-      cards[index].appendChild(button);
+      (noticeRows.get(entry.noticeId) || cards[index]).appendChild(button);
       button.addEventListener("click", function () {
         if (seen.has(entry.noticeId)) return;
         seen.add(entry.noticeId);
@@ -3376,19 +3388,23 @@ window.EXPO_DATA = {
     }
   }
 
-  function renderSurveyList(container, records, sources, displayDate = todayIso()) {
+  function renderSurveyList(container, records, sources, displayDate = todayIso(), headingTag = "h3") {
     var dated = records.some(function (entry) { return entry.date; });
-    var ordered = dated ? [...records].sort(function (a, b) { return a.date.localeCompare(b.date); }) : records;
+    var ordered = dated ? [...records].sort(function (a, b) {
+      return (a.date || "9999").localeCompare(b.date || "9999");
+    }) : records;
     var today = dated ? displayDate : null;
     var nearThrough = dateValue(today) + NEAR_DAYS * DAY_MS;
     var list = el("ul", "survey-list");
     ordered.forEach(function (entry) {
       var row = el("li", "survey-row");
+      if (entry.noticeId) row.dataset.noticeId = entry.noticeId;
       var lastDate = entry.endDate || entry.date;
       var elapsed = Boolean(today && lastDate < today);
       var state;
       if (watchboardMode) {
-        if (elapsed) state = "elapsed";
+        if (!entry.date) state = "undated";
+        else if (elapsed) state = "elapsed";
         else if (entry.date <= today) state = "current";
         else if (dateValue(entry.date) <= nearThrough) state = "near";
         else state = "upcoming";
@@ -3399,15 +3415,20 @@ window.EXPO_DATA = {
         heading.appendChild(el("span", "survey-date-label", entry.dateLabel));
       } else if (entry.endDate) {
         var range = el("span", "survey-date-range");
-        range.append(...dateRange(entry.date, entry.endDate));
+        var dates = dateRange(entry.date, entry.endDate);
+        if (entry.startTime && dates[0] instanceof HTMLTimeElement) {
+          dates[0].dateTime += "T" + entry.startTime + "+09:00";
+          dates[0].append(" " + entry.startTime.replace(/^0/, ""));
+        }
+        range.append(...dates);
         heading.appendChild(range);
       } else {
         var when = dateTime(entry.date);
         if (when) heading.appendChild(when);
       }
-      var title = el("h3", "", entry.title);
+      var title = el(headingTag, "", entry.title);
       if (watchboardMode) {
-        heading.appendChild(el("span", "schedule-status-text", SCHEDULE_LABELS[state]));
+        if (SCHEDULE_LABELS[state]) heading.appendChild(el("span", "schedule-status-text", SCHEDULE_LABELS[state]));
         var subject = el("div", "survey-subject");
         if (entry.action) subject.appendChild(el("span", "survey-action", entry.action));
         subject.appendChild(title);
