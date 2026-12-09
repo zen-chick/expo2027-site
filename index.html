@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dakwVmOPdxajc+7j6YNx/ufBniVJoQ6fAkGAcgA65nY=' 'sha256-kDCEyLKbkz2nKhsrspTMvlO307OOMA/UrtJl/2XQTzg='; style-src 'sha256-L8oxG8o5wUnCr6rceWcis5NM6QRTf2jqpExWvABSk3Q='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-C//+fRqTaVI7Eh61lW7LX6xwLnIwyve5OeEwavKJj3Q=' 'sha256-3QWZBCPmgRNvqlvckS0hegQBF+5OpJt9JgM1ldiSQFY='; style-src 'sha256-+udxCFC76WudFvdYwOCiawtVXysYZWimJhRhlg/BpLI='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -419,6 +419,18 @@ a { color: var(--main); }
 }
 .watchboard-schedule .survey-elapsed { --timeline-date: var(--accent-amber); }
 .volunteer-timeline .survey-undated { --timeline-date: var(--sub); }
+.watchboard-schedule.volunteer-timeline .survey-undated::before {
+  block-size: 2px;
+  border: 0;
+  border-radius: 0;
+  background: var(--timeline-date);
+}
+.volunteer-timeline .survey-row.survey-undated::before { inset-block-start: 9px; }
+.volunteer-timeline .volunteer-ongoing {
+  margin-block-end: 7px;
+  padding-block-end: 6px;
+  border-bottom: 1px solid var(--rule);
+}
 .volunteer-timeline .notice-confirm { margin-top: 4px; }
 .watchboard-schedule .survey-row:last-child { padding-bottom: 4px; }
 .watchboard-schedule .survey-row::before {
@@ -1860,12 +1872,14 @@ window.EXPO_DATA = {
         "source_label": "協会のボランティア・研修案内",
         "date": "2026-10-30",
         "dateLabel": "公開",
+        "ongoing": true,
         "publisher": "GREEN×EXPO協会",
         "noticeId": "grivola-online-training-2026-10-30"
       },
       {
         "title": "協会ボランティアの募集",
         "action": "募集終了",
+        "closed": true,
         "source_url": "https://expo2027yokohama.or.jp/learn-enjoy/volunteer/",
         "source_label": "公式ボランティア案内",
         "publisher": "GREEN×EXPO協会"
@@ -1911,6 +1925,7 @@ window.EXPO_DATA = {
       },
       {
         "title": "レッツグリーンオンライン",
+        "ongoing": true,
         "note": "花・緑や地球環境を学ぶ協会のオンライン教材。",
         "source_url": "https://letsgreenonline-expo2027yokohama.jp/",
         "source_label": "レッツグリーンオンライン",
@@ -2698,7 +2713,7 @@ window.EXPO_DATA = {
     container.replaceChildren(facts, guide);
   }
 
-  function scheduleReference(today) {
+  function scheduleReference(today, showUndated = false) {
     var dateToday = el("p", "schedule-today");
     dateToday.append("今日 ", dateTime(today));
     var legend = el("ul", "schedule-legend");
@@ -2706,6 +2721,7 @@ window.EXPO_DATA = {
     Object.entries(SCHEDULE_LABELS).forEach(function ([state, label]) {
       legend.appendChild(el("li", "survey-" + state, label));
     });
+    if (showUndated) legend.appendChild(el("li", "survey-undated", "日程の記載なし・未定"));
     var scheduleHeader = el("div", "schedule-reference");
     scheduleHeader.append(dateToday, legend);
     return scheduleHeader;
@@ -2731,10 +2747,17 @@ window.EXPO_DATA = {
       var action = entry.application ? "申込期間" : entry.action || entry.dateLabel;
       return { ...entry, ...entry.application, dateLabel: undefined, action: action };
     });
-    renderSurveyList(volunteerContent, records, sections.survey.sources, today, "h4");
+    var ongoing = records.filter(function (entry) { return entry.ongoing; });
+    if (ongoing.length) {
+      var ongoingList = renderSurveyList(volunteerContent, ongoing, sections.survey.sources, today, "h4");
+      ongoingList.classList.add("volunteer-ongoing");
+      ongoingList.setAttribute("aria-label", "期間の記載がない案内");
+    }
+    var scheduled = records.filter(function (entry) { return !entry.ongoing; });
+    if (scheduled.length) renderSurveyList(volunteerContent, scheduled, sections.survey.sources, today, "h4");
     var pending = el("div");
     renderSurveyList(pending, sections.watchboard.volunteerPending, sections.survey.sources, today, "h4");
-    timeline.append(scheduleReference(today),
+    timeline.append(scheduleReference(today, true),
       el("h3", "volunteer-section-heading", "確定済み情報"), volunteerContent,
       el("h3", "volunteer-section-heading", "未確定情報"), pending);
     container.replaceChildren(timeline);
@@ -3526,8 +3549,9 @@ window.EXPO_DATA = {
       var elapsed = Boolean(today && lastDate < today);
       var state;
       if (watchboardMode) {
-        if (!entry.date) state = "undated";
-        else if (elapsed) state = "elapsed";
+        if (entry.ongoing) state = "undated";
+        else if (entry.closed || elapsed) state = "elapsed";
+        else if (!entry.date) state = "undated";
         else if (entry.date <= today) state = "current";
         else if (dateValue(entry.date) <= nearThrough) state = "near";
         else state = "upcoming";
@@ -3585,6 +3609,7 @@ window.EXPO_DATA = {
       list.appendChild(row);
     });
     container.appendChild(list);
+    return list;
   }
 
   function setupSections() {
