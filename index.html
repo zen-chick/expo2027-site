@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/uc2vO7opneScAaND3+quEmKh3b9KxNucZ/p+l7+nMY=' 'sha256-7PVLfEAe883CNjicxs5wCZpzDadYdenAlWOYYouKqVw='; style-src 'sha256-rcJaHNpy/haiWAjgdknwp4KxJKX4tZUgt8zsXngViAs='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/uc2vO7opneScAaND3+quEmKh3b9KxNucZ/p+l7+nMY=' 'sha256-dAXjY+AX/Wq2muHS8GY2JRSl6hHQziNmbmjh2zaw7js='; style-src 'sha256-ciRnOjh5A5d9kKg4GSYJzboWnxqf+g8Ql8glBphBX6M='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -195,9 +195,17 @@ a { color: var(--main); }
 .watchboard-sources summary {
   min-height: 44px;
   padding: 8px 0;
+  list-style: none;
   font-weight: 700;
   cursor: pointer;
 }
+.watchboard-sources summary::-webkit-details-marker { display: none; }
+.watchboard-sources summary::before {
+  content: "-";
+  display: inline-block;
+  min-width: 1em;
+}
+.watchboard-sources[open] summary { color: var(--ok); }
 .watchboard-sources ol { margin: 0; padding: 0; list-style: none; }
 .watchboard-source-number { font-variant-numeric: tabular-nums; }
 .watchboard-footer li:target { background: var(--active); }
@@ -1641,9 +1649,10 @@ window.EXPO_DATA = {
   function appendSource(target, url) {
     var source = watchboardSources.get(url);
     if (!source) return;
-    var link = el("a", "watchboard-citation", "[" + source.number + "]");
+    var link = el("a", "watchboard-citation", "出典");
     link.href = "#watchboard-source-" + source.number;
-    link.setAttribute("aria-label", "出典 " + source.number + " " + source.label);
+    link.setAttribute("aria-label", "出典：" + source.label);
+    link.title = source.label;
     link.addEventListener("click", function () {
       if (location.hash === link.hash) revealWatchboardSource(link.hash.slice(1));
     });
