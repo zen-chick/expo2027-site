@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nMzyNcFAFaFL60ZXaNKHv0/Gp8Eqz5lUoezUufEhS+g=' 'sha256-jmb7rq+xzb6m3CYPuKXlj5BOt21ZIa4wt//3WEhm/f0='; style-src 'sha256-o8ui0+MU/kM17SReNKqM23fl41V5P4KyY1+h/nn5448='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-h7nUwhtWZA4AuPi1yDQ5D06MYoBC1YGlNW0KRg+9X0s=' 'sha256-Cntl6A1axa+xjHtw2i/ci8BeW+MDIPNa1+vpYlA+hz8='; style-src 'sha256-ghXsMH7PctsJVxeJa+BO3LGhTsy6IxQ+cmQ+lcW/q24='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -536,7 +536,6 @@ a { color: var(--main); }
   background: color-mix(in srgb, var(--news-accent, var(--ok)) 12%, var(--bg));
   box-shadow: inset 0 -2px var(--news-accent, var(--ok));
 }
-.watchboard .news-search-with-filters { position: relative; }
 .watchboard .news-search-with-filters .news-search-field :is(input, .news-search-clear) {
   min-block-size: var(--news-control-height);
 }
@@ -546,17 +545,17 @@ a { color: var(--main); }
     --news-control-height: calc(var(--toolbar-height) - 2 * var(--news-toolbar-padding) - 2px);
   }
 }
-.news-search-with-filters .news-search-options { grid-row: 1; padding-inline-start: 50px; }
-@media (min-width: 760px) {
-  .news-search-with-filters .news-search-field { grid-column: 2; }
+.news-filter-menu { min-width: 0; }
+.news-filter-panel {
+  display: grid;
+  gap: 8px;
+  margin-block-start: var(--news-toolbar-padding);
+  padding-block-start: 8px;
+  border-block-start: 1px solid var(--rule);
 }
-.news-filter-menu:not([open]) { position: absolute; inset: 0; pointer-events: none; }
-.news-filter-menu[open] { grid-row: 2; min-width: 0; padding-block-start: 8px; border-top: 1px solid var(--rule); }
-.news-filter-panel { display: grid; gap: 8px; }
 .news-filter-menu .news-filter-toggle {
-  position: absolute;
-  inset-block-start: var(--news-toolbar-padding);
-  inset-inline-start: var(--row-inset);
+  position: relative;
+  margin-inline-start: auto;
   display: grid;
   place-items: center;
   width: 44px;
@@ -566,7 +565,6 @@ a { color: var(--main); }
   border-radius: 4px;
   color: var(--sub);
   cursor: pointer;
-  pointer-events: auto;
 }
 .news-filter-toggle::-webkit-details-marker { display: none; }
 .news-filter-toggle .ui-icon { width: 20px; height: 20px; }
@@ -2044,14 +2042,7 @@ window.EXPO_DATA = {
         "classification": "A1（AIPH承認・BIE認定）",
         "attendance": "有料来場者数 1,000万人以上"
       },
-      "operations": [
-        {
-          "title": "持込み・会場内でのルール",
-          "source_url": "https://expo2027yokohama.or.jp/assets/docs/tickets-index/greenexpo2027-prohibition.pdf",
-          "source_label": "協会の持込禁止物・禁止行為等に関する規約（PDF）",
-          "publisher": "GREEN×EXPO協会"
-        }
-      ],
+      "operations": [],
       "reservations": [
         {
           "title": "会場への来場日時予約",
@@ -2688,6 +2679,7 @@ window.EXPO_DATA = {
       ["access", "交通", sections.access],
       ["visit-rules", "来場時の案内", sections.watchboard.operations]
     ].forEach(function ([id, title, entries]) {
+      if (id === "visit-rules" && !entries.length) return;
       var group = el("section", "watchboard-guide-group");
       group.id = id;
       var heading = el("h3", "watchboard-subheading", title);
@@ -2993,6 +2985,8 @@ window.EXPO_DATA = {
     var status = el("p", "news-search-status");
     status.setAttribute("role", "status");
     var headlines = el("div");
+    var options = el("div", "news-search-options");
+    options.append(filters, searchField);
     var filterSummary;
     if (!publicView) controls.appendChild(el("p", "news-search-label", "フィルター・検索"));
     if (criteria.length) {
@@ -3005,10 +2999,10 @@ window.EXPO_DATA = {
         controls.classList.add("news-search-with-filters");
         var disclosure = el("details", "news-filter-menu");
         filterSummary = el("summary", "news-filter-toggle");
-        filterSummary.title = "記事の種類・掲載範囲・発信元で絞り込む";
+        filterSummary.title = "検索・絞り込み";
         filterSummary.appendChild(icon("filter"));
         var filterPanel = el("div", "news-filter-panel");
-        filterPanel.append(filters, selects);
+        filterPanel.append(options, selects);
         disclosure.append(filterSummary, filterPanel);
         disclosure.addEventListener("keydown", function (event) {
           if (event.key !== "Escape" || !disclosure.open) return;
@@ -3021,10 +3015,7 @@ window.EXPO_DATA = {
         controls.appendChild(selects);
       }
     }
-    var options = el("div", "news-search-options");
-    if (!filterSummary) options.appendChild(filters);
-    options.appendChild(searchField);
-    controls.appendChild(options);
+    if (!filterSummary) controls.appendChild(options);
     container.append(controls, status, headlines);
 
     function update() {
@@ -3039,7 +3030,7 @@ window.EXPO_DATA = {
       var activeCriteria = criteria.filter(function (criterion) { return criterion.input.value; }).length;
       var filtering = Boolean(activeKind || search || activeCriteria);
       if (filterSummary) {
-        var activeFilters = activeCriteria + Number(Boolean(activeKind));
+        var activeFilters = activeCriteria + Number(Boolean(activeKind)) + Number(Boolean(search));
         filterSummary.toggleAttribute("data-active", activeFilters > 0);
         filterSummary.setAttribute("aria-label", filterSummary.title + (activeFilters ? "（条件" + activeFilters + "つ選択中）" : ""));
       }
@@ -3072,7 +3063,7 @@ window.EXPO_DATA = {
     };
   }
 
-  function newsSelect(label, options) {
+  function newsSelect(label, options, showLabel) {
     var field = el("label", "news-select");
     var select = el("select");
     options.forEach(function ([value, text]) {
@@ -3080,7 +3071,9 @@ window.EXPO_DATA = {
       option.value = value;
       select.appendChild(option);
     });
-    field.append(label, select);
+    if (showLabel) field.append(label);
+    else select.setAttribute("aria-label", label);
+    field.appendChild(select);
     return [field, select];
   }
 
@@ -3092,10 +3085,10 @@ window.EXPO_DATA = {
       return { ...article, scopeLabel: article.facility || "博覧会全体" };
     });
     var facilityOptions = sections.pavilions.map(function (entry) { return [entry.title, entry.title]; });
-    var [scopeField, scope] = newsSelect("掲載範囲", [["", "すべての記事"], ["expo", "博覧会全体"], ...facilityOptions]);
+    var [scopeField, scope] = newsSelect("掲載範囲", [["", "すべての記事"], ["expo", "博覧会全体"], ...facilityOptions], !watchboardMode);
     var names = Array.from(new Set(headlines.map(function (article) { return article.publisher; }).filter(Boolean)))
       .sort(function (a, b) { return a.localeCompare(b, "ja"); });
-    var [publisherField, publisher] = newsSelect("発信元", [["", "すべての発信元"], ...names.map(function (name) { return [name, name]; })]);
+    var [publisherField, publisher] = newsSelect("発信元", [["", "すべての発信元"], ...names.map(function (name) { return [name, name]; })], !watchboardMode);
     container.replaceChildren();
     var updateHeadlines = setupNewsSearch(container, "新着情報を検索", "掲載準備中", [
       { field: scopeField, input: scope, matches: function (article) {
