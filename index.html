@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dakwVmOPdxajc+7j6YNx/ufBniVJoQ6fAkGAcgA65nY=' 'sha256-UHU5wyilzHlPJc3RkTrdLuHzAiTvneC0s3SG9qygY20='; style-src 'sha256-6hWvWR2ghfDz+IlnxeIeq2hyq18t3K7trlgzaHycPJw='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dakwVmOPdxajc+7j6YNx/ufBniVJoQ6fAkGAcgA65nY=' 'sha256-Enu/eM8sqiEakZbACm8uDNnlwG82M0TrzdadkbhoI9k='; style-src 'sha256-hfjLj4TRtxhv00GWFMHN9dlPNHHlfsPJa8WaVXoBqPg='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -91,31 +91,19 @@ a { color: var(--main); }
 .hero-copy h1 a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .hero-copy .sub { margin: 0; }
 .countdown { display: flex; align-items: center; gap: 5px; margin: 0 0 0 auto; }
-.countdown-sprout {
-  position: relative;
+.countdown-growth {
+  display: grid;
+  place-items: center;
   flex: none;
-  width: 1.2em;
-  height: 1.2em;
-  min-width: 18px;
+  width: 1.35em;
+  height: 1.35em;
+  min-width: 19px;
   color: var(--ok);
   border-radius: 50%;
-  background: linear-gradient(currentColor, currentColor) center 72% / 2px 42% no-repeat, var(--active);
+  background: var(--active);
 }
-.countdown-sprout::before, .countdown-sprout::after {
-  content: "";
-  position: absolute;
-  width: 34%;
-  height: 27%;
-  background: currentColor;
-}
-.countdown-sprout::before {
-  inset: 31% auto auto 17%;
-  border-radius: 12% 85% 12% 85%;
-}
-.countdown-sprout::after {
-  inset: 23% 17% auto auto;
-  border-radius: 85% 12% 85% 12%;
-}
+.countdown-growth:empty { display: none; }
+.countdown-growth .ui-icon { width: 82%; height: 82%; }
 
 .theme-toggle:not([hidden]) {
   display: grid;
@@ -476,6 +464,19 @@ a { color: var(--main); }
   font-size: 13px;
   font-weight: 700;
 }
+.survey-period {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 9px;
+  margin-bottom: 5px;
+  padding: 3px 7px;
+  border-inline-start: 2px solid var(--ok);
+  background: var(--section-band);
+  color: var(--text);
+  font-size: 13px;
+}
+.survey-period strong { color: var(--ok); }
 .watchboard-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
@@ -641,7 +642,6 @@ main > section > h2 {
 @media (max-width: 360px) {
   .site-bar { column-gap: 3px; }
   .countdown { gap: 3px; font-size: 12px; }
-  .countdown-sprout { min-width: 14px; }
   #updated { margin-inline-start: 3px; font-size: 11px; }
 }
 
@@ -1264,7 +1264,7 @@ button.retry {
     </div>
     <p class="countdown">
       <span id="countdown">開幕までの日数を計算中</span>
-      <span class="countdown-sprout" aria-hidden="true"></span>
+      <span id="countdown-growth" class="countdown-growth" role="img"></span>
     </p>
     <p class="sub" id="updated">更新：読込中</p>
     <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="ダークモード" title="明暗を切り替え" hidden>
@@ -2137,7 +2137,14 @@ window.EXPO_DATA = {
     bookingPlus: "M5 5h14v15H5z M8 3v4m8-4v4M5 9h14 M9 15h6m-3-3v6",
     ticket: "M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z M15 7v2m0 2v2m0 2v2",
     openDoor: "M5 20V5l9-2v17 M3 20h13m2 0h3 M9 12h1 M16 9h5m-2-2 2 2-2 2",
-    calendar: "M5 5h14v15H5z M8 3v4m8-4v4M5 9h14 M9 13h2m2 0h2m-6 3h2"
+    calendar: "M5 5h14v15H5z M8 3v4m8-4v4M5 9h14 M9 13h2m2 0h2m-6 3h2",
+    seed: "M6 16c-2-4 3-9 10-9 3 6-1 12-6 12-2 0-3-1-4-3Zm1 1 7-7",
+    sprout: "M12 21v-8 M12 14C6 14 4 11 4 7c5 0 8 2 8 7Zm0 0c0-5 3-8 8-8 0 5-3 8-8 8Z",
+    seedling: "M12 22V8 M12 9c-3-3-2-5 0-7 2 2 3 4 0 7Zm0 10c-6 0-8-3-8-6 5 0 8 2 8 6Zm0-4c0-4 3-6 8-6 0 4-3 6-8 6Z",
+    bud: "M12 22V12 M12 19c-5 0-7-2-7-5 4 0 7 2 7 5Zm0-2c0-3 3-5 7-5 0 3-2 5-7 5Zm0-5c-5-2-5-7 0-10 5 3 5 8 0 10Z",
+    partialBloom: "M12 22V13 M12 19c-5 0-7-2-7-5 4 0 7 2 7 5ZM5 6c3-1 6 0 7 3 1-3 4-4 7-3 0 5-3 8-7 8S5 11 5 6Z",
+    bloom: "M12 16v6 M12 19c3-3 5-3 7-3-1 3-3 4-7 4 M12 5c2-5 7-2 6 2 5 2 3 7-1 7-1 4-5 4-6 1-4 2-7-2-4-5-4-3 0-8 5-5Z M12 10a1 1 0 1 0 0 2 1 1 0 1 0 0-2Z",
+    fruit: "M12 10V5m0 3c1-3 4-4 7-4 0 3-3 5-7 5 M12 10c-5-3-9 2-7 7 2 5 5 5 7 3 2 2 5 2 7-3 2-5-2-10-7-7Z"
   };
 
   function icon(name) {
@@ -2486,6 +2493,24 @@ window.EXPO_DATA = {
     upcoming: "今後（" + (NEAR_DAYS + 1) + "日以降）",
     elapsed: "経過済み"
   };
+  const COUNTDOWN_GROWTH = [
+    [100, "seed", "種"],
+    [61, "sprout", "発芽"],
+    [31, "seedling", "苗"],
+    [8, "bud", "つぼみ"],
+    [1, "partialBloom", "咲き始め"],
+    [0, "bloom", "満開"]
+  ];
+
+  function showCountdownGrowth(days, eventEnded) {
+    var [, glyph, label] = eventEnded
+      ? [0, "fruit", "実"]
+      : COUNTDOWN_GROWTH.find(function ([minimum]) { return Math.max(days, 0) >= minimum; });
+    var growth = document.getElementById("countdown-growth");
+    growth.setAttribute("aria-label", label);
+    growth.title = label;
+    growth.replaceChildren(icon(glyph));
+  }
 
   var japaneseDate = new Intl.DateTimeFormat("ja-JP", {
     timeZone: "Asia/Tokyo", year: "numeric", month: "long", day: "numeric"
@@ -2595,9 +2620,9 @@ window.EXPO_DATA = {
     var dates = el("div", "watchboard-schedule");
     dates.appendChild(scheduleReference(today));
     var records = [
+      { date: data.openingDate, title: "GREEN×EXPO 2027", action: "開幕", periodEnd: data.closingDate },
       ...data.sections.survey.milestones,
       ...data.sections.watchboard.schedule,
-      { date: data.openingDate, title: "GREEN×EXPO 2027", action: "開幕" },
       { date: data.closingDate, title: "GREEN×EXPO 2027", action: "閉幕" }
     ];
     renderSurveyList(dates, records, data.sections.survey.sources, today);
@@ -2683,6 +2708,9 @@ window.EXPO_DATA = {
       countdown.textContent = "本日開幕";
     } else {
       countdown.textContent = current > closing ? "会期終了" : "開催中";
+    }
+    if (Number.isFinite(days) && Number.isFinite(closing) && closing >= opening) {
+      showCountdownGrowth(days, current > closing);
     }
   }
 
@@ -3409,6 +3437,13 @@ window.EXPO_DATA = {
         else if (dateValue(entry.date) <= nearThrough) state = "near";
         else state = "upcoming";
         row.classList.add("survey-" + state);
+        if (entry.periodEnd) {
+          var period = el("div", "survey-period");
+          var periodDates = el("span");
+          periodDates.append(...dateRange(entry.date, entry.periodEnd));
+          period.append(el("strong", "", "博覧会の会期"), periodDates);
+          row.appendChild(period);
+        }
       }
       var heading = el("div", "survey-row-heading");
       if (entry.dateLabel) {
