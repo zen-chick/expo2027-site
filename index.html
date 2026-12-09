@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d7qKGhHTCyHyzUknl88IeeDSQlSEEV147EN0hj7dWf0=' 'sha256-SIlLZOUpGhAYNdNG1oEg5k2lw209q78ifA7FSP4L+jA='; style-src 'sha256-5JtNna3CrJEm09DYKikGV+2Z/mEh2mHg1I9Q9dI1iSA='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d7qKGhHTCyHyzUknl88IeeDSQlSEEV147EN0hj7dWf0=' 'sha256-d0FJCxZcHzVCIqmqoDqEAoz28cFw/nAb9isTGQyTtDM='; style-src 'sha256-5JtNna3CrJEm09DYKikGV+2Z/mEh2mHg1I9Q9dI1iSA='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -2326,7 +2326,7 @@ window.EXPO_DATA = {
   var newsIcons = new Map([["公式", "official"], ["NEWS", "report"], ["PR TIMES", "release"]]);
 
   function newsBadge(label) {
-    var badge = el("span", "news-kind", label);
+    var badge = el("span", "news-kind", label === "PR TIMES" ? "PR" : label);
     if (newsIcons.has(label)) badge.dataset.icon = newsIcons.get(label);
     return badge;
   }
