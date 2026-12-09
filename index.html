@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EPk4t9CUOqr3v/ZK28+RLA3BZ5gNBuIkC8NLkEfqV/s=' 'sha256-SzAv0DAD5BvA6e4Z2C48qi6GllcVOxfgAx2YFgsp2Ts='; style-src 'sha256-lZmdsMyGQMLb3/uRytPXVDTq20ui+oPkRzDkFxSbTRo='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EPk4t9CUOqr3v/ZK28+RLA3BZ5gNBuIkC8NLkEfqV/s=' 'sha256-SrMGEK0TXAIjf7Y2Wuzf3ejTjFaUayZvMHVFoHCc4bs='; style-src 'sha256-xpbP6aciyChd02jVe37BJfJJ5zTbH6Z1HB1kIG7mc3Q='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -228,6 +228,9 @@ a { color: var(--main); }
   gap: 0 6px;
 }
 .viewing-line .viewing-reference { font-size: 12px; white-space: nowrap; }
+.viewing-badge { display: inline-flex; align-items: center; gap: 4px; color: var(--ok); font-weight: 700; }
+.viewing-badge .ui-icon { width: 16px; height: 16px; }
+.venue-facility .viewing-badge { vertical-align: middle; font-weight: 600; }
 .watchboard .facility-progress { column-gap: 8px; }
 @media (max-width: 600px) {
   .watchboard .facility-progress > dt { font-size: 13px; }
@@ -494,12 +497,43 @@ a { color: var(--main); }
 .watchboard #pavilions .entry-detail h3 { font-size: clamp(22px, 2.4vw, 30px); }
 .watchboard .venue-filters {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 6px 8px;
 }
 .watchboard .venue-filters > .venue-zone { justify-self: start; }
 .watchboard .venue-filters .news-select { gap: 2px; color: var(--sub); font-size: 13px; }
-.watchboard .venue-viewing-filter select { width: 100%; min-width: 0; }
+.venue-method-tabs {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.venue-method-tabs legend { padding: 0 0 3px; color: var(--sub); font-size: 13px; }
+.venue-method-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.75rem, 1fr)); gap: 4px; }
+.venue-method-tab {
+  position: relative;
+  display: grid;
+  min-height: 44px;
+  place-items: center;
+  padding: 4px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  color: var(--sub);
+  font-size: 12px;
+  cursor: pointer;
+}
+.venue-method-tab .viewing-badge { color: inherit; }
+.venue-method-tab input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  clip-path: inset(50%);
+}
+.venue-method-tab:hover, .venue-method-tab:has(:checked) { background: var(--active); color: var(--ok); }
+.venue-method-tab:has(:checked) { border-color: var(--ok); box-shadow: inset 0 -2px var(--ok); }
+.venue-method-tab:has(:focus-visible) { outline: 2px solid var(--main); outline-offset: 2px; }
 .venue-query {
   display: grid;
   min-width: 0;
@@ -1995,7 +2029,13 @@ window.EXPO_DATA = {
   var iconPaths = {
     filter: "M4 6h16 M7 12h10 M10 18h4",
     search: "M16 16l5 5 M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0",
-    clear: "M6 6l12 12 M18 6L6 18"
+    clear: "M6 6l12 12 M18 6L6 18",
+    grid: "M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z",
+    booking: "M5 5h14v15H5z M8 3v4m8-4v4M5 9h14 M9 14l2 2 4-4",
+    bookingPlus: "M5 5h14v15H5z M8 3v4m8-4v4M5 9h14 M9 15h6m-3-3v6",
+    ticket: "M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z M15 7v2m0 2v2m0 2v2",
+    openDoor: "M5 20V5l9-2v17 M3 20h13m2 0h3 M9 12h1 M16 9h5m-2-2 2 2-2 2",
+    calendar: "M5 5h14v15H5z M8 3v4m8-4v4M5 9h14 M9 13h2m2 0h2m-6 3h2"
   };
 
   function icon(name) {
@@ -2051,6 +2091,15 @@ window.EXPO_DATA = {
 
   var noPavilionNews = "この施設の掲載記事なし";
   var viewingUnpublished = "観覧方法未発表";
+  var viewingLabels = new Map([
+    ["", ["すべて", "grid"]],
+    ["完全予約制", ["予約のみ", "booking"]],
+    ["予約と並び列の併用", ["予約＋自由", "bookingPlus"]],
+    ["予約と整理券の併用", ["予約＋整理券", "ticket"]],
+    ["予約不要", ["自由入場", "openDoor"]],
+    ["日によって異なる", ["日別", "calendar"]],
+    [viewingUnpublished, ["未発表", "calendar"]]
+  ]);
   var watchboardMode = false;
 
   function setupWatchboard(sections) {
@@ -2140,6 +2189,15 @@ window.EXPO_DATA = {
     return viewing.facilities[entry.title] || [viewingUnpublished];
   }
 
+  function viewingBadge(method) {
+    var badge = el("span", "viewing-badge");
+    var [label, glyph] = viewingLabels.get(method) || [method];
+    if (glyph) badge.appendChild(icon(glyph));
+    badge.append(label);
+    if (method) badge.title = method;
+    return badge;
+  }
+
   function constructionProgress(entry) {
     return entry.progress.filter(function (step) { return /^(建設|外装|竣工)$/.test(step.phase); });
   }
@@ -2186,8 +2244,11 @@ window.EXPO_DATA = {
     var viewingValue = el("dd");
     var publicView = watchboardMode;
     var viewingLine = publicView ? el("div", "viewing-line") : viewingValue;
-    viewingLine.appendChild(el("span", "", method));
+    viewingLine.appendChild(publicView ? viewingBadge(method) : el("span", "", method));
     if (publicView) viewingValue.appendChild(viewingLine);
+    if (publicView && method === "予約と並び列の併用") {
+      viewingValue.appendChild(el("div", "venue-note", "予約と並び列を併用。"));
+    }
     if (viewingNote) viewingValue.appendChild(el("div", "venue-note", viewingNote));
     var sourceDate = dateTime(viewing.source.published);
     if (sourceDate) {
@@ -2895,22 +2956,50 @@ window.EXPO_DATA = {
       categorySelect.addEventListener("change", filter);
       directoryFilters.append(queryLabel, areaButton("", "全施設を表示"), categoryLabel);
     }
-    var methodLabel = el("label", "venue-viewing-filter", "観覧方法");
-    var methodSelect = el("select");
-    var methods = [
-      "", "完全予約制", "予約と並び列の併用", "予約と整理券の併用",
-      "予約不要", "日によって異なる", viewingUnpublished
-    ];
-    methods.forEach(function (method) {
-      if (viewing.reviewedOnly && method && !entries.some(function (entry) {
+    var activeMethod = "";
+    var methodSelect, allMethods;
+    var methods = Array.from(viewingLabels.keys()).filter(function (method) {
+      return !viewing.reviewedOnly || !method || entries.some(function (entry) {
         return viewingMethod(viewing, entry)[0] === method;
-      })) return;
-      var option = el("option", "", method || "すべて");
-      option.value = method;
-      methodSelect.appendChild(option);
+      });
     });
-    methodLabel.appendChild(methodSelect);
-    methodSelect.addEventListener("change", filter);
+    if (watchboardMode) {
+      var methodGroup = el("fieldset", "venue-method-tabs");
+      var methodOptions = el("div", "venue-method-options");
+      methodGroup.append(el("legend", "", "観覧方法"), methodOptions);
+      methods.forEach(function (method) {
+        var label = el("label", "venue-method-tab");
+        var radio = el("input");
+        radio.type = "radio";
+        radio.name = "pavilion-viewing-method";
+        radio.value = method;
+        radio.checked = !method;
+        radio.setAttribute("aria-controls", facilityList.id);
+        if (method) radio.setAttribute("aria-label", viewingLabels.get(method)[0] + "（" + method + "）");
+        else allMethods = radio;
+        radio.addEventListener("change", function () {
+          activeMethod = radio.value;
+          filter();
+        });
+        label.append(radio, viewingBadge(method));
+        methodOptions.appendChild(label);
+      });
+      directoryFilters.appendChild(methodGroup);
+    } else {
+      var methodLabel = el("label", "venue-viewing-filter", "観覧方法");
+      methodSelect = el("select");
+      methods.forEach(function (method) {
+        var option = el("option", "", method || "すべて");
+        option.value = method;
+        methodSelect.appendChild(option);
+      });
+      methodSelect.addEventListener("change", function () {
+        activeMethod = methodSelect.value;
+        filter();
+      });
+      methodLabel.appendChild(methodSelect);
+      directoryFilters.append(areaButton("", "全施設を表示"), methodLabel);
+    }
     var facilities = entries.map(function (entry, index) {
       var item = el("li");
       var button = el("button", "venue-facility");
@@ -2920,10 +3009,9 @@ window.EXPO_DATA = {
       var info = el("span", "venue-facility-info");
       var [method] = viewingMethod(viewing, entry);
       var construction = constructionProgress(entry)[0];
-      info.append(
-        el("span", "venue-facility-name", entry.title),
-        el("span", "venue-note", (areas.get(entry.venueArea) || "配置未確認") + " · " + method)
-      );
+      var metadata = el("span", "venue-note");
+      metadata.append((areas.get(entry.venueArea) || "配置未確認") + " · ", watchboardMode ? viewingBadge(method) : method);
+      info.append(el("span", "venue-facility-name", entry.title), metadata);
       if (!viewing.reviewedOnly) {
         info.appendChild(el("span", "venue-note",
           construction ? progressText(construction, construction.phase !== "建設") : "進捗未確認"));
@@ -2943,14 +3031,14 @@ window.EXPO_DATA = {
       var name = query && searchableText(query.value);
       facilities.forEach(function (facility) {
         facility.item.hidden = (activeArea && facility.entry.venueArea !== activeArea) ||
-          (methodSelect.value && facility.method !== methodSelect.value) ||
+          (activeMethod && facility.method !== activeMethod) ||
           (category && categoryByEntry.get(facility.entry) !== category) ||
           (name && !searchableText(facility.entry.title).includes(name));
         if (watchboardMode && facility.pin) facility.pin.hidden = facility.item.hidden;
         if (!facility.item.hidden) visible++;
       });
       controls.forEach(function (button, key) {
-        button.setAttribute("aria-pressed", String(key === activeArea && (key !== "" || !(methodSelect.value || category || name))));
+        button.setAttribute("aria-pressed", String(key === activeArea && (key !== "" || !(activeMethod || category || name))));
       });
       count.textContent = (activeArea ? areas.get(activeArea) + " · " : "") + visible + "施設";
       empty.hidden = visible > 0;
@@ -2965,7 +3053,9 @@ window.EXPO_DATA = {
       button.addEventListener("click", function () {
         activeArea = area;
         if (!area) {
-          methodSelect.value = "";
+          activeMethod = "";
+          if (methodSelect) methodSelect.value = "";
+          if (allMethods) allMethods.checked = true;
           if (categorySelect) categorySelect.value = "";
           if (query) query.value = "";
         }
@@ -3004,8 +3094,6 @@ window.EXPO_DATA = {
       diagram.appendChild(row);
     });
     map.append(mapHeader, el("p", "venue-note", "エリア名で絞り込み。番号を選択すると施設詳細を表示。"), diagram);
-    if (watchboardMode) directoryFilters.appendChild(methodLabel);
-    else directoryFilters.append(areaButton("", "全施設を表示"), methodLabel);
     var viewingCount = entries.filter(function (entry) { return Object.hasOwn(viewing.facilities, entry.title); }).length;
     var scope = el("p", "venue-note venue-scope");
     if (viewing.reviewedOnly) {
