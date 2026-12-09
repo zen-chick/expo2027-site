@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JjwblFMz+Qf9ytQgX+HQJ2ge9raOVHPuLkr0O+oAPt4=' 'sha256-f+xwXhapLvRPblDRdL8KUbg+UtdGEZh8V+evOUKf8r8='; style-src 'sha256-enlI6aTsJWQ2Qei3oSPXbVSqsBvIqYTxNr5v5xOn4Kk='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JjwblFMz+Qf9ytQgX+HQJ2ge9raOVHPuLkr0O+oAPt4=' 'sha256-HNXT8GwaiWARcW89lywsG7JDbV0loeXZWf8TQK6vcwI='; style-src 'sha256-7SWMFQq6mCRamv3BB0WZUqMf10OPJzhTA0Pyjm72vGY='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -324,6 +324,7 @@ a { color: var(--main); }
   border-top: 1px solid var(--rule);
 }
 .watchboard .guide-entry h3 { margin: 0; }
+.watchboard #volunteer-board .guide-entry h4 { margin: 0; font-size: 16px; }
 .watchboard .guide-entry :is(.entry-date, .entry-status) { margin: 0; font-size: 13px; }
 .watchboard .guide-entry .note, .watchboard .survey-row > p { margin: 4px 0 0; }
 .watchboard .guide-entry .notice-confirm { margin-top: 6px; justify-self: start; }
@@ -358,6 +359,14 @@ a { color: var(--main); }
   border: 0;
 }
 .watchboard-subheading { color: var(--ok); }
+.schedule-volunteer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 4px;
+  font-size: 14px;
+  text-underline-offset: 3px;
+}
 .watchboard-schedule .survey-list {
   margin-inline-start: 7px;
 }
@@ -1976,7 +1985,6 @@ window.EXPO_DATA = {
     nav.setAttribute("aria-label", "表示の切り替え");
     [
       ["overview", "開催概要"],
-      ["volunteer", "ボランティア"],
       ["pavilions", "パビリオン"],
       ["news", "新着情報"],
       ["schedule", "スケジュール"],
@@ -1995,15 +2003,13 @@ window.EXPO_DATA = {
     document.getElementById("guide").remove();
     document.getElementById("links").remove();
 
-    ["overview", "volunteer-board"].forEach(function (id) {
-      var panel = el("section");
-      panel.id = id;
-      var heading = el("h2", "", id === "overview" ? "開催概要" : "ボランティア");
-      heading.id = id + "-heading";
-      panel.setAttribute("aria-labelledby", heading.id);
-      panel.append(heading, el("div", "section-content"));
-      document.querySelector("main").prepend(panel);
-    });
+    var overviewPanel = el("section");
+    overviewPanel.id = "overview";
+    var overviewHeading = el("h2", "", "開催概要");
+    overviewHeading.id = "overview-heading";
+    overviewPanel.setAttribute("aria-labelledby", overviewHeading.id);
+    overviewPanel.append(overviewHeading, el("div", "section-content"));
+    document.querySelector("main").prepend(overviewPanel);
 
     var sourcePanel = el("section", "watchboard-sources");
     sourcePanel.id = "watchboard-sources";
@@ -2295,6 +2301,18 @@ window.EXPO_DATA = {
     ];
     renderSurveyList(dates, records, data.sections.survey.sources);
 
+    var volunteerLink = el("a", "schedule-volunteer-link", "ボランティアへ");
+    volunteerLink.href = "#volunteer-board";
+    var volunteer = el("section", "watchboard-guide-group");
+    volunteer.id = "volunteer-board";
+    var volunteerHeading = el("h3", "watchboard-subheading", "ボランティア");
+    volunteerHeading.id = "volunteer-board-heading";
+    volunteer.setAttribute("aria-labelledby", volunteerHeading.id);
+    var volunteerContent = el("div", "section-content");
+    renderEntries(volunteerContent, data.sections.volunteer, undefined, undefined, "h4");
+    volunteer.append(volunteerHeading, volunteerContent);
+    setupVolunteerNotices(volunteerContent, document.querySelector('.watchboard-tabs a[href="#schedule"]'), data.sections.volunteer);
+
     var events = el("section", "watchboard-guide-group");
     events.id = "event-calendar";
     var heading = el("h3", "watchboard-subheading", "会期中イベント");
@@ -2303,7 +2321,7 @@ window.EXPO_DATA = {
     var cards = el("div", "watchboard-cards");
     renderEntries(cards, data.sections.events, undefined, undefined, "h4");
     events.append(heading, cards);
-    container.replaceChildren(dates, events);
+    container.replaceChildren(volunteerLink, dates, volunteer, events);
   }
 
   function main() {
@@ -2321,9 +2339,6 @@ window.EXPO_DATA = {
           renderWatchboardOverview(container, data);
         } else if (section.id === "schedule") {
           renderWatchboardSchedule(container, data);
-        } else if (section.id === "volunteer-board") {
-          renderEntries(container, data.sections.volunteer);
-          setupVolunteerNotices(container, document.querySelector('.watchboard-tabs a[href="#volunteer"]'), data.sections.volunteer);
         } else if (section.id === "news") {
           syncNewsScope = setupCombinedNews(container, data.sections, selectPavilion);
         } else {
@@ -2994,7 +3009,7 @@ window.EXPO_DATA = {
       sections.forEach(function (section) {
         section.hidden = section.id !== id;
       });
-      var activeHash = "#" + (id === "volunteer-board" ? "volunteer" : id);
+      var activeHash = "#" + id;
       links.forEach(function (link) {
         if (link.hash === activeHash) link.setAttribute("aria-current", "location");
         else link.removeAttribute("aria-current");
@@ -3003,7 +3018,8 @@ window.EXPO_DATA = {
 
     var sectionRoutes = watchboardMode ? {
       calendar: ["schedule", "event-calendar"], events: ["schedule", "event-calendar"],
-      milestones: ["schedule"], volunteer: ["volunteer-board"], links: ["watchboard-sources"],
+      milestones: ["schedule"], volunteer: ["schedule", "volunteer-board"],
+      "volunteer-board": ["schedule", "volunteer-board"], links: ["watchboard-sources"],
       guide: ["overview", "visit-guide"], tickets: ["overview", "tickets"],
       deadlines: ["overview", "tickets"], reservations: ["overview", "reservations"],
       access: ["overview", "access"], unknown: ["overview", "visit-rules"], pending: ["overview"],
