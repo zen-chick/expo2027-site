@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-U5W9MSuGdyYdVYkLrCqYy1Pe1Itq6PNV+RnYS29hjX4=' 'sha256-48q7TWuA2HdinmNNKUBXm5MZ8PgZSRqImkCLwyaCqAQ='; style-src 'sha256-SMZ6I1lx0NMqjXZ+0z+XkCDcmGCuOPjcjR8wEikMnBU='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EPk4t9CUOqr3v/ZK28+RLA3BZ5gNBuIkC8NLkEfqV/s=' 'sha256-tAExV4ZcJEdq2WMYK4ykWGa00HMX2tg0z6OFqzFI1w8='; style-src 'sha256-SMZ6I1lx0NMqjXZ+0z+XkCDcmGCuOPjcjR8wEikMnBU='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -1311,15 +1311,15 @@ window.EXPO_DATA = {
     },
     "events": [
       {
-        "title": "催しの日程・会場",
-        "note": "園芸・音楽・祭りなどの開催日と会場を掲載。",
+        "title": "イベントカレンダー",
+        "note": "11月30日時点の開催予定日・会場を掲載。予約方法などは順次更新。",
         "source_url": "https://expo2027yokohama.or.jp/learn-enjoy/event/",
         "source_label": "公式イベントカレンダー",
         "publisher": "GREEN×EXPO協会"
       },
       {
-        "title": "会期中のアート・夜間企画",
-        "note": "アートプログラム「農の風景」、ナイトパレードなどの企画概要。",
+        "title": "アート・夜間企画",
+        "note": "「農の風景」とナイトプログラムの概要を公表。参加アーティスト・配置図は順次更新。各エリアの夜間企画の詳細は後日発表。",
         "source_url": "https://expo2027yokohama.or.jp/news/detail/001714.html",
         "source_label": "アート・夜間企画の発表",
         "date": "2026-11-30",
@@ -2396,12 +2396,12 @@ window.EXPO_DATA = {
 
     var events = el("section", "watchboard-guide-group");
     events.id = "event-calendar";
-    var heading = el("h3", "watchboard-subheading", "会期中イベント");
+    var heading = el("h3", "watchboard-subheading", "会期中イベント（詳細未確定）");
     heading.id = "event-calendar-heading";
     events.setAttribute("aria-labelledby", heading.id);
-    var cards = el("div", "watchboard-cards");
-    renderEntries(cards, data.sections.events, undefined, undefined, "h4");
-    events.append(heading, cards);
+    events.append(heading, overviewFactList(data.sections.events.map(function (entry) {
+      return [entry.title, entry.note];
+    })));
     container.replaceChildren(volunteerLink, dates, volunteer, events);
   }
 
