@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JjwblFMz+Qf9ytQgX+HQJ2ge9raOVHPuLkr0O+oAPt4=' 'sha256-IE7ASC0bCRkDidSa1eF84ivLU0KeFvQTgmJIB75VGtw='; style-src 'sha256-brjGK2jh3mWH342NLvB6wMQgZW/3ClxorxXM734w/gY='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JjwblFMz+Qf9ytQgX+HQJ2ge9raOVHPuLkr0O+oAPt4=' 'sha256-IE7ASC0bCRkDidSa1eF84ivLU0KeFvQTgmJIB75VGtw='; style-src 'sha256-O4lenwR81Fck0fZgriokHX5XE/oiIjNwkL7bFxEMHA8='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -372,6 +372,7 @@ a { color: var(--main); }
 .watchboard-schedule .survey-row::before {
   content: "";
   position: absolute;
+  box-sizing: border-box;
   z-index: 1;
   inset-block-start: 7px;
   inset-inline-start: -6px;
