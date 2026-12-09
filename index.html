@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2J94CWE9Egy2IYVC5cgrUB/DBjrpxWmTJ3Yf3Fs5iuI=' 'sha256-b7FrDH/gA1h2iFmYpTswAzvJ0/4219wetUS7827TW8E='; style-src 'sha256-xpbP6aciyChd02jVe37BJfJJ5zTbH6Z1HB1kIG7mc3Q='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2J94CWE9Egy2IYVC5cgrUB/DBjrpxWmTJ3Yf3Fs5iuI=' 'sha256-t4dYlaAQ8rITQxrNWUKBvQ3BYMa0meZz8Oze/7Tkeg8='; style-src 'sha256-B0m7TmjapN/Od2bqem8GR4tCzIOiUxOON/X3NC3RuTY='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -377,15 +377,53 @@ a { color: var(--main); }
   font-size: 14px;
   text-underline-offset: 3px;
 }
+.watchboard-schedule { --timeline-date: var(--ok); }
+.schedule-reference {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 16px;
+  margin-bottom: 14px;
+  padding: 7px var(--row-inset);
+  border-block: 1px solid var(--rule);
+  background: var(--surface);
+}
+.schedule-today { margin: 0; font-size: 14px; font-weight: 700; }
+.schedule-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--sub);
+  font-size: 13px;
+}
+.schedule-legend li { display: inline-flex; align-items: center; gap: 5px; }
+.schedule-legend li::before {
+  content: "";
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--timeline-date);
+  border-radius: 50%;
+}
+.schedule-status-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 .watchboard-schedule .survey-list {
   margin-inline-start: 7px;
 }
 .watchboard-schedule .survey-row {
-  --timeline-date: var(--ok);
   position: relative;
   padding: 3px 0 22px 24px;
   border: 0;
 }
+.watchboard-schedule .survey-current { --timeline-date: light-dark(#155c78, #83cfe6); }
 .watchboard-schedule .survey-near { --timeline-date: light-dark(#85460b, #f0b269); }
 .watchboard-schedule .survey-elapsed { --timeline-date: light-dark(#56655a, #98a69c); }
 .watchboard-schedule .survey-row:last-child { padding-bottom: 4px; }
@@ -402,6 +440,7 @@ a { color: var(--main); }
   border-radius: 50%;
   background: var(--bg);
 }
+.watchboard-schedule .survey-current::before { background: var(--timeline-date); }
 .watchboard-schedule .survey-elapsed::before { border-style: dotted; }
 .watchboard-schedule .survey-row:not(:last-child)::after {
   content: "";
@@ -2346,6 +2385,12 @@ window.EXPO_DATA = {
 
   const DAY_MS = 86_400_000;
   const NEAR_DAYS = 40;
+  const SCHEDULE_LABELS = {
+    current: "本日・期間中",
+    near: "直近（" + NEAR_DAYS + "日以内）",
+    upcoming: "今後（" + (NEAR_DAYS + 1) + "日以降）",
+    elapsed: "経過済み"
+  };
 
   var japaneseDate = new Intl.DateTimeFormat("ja-JP", {
     timeZone: "Asia/Tokyo", year: "numeric", month: "long", day: "numeric"
@@ -2438,15 +2483,25 @@ window.EXPO_DATA = {
     container.replaceChildren(facts, guide);
   }
 
-  function renderWatchboardSchedule(container, data) {
+  function renderWatchboardSchedule(container, data, today) {
     var dates = el("div", "watchboard-schedule");
+    var dateToday = el("p", "schedule-today");
+    dateToday.append("今日 ", dateTime(today));
+    var legend = el("ul", "schedule-legend");
+    legend.setAttribute("aria-label", "日程の色分け");
+    Object.entries(SCHEDULE_LABELS).forEach(function ([state, label]) {
+      legend.appendChild(el("li", "survey-" + state, label));
+    });
+    var scheduleHeader = el("div", "schedule-reference");
+    scheduleHeader.append(dateToday, legend);
+    dates.appendChild(scheduleHeader);
     var records = [
       ...data.sections.survey.milestones,
       ...data.sections.watchboard.schedule,
       { date: data.openingDate, title: "GREEN×EXPO 2027", action: "開幕" },
       { date: data.closingDate, title: "GREEN×EXPO 2027", action: "閉幕" }
     ];
-    renderSurveyList(dates, records, data.sections.survey.sources);
+    renderSurveyList(dates, records, data.sections.survey.sources, today);
 
     var volunteerLink = el("a", "schedule-volunteer-link", "ボランティアへ");
     volunteerLink.href = "#volunteer-board";
@@ -2480,7 +2535,7 @@ window.EXPO_DATA = {
         if (section.id === "overview") {
           renderWatchboardOverview(container, data);
         } else if (section.id === "schedule") {
-          renderWatchboardSchedule(container, data);
+          renderWatchboardSchedule(container, data, today);
         } else if (section.id === "news") {
           syncNewsScope = setupCombinedNews(container, data.sections, selectPavilion);
         } else {
@@ -3211,19 +3266,23 @@ window.EXPO_DATA = {
     }
   }
 
-  function renderSurveyList(container, records, sources) {
+  function renderSurveyList(container, records, sources, displayDate = todayIso()) {
     var dated = records.some(function (entry) { return entry.date; });
     var ordered = dated ? [...records].sort(function (a, b) { return a.date.localeCompare(b.date); }) : records;
-    var today = dated ? todayIso() : null;
+    var today = dated ? displayDate : null;
     var nearThrough = dateValue(today) + NEAR_DAYS * DAY_MS;
     var list = el("ul", "survey-list");
     ordered.forEach(function (entry) {
       var row = el("li", "survey-row");
       var lastDate = entry.endDate || entry.date;
       var elapsed = Boolean(today && lastDate < today);
+      var state;
       if (watchboardMode) {
-        if (elapsed) row.classList.add("survey-elapsed");
-        else if (dateValue(entry.date) <= nearThrough) row.classList.add("survey-near");
+        if (elapsed) state = "elapsed";
+        else if (entry.date <= today) state = "current";
+        else if (dateValue(entry.date) <= nearThrough) state = "near";
+        else state = "upcoming";
+        row.classList.add("survey-" + state);
       }
       var heading = el("div", "survey-row-heading");
       if (entry.dateLabel) {
@@ -3238,6 +3297,7 @@ window.EXPO_DATA = {
       }
       var title = el("h3", "", entry.title);
       if (watchboardMode) {
+        heading.appendChild(el("span", "schedule-status-text", SCHEDULE_LABELS[state]));
         var subject = el("div", "survey-subject");
         if (entry.action) subject.appendChild(el("span", "survey-action", entry.action));
         subject.appendChild(title);
