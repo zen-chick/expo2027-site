@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eAnX2eVbKn0TmIwp9hpYcCUv+qhnuDuzhlmAxLSQwU4=' 'sha256-HNXT8GwaiWARcW89lywsG7JDbV0loeXZWf8TQK6vcwI='; style-src 'sha256-W2Ve/VpH0Wuu07Rs11fjcZ7VN7lVtb33WvJSza/rNKw='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-57bEeKR2P6j5G+1fNt6uzNHS+i57w/0vOyu4ifsEVc4=' 'sha256-n+AwytMs+vly8l2vwFvqD3z30kUnt15gwLeS6DuddyE='; style-src 'sha256-ETe9qbGhgKzPYiPlOIXJk2vMkVoXIogP3d86/rzetP0='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -320,11 +320,18 @@ a { color: var(--main); }
   padding: var(--row-block) var(--row-inset);
   border-bottom: 1px solid var(--rule);
 }
-.watchboard #volunteer-board .section-content {
+.watchboard .volunteer-confirmed {
   border-top: 1px solid var(--rule);
 }
 .watchboard .guide-entry h3 { margin: 0; }
-.watchboard #volunteer-board .guide-entry h4 { margin: 0; font-size: 16px; }
+.watchboard .volunteer-confirmed h5 { margin: 0; font-size: 16px; }
+.volunteer-section-heading {
+  margin: 16px 0 0;
+  padding: 6px var(--row-inset);
+  background: var(--section-band);
+  color: var(--text);
+  font-size: 15px;
+}
 .watchboard .guide-entry :is(.entry-date, .entry-status) { margin: 0; font-size: 13px; }
 .watchboard .guide-entry .note, .watchboard .survey-row > p { margin: 4px 0 0; }
 .watchboard .guide-entry .notice-confirm { margin-top: 6px; justify-self: start; }
@@ -1765,6 +1772,47 @@ window.EXPO_DATA = {
           "publisher": "GREEN×EXPO協会"
         }
       ],
+      "volunteerPending": [
+        {
+          "title": "活動希望日・シフト",
+          "note": "活動希望日の集め方や運用方法は調整中。決まり次第、協会から案内。",
+          "source_url": "https://expo2027yokohama.or.jp/learn-enjoy/volunteer/"
+        },
+        {
+          "title": "会場研修・リーダー向け研修",
+          "note": "会場研修と植物ボランティアリーダー向け研修の実施場所は、日時の通知時に案内。",
+          "source_url": "https://expo2027yokohama.or.jp/learn-enjoy/volunteer/"
+        },
+        {
+          "title": "活動日のアクセス",
+          "note": "ボランティアの活動日に利用するアクセスの詳細は未定。協会が登録者に案内。",
+          "source_url": "https://expo2027yokohama.or.jp/learn-enjoy/volunteer/"
+        },
+        {
+          "title": "活動前後の会場見学",
+          "note": "ボランティアパスで活動前後に会場を見学できるかは検討中。",
+          "source_url": "https://expo2027yokohama.or.jp/learn-enjoy/volunteer/"
+        },
+        {
+          "title": "リハーサルの来場時間・募集枠（横浜市）",
+          "note": "個別の来場時間と、来場手段ごとの募集人数は調整中。横浜市の募集ページで公表。",
+          "source_url": "https://www.city.yokohama.lg.jp/city-info/seisaku/torikumi/engeihaku/rehearsal.html"
+        }
+      ],
+      "volunteerChecks": [
+        {
+          "title": "登録者の研修",
+          "note": "マイページで、担当する役割に必要な研修と受講状況を確認。"
+        },
+        {
+          "title": "リハーサル申込前",
+          "note": "居住地に応じた募集枠、同伴者の条件、申込期間を自治体の募集案内で確認。"
+        },
+        {
+          "title": "リハーサル当選後",
+          "note": "当選案内で、チケットIDの登録方法、指定の入場時刻と交通手段を確認。"
+        }
+      ],
       "schedule": [
         {
           "date": "2026-12-09",
@@ -2308,9 +2356,17 @@ window.EXPO_DATA = {
     var volunteerHeading = el("h3", "watchboard-subheading", "ボランティア");
     volunteerHeading.id = "volunteer-board-heading";
     volunteer.setAttribute("aria-labelledby", volunteerHeading.id);
-    var volunteerContent = el("div", "section-content");
-    renderEntries(volunteerContent, data.sections.volunteer, undefined, undefined, "h4");
-    volunteer.append(volunteerHeading, volunteerContent);
+    var volunteerContent = el("div", "volunteer-confirmed");
+    renderEntries(volunteerContent, data.sections.volunteer, undefined, undefined, "h5");
+    volunteer.append(volunteerHeading, el("h4", "volunteer-section-heading", "確定済み情報"), volunteerContent);
+    [
+      ["未確定情報", data.sections.watchboard.volunteerPending],
+      ["確認項目", data.sections.watchboard.volunteerChecks]
+    ].forEach(function ([label, entries]) {
+      volunteer.append(el("h4", "volunteer-section-heading", label), overviewFactList(entries.map(function (entry) {
+        return [entry.title, entry.note];
+      })));
+    });
     setupVolunteerNotices(volunteerContent, document.querySelector('.watchboard-tabs a[href="#schedule"]'), data.sections.volunteer);
 
     var events = el("section", "watchboard-guide-group");
