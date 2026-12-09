@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EPk4t9CUOqr3v/ZK28+RLA3BZ5gNBuIkC8NLkEfqV/s=' 'sha256-SrMGEK0TXAIjf7Y2Wuzf3ejTjFaUayZvMHVFoHCc4bs='; style-src 'sha256-xpbP6aciyChd02jVe37BJfJJ5zTbH6Z1HB1kIG7mc3Q='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2J94CWE9Egy2IYVC5cgrUB/DBjrpxWmTJ3Yf3Fs5iuI=' 'sha256-b7FrDH/gA1h2iFmYpTswAzvJ0/4219wetUS7827TW8E='; style-src 'sha256-xpbP6aciyChd02jVe37BJfJJ5zTbH6Z1HB1kIG7mc3Q='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -1329,6 +1329,17 @@ window.EXPO_DATA = {
           "url": "https://www.city.machida.tokyo.jp/kanko/osusume/kokusaiengeihaku/green-expo-rehearsal.html",
           "grade": "A",
           "published": "2026-12-01"
+        },
+        "eventCalendar": {
+          "label": "公式イベントカレンダー",
+          "url": "https://expo2027yokohama.or.jp/learn-enjoy/event/",
+          "grade": "A"
+        },
+        "eventPrograms": {
+          "label": "アート・夜間企画の発表",
+          "url": "https://expo2027yokohama.or.jp/news/detail/001714.html",
+          "grade": "A",
+          "published": "2026-11-30"
         }
       },
       "milestones": [
@@ -1373,24 +1384,6 @@ window.EXPO_DATA = {
         }
       ]
     },
-    "events": [
-      {
-        "title": "イベントカレンダー",
-        "note": "11月30日時点の開催予定日・会場を掲載。予約方法などは順次更新。",
-        "source_url": "https://expo2027yokohama.or.jp/learn-enjoy/event/",
-        "source_label": "公式イベントカレンダー",
-        "publisher": "GREEN×EXPO協会"
-      },
-      {
-        "title": "アート・夜間企画",
-        "note": "「農の風景」とナイトプログラムの概要を公表。参加アーティスト・配置図は順次更新。各エリアの夜間企画の詳細は後日発表。",
-        "source_url": "https://expo2027yokohama.or.jp/news/detail/001714.html",
-        "source_label": "アート・夜間企画の発表",
-        "date": "2026-11-30",
-        "dateLabel": "発表",
-        "publisher": "GREEN×EXPO協会"
-      }
-    ],
     "venueMap": {
       "officialUrl": "https://expo2027yokohama.or.jp/news/detail/001585.html",
       "brochureUrl": "https://expo2027yokohama.or.jp/assets/docs/about/promotionmaterials/expo2027-brochure-20260915.pdf#page=3",
@@ -1875,20 +1868,6 @@ window.EXPO_DATA = {
           "title": "リハーサルの来場時間・募集枠（横浜市）",
           "note": "個別の来場時間と、来場手段ごとの募集人数は調整中。横浜市の募集ページで公表。",
           "source_url": "https://www.city.yokohama.lg.jp/city-info/seisaku/torikumi/engeihaku/rehearsal.html"
-        }
-      ],
-      "volunteerChecks": [
-        {
-          "title": "登録者の研修",
-          "note": "マイページで、担当する役割に必要な研修と受講状況を確認。"
-        },
-        {
-          "title": "リハーサル申込前",
-          "note": "居住地に応じた募集枠、同伴者の条件、申込期間を自治体の募集案内で確認。"
-        },
-        {
-          "title": "リハーサル当選後",
-          "note": "当選案内で、チケットIDの登録方法、指定の入場時刻と交通手段を確認。"
         }
       ],
       "schedule": [
@@ -2479,25 +2458,12 @@ window.EXPO_DATA = {
     var volunteerContent = el("div", "volunteer-confirmed");
     renderEntries(volunteerContent, data.sections.volunteer, undefined, undefined, "h5");
     volunteer.append(volunteerHeading, el("h4", "volunteer-section-heading", "確定済み情報"), volunteerContent);
-    [
-      ["未確定情報", data.sections.watchboard.volunteerPending],
-      ["確認項目", data.sections.watchboard.volunteerChecks]
-    ].forEach(function ([label, entries]) {
-      volunteer.append(el("h4", "volunteer-section-heading", label), overviewFactList(entries.map(function (entry) {
-        return [entry.title, entry.note];
-      })));
-    });
-    setupVolunteerNotices(volunteerContent, document.querySelector('.watchboard-tabs a[href="#schedule"]'), data.sections.volunteer);
-
-    var events = el("section", "watchboard-guide-group");
-    events.id = "event-calendar";
-    var heading = el("h3", "watchboard-subheading", "会期中イベント（詳細未確定）");
-    heading.id = "event-calendar-heading";
-    events.setAttribute("aria-labelledby", heading.id);
-    events.append(heading, overviewFactList(data.sections.events.map(function (entry) {
+    var pending = overviewFactList(data.sections.watchboard.volunteerPending.map(function (entry) {
       return [entry.title, entry.note];
-    })));
-    container.replaceChildren(volunteerLink, dates, volunteer, events);
+    }));
+    volunteer.append(el("h4", "volunteer-section-heading", "未確定情報"), pending);
+    setupVolunteerNotices(volunteerContent, document.querySelector('.watchboard-tabs a[href="#schedule"]'), data.sections.volunteer);
+    container.replaceChildren(volunteerLink, dates, volunteer);
   }
 
   function main() {
@@ -3317,7 +3283,7 @@ window.EXPO_DATA = {
     }
 
     var sectionRoutes = watchboardMode ? {
-      calendar: ["schedule", "event-calendar"], events: ["schedule", "event-calendar"],
+      calendar: ["schedule"], events: ["schedule"], "event-calendar": ["schedule"],
       milestones: ["schedule"], volunteer: ["schedule", "volunteer-board"],
       "volunteer-board": ["schedule", "volunteer-board"], links: ["watchboard-sources"],
       guide: ["overview", "visit-guide"], tickets: ["overview", "tickets"],
