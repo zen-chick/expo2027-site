@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/uc2vO7opneScAaND3+quEmKh3b9KxNucZ/p+l7+nMY=' 'sha256-jStHL/vLBxY6pUBP1/mP2iy8umiSuC993VIE1q4AvXM='; style-src 'sha256-ncmNX0vSYESgBlfB91GVjxVPH9D3h5ham1dWfxfF9ew='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Pw2hePYAZPa8O8kgq90zaEzYk5JOckbNr8/YJ19ukpo=' 'sha256-mPdiUEMwIxQQaEU7Gwnjrm5FkhFOOH/1R3rJSwFldVc='; style-src 'sha256-/YlPjOun3Hf82jDhTjxnb6m3o16TQoFcaNRdGCSRLHg='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -188,8 +188,6 @@ a { color: var(--main); }
 }
 .watchboard-tabs a[aria-current] { border-color: var(--ok); color: var(--ok); background: var(--active); font-weight: 700; }
 .watchboard-tabs a:hover { text-decoration: underline; }
-.watchboard-guidance { color: var(--sub); margin: 6px 0 0; font-size: 14px; }
-.watchboard-guidance .source-link { min-height: 0; }
 .watchboard-footer { margin-top: 18px; padding-bottom: 20px; }
 .watchboard-sources { margin-top: 10px; border-top: 1px solid var(--rule); }
 .watchboard-sources summary {
@@ -314,7 +312,6 @@ a { color: var(--main); }
   background: var(--surface);
 }
 .watchboard #volunteer-board .section-content { display: grid; gap: 10px; }
-.watchboard-footer { border-top: 1px solid var(--rule); }
 .watchboard-footer li { scroll-margin-top: 135px; }
 @media (min-width: 760px) {
   .watchboard-navigation { position: sticky; z-index: 2; top: 0; }
@@ -1533,7 +1530,6 @@ window.EXPO_DATA = {
       }
     ],
     "watchboard": {
-      "officialUrl": "https://expo2027yokohama.or.jp/",
       "overview": [
         {
           "title": "開催概要",
@@ -1659,7 +1655,6 @@ window.EXPO_DATA = {
   }
 
   function setupWatchboard(sections) {
-    var board = sections.watchboard;
     document.body.classList.add("watchboard");
     function addSource(url, label, date) {
       if (safeUrl(url) && !watchboardSources.has(url)) {
@@ -1708,11 +1703,6 @@ window.EXPO_DATA = {
       document.querySelector("main").prepend(panel);
     });
 
-    function guidance() {
-      var note = el("p", "watchboard-guidance", "申込み・購入・最新情報の確認は公式サイトへ。");
-      note.append(" ", sourceLink(board.officialUrl, "GREEN×EXPO 2027 公式サイト"));
-      return note;
-    }
     var footer = el("footer", "page-content watchboard-footer");
     footer.id = "watchboard-sources";
     var disclosure = el("details", "watchboard-sources");
@@ -1727,7 +1717,7 @@ window.EXPO_DATA = {
       sourceList.appendChild(row);
     });
     disclosure.appendChild(sourceList);
-    footer.append(guidance(), disclosure);
+    footer.appendChild(disclosure);
     document.querySelector("main").after(footer);
   }
 
