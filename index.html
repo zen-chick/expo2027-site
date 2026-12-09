@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-F4mhj9jts1HtKktiB+cVWHplYEKlwtdxy9V3JfgzjeU=' 'sha256-c1nZpFFKD9RrNa1gfQxNDO0renS9VMBr9qx4/6O0ifQ='; style-src 'sha256-Lus+6zyB3vMWy4yaSoGZ0EB2wOqDwj5qg7LqR7iJ/YQ='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-F4mhj9jts1HtKktiB+cVWHplYEKlwtdxy9V3JfgzjeU=' 'sha256-YFZDajikmAi8+Ol71EPfVtd8WfdS57e/6vXMqcXKTB0='; style-src 'sha256-dVDZjQ2rE2KvoTWM3x6rnXdK7BrU50/AcPStJrB0zJk='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -207,9 +207,41 @@ a { color: var(--main); }
 .watchboard-sources ol { margin: 0; padding: 0; list-style: none; }
 .watchboard-source-number { font-variant-numeric: tabular-nums; }
 .watchboard-footer li:target { background: var(--active); }
-.watchboard-citation { color: var(--main); white-space: nowrap; font-size: 13px; }
-.survey-references { display: flex; flex-wrap: wrap; gap: 2px 12px; }
-.news-headline { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; }
+.ui-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.watchboard-citation {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 28px;
+  min-height: 28px;
+  padding-inline: 4px;
+  border-radius: 4px;
+  vertical-align: middle;
+  color: var(--main);
+  white-space: nowrap;
+  font-size: 13px;
+  text-decoration: none;
+}
+.watchboard-citation:hover, .watchboard-citation:focus-visible { background: var(--active); }
+.watchboard-entry-heading, .news-headline, .viewing-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 6px;
+}
+.watchboard-entry-heading h3 { margin-block: 0; }
+.viewing-reference { white-space: nowrap; }
+.survey-references { display: flex; flex-wrap: wrap; gap: 2px 6px; }
 .news-headline .news-title { flex: 0 1 auto; text-decoration: none; }
 
 /* 公開版の見張り板。ヘッダー・目次・日程表はMuse版の構成を引き継ぐ。 */
@@ -298,7 +330,7 @@ a { color: var(--main); }
   border-radius: 12px;
   background: var(--surface);
 }
-.watchboard-overview-dates > h3, .watchboard-overview .card > h3, .watchboard-sources summary {
+.watchboard-overview-dates > h3, .watchboard-overview .watchboard-entry-heading > h3, .watchboard-sources summary {
   font-family: var(--watchboard-heading);
   font-size: clamp(17px, 2.3vw, 22px);
 }
@@ -456,6 +488,15 @@ main > section > h2 {
 .news-search-label { margin: 0; font-weight: 700; }
 .news-search-options { display: grid; gap: 8px; }
 .news-search-field { display: flex; flex-wrap: wrap; gap: 6px; }
+.news-search-control { position: relative; flex: 1 1 10rem; min-width: 0; }
+.news-search-control > .ui-icon {
+  position: absolute;
+  inset-inline-start: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--sub);
+}
 .news-search-field input, .news-search-clear, .news-filter {
   min-height: 44px;
   border: 1px solid var(--border);
@@ -465,9 +506,12 @@ main > section > h2 {
   font: inherit;
 }
 .news-search-field input { flex: 1 1 12em; min-width: 0; padding: 0 10px; }
+.news-search-control input { width: 100%; padding-inline-start: 34px; }
 .news-search-field input::placeholder { color: var(--sub); }
 .news-search-clear, .news-filter { min-width: 44px; padding: 0 9px; cursor: pointer; }
+.news-search-clear:not([hidden]):has(.ui-icon) { display: grid; place-items: center; }
 .news-filters { display: flex; flex-wrap: wrap; gap: 4px; }
+.news-filters > .ui-icon { align-self: center; margin-inline-end: 4px; color: var(--sub); }
 .news-filter { font-size: 14px; }
 .news-search-clear:hover, .news-filter:hover { background: var(--active); }
 .news-filter[aria-pressed="true"] { background: var(--active); border-color: var(--ok); box-shadow: inset 0 -3px var(--ok); font-weight: 700; }
@@ -1598,6 +1642,25 @@ window.EXPO_DATA = {
     return node;
   }
 
+  var iconPaths = {
+    link: "M10 13a4 4 0 0 0 6 .5l4-4a4 4 0 0 0-5.7-5.7L12 6 M14 11a4 4 0 0 0-6-.5l-4 4a4 4 0 0 0 5.7 5.7L12 18",
+    filter: "M4 6h16 M7 12h10 M10 18h4",
+    search: "M16 16l5 5 M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0",
+    clear: "M6 6l12 12 M18 6L6 18"
+  };
+
+  function icon(name) {
+    var namespace = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(namespace, "svg");
+    svg.setAttribute("class", "ui-icon");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    var path = document.createElementNS(namespace, "path");
+    path.setAttribute("d", iconPaths[name]);
+    svg.appendChild(path);
+    return svg;
+  }
+
   function safeUrl(url) {
     if (typeof url !== "string" || !/^https:\/\//i.test(url)) return null;
     try {
@@ -1650,10 +1713,12 @@ window.EXPO_DATA = {
     row.scrollIntoView({ block: "start" });
   }
 
-  function appendSource(target, url, label = "公式サイト参照") {
+  function appendSource(target, url, label = "公式サイト参照", visibleLabel = "") {
     var source = watchboardSources.get(safeUrl(url));
     if (!source) return;
-    var link = el("a", "watchboard-citation", label);
+    var link = el("a", "watchboard-citation");
+    link.appendChild(icon("link"));
+    if (visibleLabel) link.append(visibleLabel);
     link.href = "#watchboard-source-" + source.number;
     link.setAttribute("aria-label", label + "（" + source.label + "）");
     link.title = source.label;
@@ -1712,7 +1777,7 @@ window.EXPO_DATA = {
     links.querySelector('[href="#guide"]').textContent = "チケット・予約・交通";
     document.getElementById("h-guide").textContent = "チケット・予約・交通";
     var sourcesLink = links.querySelector('[href="#links"]');
-    sourcesLink.textContent = "出典一覧";
+    sourcesLink.textContent = "出典";
     sourcesLink.href = "#watchboard-sources";
     document.getElementById("links").remove();
 
@@ -1729,7 +1794,7 @@ window.EXPO_DATA = {
     var footer = el("footer", "page-content watchboard-footer");
     footer.id = "watchboard-sources";
     var disclosure = el("details", "watchboard-sources");
-    disclosure.appendChild(el("summary", "", "出典一覧"));
+    disclosure.appendChild(el("summary", "", "出典"));
     var sourceList = el("ol");
     watchboardSources.forEach(function (source, url) {
       var row = el("li");
@@ -1791,14 +1856,18 @@ window.EXPO_DATA = {
       progress.appendChild(el("dd", "", descriptions.join("／") || "進捗未確認"));
     });
     var [method, viewingNote] = viewingMethod(viewing, entry);
-    var viewingValue = el("dd", "", method);
+    var viewingValue = el("dd");
+    var publicView = Boolean(watchboardSources.size);
+    var viewingLine = publicView ? el("div", "viewing-line") : viewingValue;
+    viewingLine.appendChild(el("span", "", method));
+    if (publicView) viewingValue.appendChild(viewingLine);
     if (viewingNote) viewingValue.appendChild(el("div", "venue-note", viewingNote));
     var sourceDate = dateTime(viewing.source.published);
     if (sourceDate) {
-      var reference = el("div", "venue-note");
-      reference.append(sourceDate, watchboardSources.size ? "公表" : "公表の協会一覧");
+      var reference = el(publicView ? "span" : "div", publicView ? "venue-note viewing-reference" : "venue-note");
+      reference.append(sourceDate, publicView ? "公表" : "公表の協会一覧");
       appendSource(reference, viewing.source.url);
-      viewingValue.appendChild(reference);
+      viewingLine.appendChild(reference);
     }
     progress.append(el("dt", "", "観覧方法"), viewingValue);
     card.appendChild(progress);
@@ -1853,12 +1922,18 @@ window.EXPO_DATA = {
       var heading = el("h3");
       var original = publisher && sourceLink(entry.source_url, entry.title);
       heading.append(original || entry.title);
-      card.appendChild(heading);
+      if (watchboardSources.size) {
+        var titleLine = el("div", "watchboard-entry-heading");
+        titleLine.appendChild(heading);
+        appendSource(titleLine, entry.source_url);
+        card.appendChild(titleLine);
+      } else {
+        card.appendChild(heading);
+      }
       if (entry.status) card.appendChild(el("p", "entry-status", entry.status));
       if (!entry.progress && entry.note) {
         card.appendChild(el("p", "note", entry.note));
       }
-      appendSource(card, entry.source_url);
       if (entry.progress) renderFacility(card, entry, pavilionNews, viewing);
       container.appendChild(card);
     });
@@ -2121,14 +2196,25 @@ window.EXPO_DATA = {
     query.type = "search";
     query.placeholder = criteria.length ? "見出し・発信元・施設で検索" : "見出し・発信元で検索";
     query.setAttribute("aria-label", query.placeholder);
-    var clear = el("button", "news-search-clear", "解除");
+    var publicView = Boolean(watchboardSources.size);
+    var clear = el("button", "news-search-clear", publicView ? undefined : "解除");
     clear.type = "button";
     clear.setAttribute("aria-label", "検索と絞り込みを解除");
-    searchField.append(query, clear);
+    if (publicView) {
+      var searchControl = el("label", "news-search-control");
+      searchControl.append(icon("search"), query);
+      searchField.appendChild(searchControl);
+      clear.title = "検索と絞り込みを解除";
+      clear.appendChild(icon("clear"));
+    } else {
+      searchField.appendChild(query);
+    }
+    searchField.appendChild(clear);
 
     var filters = el("div", "news-filters");
     filters.setAttribute("role", "group");
     filters.setAttribute("aria-label", "記事の種類");
+    if (publicView) filters.appendChild(icon("filter"));
     var activeKind = "";
     var entries = [];
     var buttons = ["", ...newsIcons.keys()].map(function (kind) {
@@ -2145,7 +2231,7 @@ window.EXPO_DATA = {
     var status = el("p", "news-search-status");
     status.setAttribute("role", "status");
     var headlines = el("div");
-    controls.appendChild(el("p", "news-search-label", "フィルター・検索"));
+    if (!publicView) controls.appendChild(el("p", "news-search-label", "フィルター・検索"));
     if (criteria.length) {
       var selects = el("div", "news-selects");
       criteria.forEach(function (criterion) {
@@ -2564,7 +2650,8 @@ window.EXPO_DATA = {
           var references = el("div", "survey-references");
           observation.sources.forEach(function (key) {
             var source = sources[key];
-            appendSource(references, source.url, observation.sources.length === 1 ? undefined : source.shortLabel || source.label);
+            var label = observation.sources.length > 1 ? source.shortLabel || source.label : "";
+            appendSource(references, source.url, undefined, label);
           });
           if (references.childElementCount) row.appendChild(references);
           return;
