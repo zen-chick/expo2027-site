@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EPk4t9CUOqr3v/ZK28+RLA3BZ5gNBuIkC8NLkEfqV/s=' 'sha256-Twu4RnM1vha7jyy71xbhaaj28TmrWSsm7uLQp2VDDDU='; style-src 'sha256-lZmdsMyGQMLb3/uRytPXVDTq20ui+oPkRzDkFxSbTRo='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EPk4t9CUOqr3v/ZK28+RLA3BZ5gNBuIkC8NLkEfqV/s=' 'sha256-SzAv0DAD5BvA6e4Z2C48qi6GllcVOxfgAx2YFgsp2Ts='; style-src 'sha256-lZmdsMyGQMLb3/uRytPXVDTq20ui+oPkRzDkFxSbTRo='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -2199,11 +2199,15 @@ window.EXPO_DATA = {
     card.appendChild(progress);
 
     var articles = articlesForFacility(pavilionNews, entry);
-    if (articles.length || !viewing.reviewedOnly) {
+    if (publicView || articles.length || !viewing.reviewedOnly) {
       var news = el("div", "facility-news");
       var headlines = el("div");
       news.append(el("h4", "facility-subheading", "新着情報"), headlines);
-      if (articles.length) {
+      if (publicView) {
+        var entries = prepareHeadlines(articles);
+        if (entries.length) renderHeadlines(headlines, entries, noPavilionNews);
+        else headlines.appendChild(el("p", "venue-note", noPavilionNews));
+      } else if (articles.length) {
         setupNewsSearch(headlines, entry.title + "の新着情報を検索", noPavilionNews)(articles);
       } else {
         showEmpty(headlines, noPavilionNews);
@@ -2582,6 +2586,18 @@ window.EXPO_DATA = {
     return badge;
   }
 
+  function prepareHeadlines(articles) {
+    if (!Array.isArray(articles)) throw new TypeError("Invalid news list");
+    return articles.flatMap(function (article) {
+      var url = safeUrl(article.source_url);
+      if (!url) return [];
+      var host = new URL(url).hostname;
+      var kind = host === "prtimes.jp" || host === "www.prtimes.jp" ? "PR TIMES" :
+        article.kind === "NEWS" ? "NEWS" : "公式";
+      return [{ ...article, source_url: url, kind: kind }];
+    }).sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); });
+  }
+
   function renderHeadlines(container, entries, emptyMessage) {
     if (!entries.length) return showEmpty(container, emptyMessage);
     var columns = el("div", "news-columns");
@@ -2721,15 +2737,7 @@ window.EXPO_DATA = {
     });
 
     return function (articles) {
-      if (!Array.isArray(articles)) throw new TypeError("Invalid news list");
-      entries = articles.flatMap(function (article) {
-        var url = safeUrl(article.source_url);
-        if (!url) return [];
-        var host = new URL(url).hostname;
-        var kind = host === "prtimes.jp" || host === "www.prtimes.jp" ? "PR TIMES" :
-          article.kind === "NEWS" ? "NEWS" : "公式";
-        return [{ ...article, source_url: url, kind: kind }];
-      }).sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); });
+      entries = prepareHeadlines(articles);
       update();
     };
   }
