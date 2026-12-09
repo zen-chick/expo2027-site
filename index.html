@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XIaLLv60/d5IrCKrSG62BdL2y/VMZEKF6+HCWICqeyg=' 'sha256-jmb7rq+xzb6m3CYPuKXlj5BOt21ZIa4wt//3WEhm/f0='; style-src 'sha256-5z9FV+S613LDOpktzJEnJ2VxJuTMHVrsxMf6k32AOkg='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XIaLLv60/d5IrCKrSG62BdL2y/VMZEKF6+HCWICqeyg=' 'sha256-jmb7rq+xzb6m3CYPuKXlj5BOt21ZIa4wt//3WEhm/f0='; style-src 'sha256-o8ui0+MU/kM17SReNKqM23fl41V5P4KyY1+h/nn5448='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -260,6 +260,7 @@ a { color: var(--main); }
   --section-band: light-dark(color-mix(in srgb, var(--green) 9%, var(--paper)), color-mix(in srgb, var(--green) 35%, var(--ink)));
   --row-inset: 8px;
   --row-block: 10px;
+  --toolbar-height: 44px;
 }
 .watchboard .site-header {
   --text: var(--paper);
@@ -402,8 +403,10 @@ a { color: var(--main); }
   margin-inline-start: 7px;
 }
 @media (min-width: 800px) {
-  .watchboard main > #schedule { padding-top: 8px; }
+  .watchboard main > :is(#schedule, #news) { padding-top: 8px; }
   .watchboard-schedule .schedule-reference {
+    align-items: center;
+    min-block-size: var(--toolbar-height);
     margin-bottom: 6px;
     padding-block: 4px;
   }
@@ -519,10 +522,12 @@ a { color: var(--main); }
 .watchboard .watchboard-cards h4 { margin: 0; color: var(--ok); font-size: 16px; }
 .watchboard .watchboard-cards .note { margin-top: 7px; }
 .watchboard .news-search {
+  --news-control-height: 44px;
+  --news-toolbar-padding: 8px;
   margin-top: 0;
   border-inline: 0;
   border-radius: 0;
-  padding-block: 8px;
+  padding-block: var(--news-toolbar-padding);
   padding-inline: var(--row-inset);
   background: var(--section-band);
 }
@@ -532,6 +537,15 @@ a { color: var(--main); }
   box-shadow: inset 0 -2px var(--news-accent, var(--ok));
 }
 .watchboard .news-search-with-filters { position: relative; }
+.watchboard .news-search-with-filters .news-search-field :is(input, .news-search-clear) {
+  min-block-size: var(--news-control-height);
+}
+@media (min-width: 800px) and (pointer: fine) {
+  .watchboard .news-search-with-filters {
+    --news-toolbar-padding: 3px;
+    --news-control-height: calc(var(--toolbar-height) - 2 * var(--news-toolbar-padding) - 2px);
+  }
+}
 .news-search-with-filters .news-search-options { grid-row: 1; padding-inline-start: 50px; }
 @media (min-width: 760px) {
   .news-search-with-filters .news-search-field { grid-column: 2; }
@@ -541,12 +555,12 @@ a { color: var(--main); }
 .news-filter-panel { display: grid; gap: 8px; }
 .news-filter-menu .news-filter-toggle {
   position: absolute;
-  inset-block-start: 8px;
+  inset-block-start: var(--news-toolbar-padding);
   inset-inline-start: var(--row-inset);
   display: grid;
   place-items: center;
   width: 44px;
-  height: 44px;
+  block-size: var(--news-control-height);
   list-style: none;
   border: 1px solid var(--border);
   border-radius: 4px;
