@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EPk4t9CUOqr3v/ZK28+RLA3BZ5gNBuIkC8NLkEfqV/s=' 'sha256-tAExV4ZcJEdq2WMYK4ykWGa00HMX2tg0z6OFqzFI1w8='; style-src 'sha256-SMZ6I1lx0NMqjXZ+0z+XkCDcmGCuOPjcjR8wEikMnBU='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EPk4t9CUOqr3v/ZK28+RLA3BZ5gNBuIkC8NLkEfqV/s=' 'sha256-Twu4RnM1vha7jyy71xbhaaj28TmrWSsm7uLQp2VDDDU='; style-src 'sha256-lZmdsMyGQMLb3/uRytPXVDTq20ui+oPkRzDkFxSbTRo='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -492,6 +492,35 @@ a { color: var(--main); }
 .watchboard .venue-facility { min-height: 52px; padding-inline: var(--row-inset); }
 .watchboard #pavilions .entry-detail .card { padding-inline: var(--row-inset); }
 .watchboard #pavilions .entry-detail h3 { font-size: clamp(22px, 2.4vw, 30px); }
+.watchboard .venue-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 8px;
+}
+.watchboard .venue-filters > .venue-zone { justify-self: start; }
+.watchboard .venue-filters .news-select { gap: 2px; color: var(--sub); font-size: 13px; }
+.watchboard .venue-viewing-filter select { width: 100%; min-width: 0; }
+.venue-query {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+  color: var(--sub);
+  font-size: 13px;
+}
+.venue-query input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.venue-pin[hidden] { display: none; }
+.watchboard .venue-facilities { max-height: min(20rem, 42dvh); overflow-y: auto; }
+.venue-detail { margin-top: 18px; border-top: 1px solid var(--rule); scroll-margin-top: 55px; }
 .watchboard .facility-progress {
   column-gap: 0;
   border-top: 1px solid var(--rule);
@@ -992,6 +1021,7 @@ main > section > h2 {
 .survey-row > .venue-note + p:not(.venue-note) { margin-top: 7px; }
 @media (min-width: 760px) {
   .venue-overview:not([hidden]) { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  .watchboard .venue-overview:not([hidden]) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
   .venue-facilities { max-height: min(310px, max(210px, calc(100dvh - 320px))); overflow-y: auto; }
 }
 @media (min-width: 1040px) {
@@ -2834,6 +2864,29 @@ window.EXPO_DATA = {
     var areas = new Map(venueMap.bands.flatMap(function (band) { return band.areas; }));
     var controls = new Map();
     var activeArea = "";
+    var directoryFilters = el("div", "venue-filters");
+    var categorySelect, query, categoryByEntry;
+    if (watchboardMode) {
+      var groups = pavilionGroups(entries);
+      categoryByEntry = new Map(groups.flatMap(function ([label, groupEntries]) {
+        return groupEntries.map(function (entry) { return [entry, label]; });
+      }));
+      query = el("input");
+      query.type = "search";
+      query.placeholder = "施設名を入力";
+      var queryLabel = el("label", "venue-query", "施設名で検索");
+      queryLabel.appendChild(query);
+      query.addEventListener("input", function (event) {
+        if (!event.isComposing) filter();
+      });
+      query.addEventListener("compositionend", filter);
+      var [categoryLabel, select] = newsSelect("分類", [["", "すべての分類"], ...groups.map(function ([label]) {
+        return [label, label];
+      })]);
+      categorySelect = select;
+      categorySelect.addEventListener("change", filter);
+      directoryFilters.append(queryLabel, areaButton("", "全施設を表示"), categoryLabel);
+    }
     var methodLabel = el("label", "venue-viewing-filter", "観覧方法");
     var methodSelect = el("select");
     var methods = [
@@ -2868,7 +2921,8 @@ window.EXPO_DATA = {
           construction ? progressText(construction, construction.phase !== "建設") : "進捗未確認"));
       }
       button.appendChild(info);
-      function open() { openFacility(entry); }
+      if (watchboardMode) button.setAttribute("aria-controls", "pavilion-detail");
+      function open(event) { openFacility(entry, event.currentTarget); }
       button.addEventListener("click", open);
       item.appendChild(button);
       facilityList.appendChild(item);
@@ -2877,13 +2931,18 @@ window.EXPO_DATA = {
 
     function filter() {
       var visible = 0;
+      var category = categorySelect?.value;
+      var name = query && searchableText(query.value);
       facilities.forEach(function (facility) {
         facility.item.hidden = (activeArea && facility.entry.venueArea !== activeArea) ||
-          (methodSelect.value && facility.method !== methodSelect.value);
+          (methodSelect.value && facility.method !== methodSelect.value) ||
+          (category && categoryByEntry.get(facility.entry) !== category) ||
+          (name && !searchableText(facility.entry.title).includes(name));
+        if (watchboardMode && facility.pin) facility.pin.hidden = facility.item.hidden;
         if (!facility.item.hidden) visible++;
       });
       controls.forEach(function (button, key) {
-        button.setAttribute("aria-pressed", String(key === activeArea && (key !== "" || methodSelect.value === "")));
+        button.setAttribute("aria-pressed", String(key === activeArea && (key !== "" || !(methodSelect.value || category || name))));
       });
       count.textContent = (activeArea ? areas.get(activeArea) + " · " : "") + visible + "施設";
       empty.hidden = visible > 0;
@@ -2897,7 +2956,11 @@ window.EXPO_DATA = {
       button.setAttribute("aria-controls", facilityList.id);
       button.addEventListener("click", function () {
         activeArea = area;
-        if (!area) methodSelect.value = "";
+        if (!area) {
+          methodSelect.value = "";
+          if (categorySelect) categorySelect.value = "";
+          if (query) query.value = "";
+        }
         filter();
       });
       controls.set(area, button);
@@ -2921,6 +2984,8 @@ window.EXPO_DATA = {
           pin.type = "button";
           pin.title = facility.entry.title;
           pin.setAttribute("aria-label", facility.number + " " + facility.entry.title);
+          if (watchboardMode) pin.setAttribute("aria-controls", "pavilion-detail");
+          facility.pin = pin;
           pin.appendChild(el("span", "venue-number", facility.number));
           pin.addEventListener("click", facility.open);
           pins.appendChild(pin);
@@ -2931,8 +2996,8 @@ window.EXPO_DATA = {
       diagram.appendChild(row);
     });
     map.append(mapHeader, el("p", "venue-note", "エリア名で絞り込み。番号を選択すると施設詳細を表示。"), diagram);
-    var directoryFilters = el("div", "venue-filters");
-    directoryFilters.append(areaButton("", "全施設を表示"), methodLabel);
+    if (watchboardMode) directoryFilters.appendChild(methodLabel);
+    else directoryFilters.append(areaButton("", "全施設を表示"), methodLabel);
     var viewingCount = entries.filter(function (entry) { return Object.hasOwn(viewing.facilities, entry.title); }).length;
     var scope = el("p", "venue-note venue-scope");
     if (viewing.reviewedOnly) {
@@ -2943,11 +3008,59 @@ window.EXPO_DATA = {
     }
     directory.append(directoryHeader, scope, directoryFilters, facilityList, empty);
     container.classList.add("venue-overview");
-    container.append(map, directory);
+    if (watchboardMode) container.append(directory, map);
+    else container.append(map, directory);
     filter();
   }
 
+  function renderWatchboardPavilions(container, sections, onPavilionChange) {
+    var overview = el("div");
+    var detail = el("section", "entry-detail venue-detail");
+    detail.id = "pavilion-detail";
+    detail.hidden = true;
+    var results = el("div");
+    var back = el("button", "venue-zone venue-back", "会場図・施設一覧に戻る");
+    back.type = "button";
+    detail.append(back, results);
+    var viewing = { ...sections.viewing, source: sections.survey.sources.viewing };
+    var current, lastTrigger;
+    renderVenueOverview(overview, sections.pavilions, sections.venueMap, viewing, selectFacility);
+    container.replaceChildren(overview, detail);
+
+    back.addEventListener("click", function () {
+      detail.hidden = true;
+      var target = lastTrigger?.getClientRects().length
+        ? lastTrigger
+        : overview.querySelector(".venue-query input");
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: "nearest" });
+    });
+    return selectFacility;
+
+    function selectFacility(entry, trigger) {
+      if (current !== entry) {
+        renderEntries(results, [entry], sections.pavilionNews, viewing);
+        var heading = results.querySelector("h3");
+        heading.id = "pavilion-detail-heading";
+        heading.tabIndex = -1;
+        detail.setAttribute("aria-labelledby", heading.id);
+        current = entry;
+        lastTrigger = null;
+      }
+      detail.hidden = false;
+      if (trigger) {
+        lastTrigger = trigger;
+        results.querySelector("h3").focus({ preventScroll: true });
+        detail.scrollIntoView({ block: "start" });
+      }
+      onPavilionChange(entry);
+    }
+  }
+
   function renderSection(container, id, sections, onPavilionChange) {
+    if (id === "pavilions" && watchboardMode) {
+      return renderWatchboardPavilions(container, sections, onPavilionChange);
+    }
     var groups;
     if (id === "calendar") {
       groups = [
