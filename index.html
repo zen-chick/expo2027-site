@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XIaLLv60/d5IrCKrSG62BdL2y/VMZEKF6+HCWICqeyg=' 'sha256-55OSo8MVbSRaeqk4gz8I5D3BviMFYPLZhmjuqF+UFgc='; style-src 'sha256-PgRawAPhe3oUpLxG7cgcU42zrVtiKLeyUA1rqz9Arrc='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XIaLLv60/d5IrCKrSG62BdL2y/VMZEKF6+HCWICqeyg=' 'sha256-NaPEFWZhpCoKtIoNRooiv2FX6tKu4tywnJjjUEx01WE='; style-src 'sha256-z/Hm6HJtGFl3+aCeTAY0xVkG3ectbWRQWKqjHJswpYg='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -1181,17 +1181,9 @@ main > section > h2 {
   .venue-band[data-band="south"] { margin-inline-start: 25%; }
 }
 
-.venue-map-key {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--sub);
-  font-size: 12px;
-}
 .venue-map-north {
-  padding-inline-start: 8px;
-  border-inline-start: 1px solid var(--rule);
   color: var(--ok);
+  font-size: var(--type-label);
   font-weight: 700;
 }
 .watchboard .venue-diagram {
@@ -3121,10 +3113,7 @@ window.EXPO_DATA = {
     mapHeader.appendChild(mapHeading);
     var diagram = el("div", "venue-diagram");
     if (watchboardMode) {
-      var mapKey = el("div", "venue-map-key");
-      var north = el("span", "venue-map-north", "↑ 北");
-      mapKey.append(el("span", "", "非公式"), north);
-      mapHeader.appendChild(mapKey);
+      mapHeader.appendChild(el("span", "venue-map-north", "↑ 北"));
     }
     var directoryHeader = el("div", "venue-heading");
     var count = el("p", "venue-note");
