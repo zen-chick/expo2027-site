@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-F4mhj9jts1HtKktiB+cVWHplYEKlwtdxy9V3JfgzjeU=' 'sha256-YFZDajikmAi8+Ol71EPfVtd8WfdS57e/6vXMqcXKTB0='; style-src 'sha256-dVDZjQ2rE2KvoTWM3x6rnXdK7BrU50/AcPStJrB0zJk='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-F4mhj9jts1HtKktiB+cVWHplYEKlwtdxy9V3JfgzjeU=' 'sha256-UNxiGyY3ZXGuLYqpgsY1fc7AxJwqxRLAFeVGDPUown4='; style-src 'sha256-XBspjonYB9gngeKd2xOgAi12V+a1j6cOmVjF8qUzS4A='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -205,7 +205,17 @@ a { color: var(--main); }
 }
 .watchboard-sources[open] summary { color: var(--ok); }
 .watchboard-sources ol { margin: 0; padding: 0; list-style: none; }
+.watchboard-sources li {
+  display: grid;
+  grid-template-columns: 2.25em minmax(0, 1fr);
+  align-items: baseline;
+  padding-block: 7px;
+  border-top: 1px solid var(--rule);
+}
 .watchboard-source-number { font-variant-numeric: tabular-nums; }
+.watchboard-source-content { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.watchboard-source-content .source-link { display: block; min-height: 0; overflow-wrap: anywhere; }
+.watchboard-source-content time { color: var(--sub); font-size: 13px; white-space: nowrap; }
 .watchboard-footer li:target { background: var(--active); }
 .ui-icon {
   width: 16px;
@@ -240,7 +250,14 @@ a { color: var(--main); }
   gap: 0 6px;
 }
 .watchboard-entry-heading h3 { margin-block: 0; }
-.viewing-reference { white-space: nowrap; }
+.viewing-line { column-gap: 4px; }
+.viewing-line .viewing-reference { font-size: 12px; white-space: nowrap; }
+.viewing-reference .watchboard-citation { min-width: 24px; padding-inline: 2px; }
+.watchboard .facility-progress { column-gap: 8px; }
+@media (max-width: 600px) {
+  .watchboard .facility-progress > dt { font-size: 13px; }
+  .viewing-line > span:first-child { font-size: 15px; }
+}
 .survey-references { display: flex; flex-wrap: wrap; gap: 2px 6px; }
 .news-headline .news-title { flex: 0 1 auto; text-decoration: none; }
 
@@ -1799,9 +1816,11 @@ window.EXPO_DATA = {
     watchboardSources.forEach(function (source, url) {
       var row = el("li");
       row.id = "watchboard-source-" + source.number;
-      row.append(el("span", "watchboard-source-number", "[" + source.number + "]"), " ", sourceLink(url, source.label));
+      var content = el("div", "watchboard-source-content");
+      content.appendChild(sourceLink(url, source.label));
       var published = dateTime(source.date);
-      if (published) row.append(" · ", published);
+      if (published) content.appendChild(published);
+      row.append(el("span", "watchboard-source-number", "[" + source.number + "]"), content);
       sourceList.appendChild(row);
     });
     disclosure.appendChild(sourceList);
