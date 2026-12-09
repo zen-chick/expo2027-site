@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Pw2hePYAZPa8O8kgq90zaEzYk5JOckbNr8/YJ19ukpo=' 'sha256-mPdiUEMwIxQQaEU7Gwnjrm5FkhFOOH/1R3rJSwFldVc='; style-src 'sha256-zlmTibl7FzttDWWL9TzqkIONsKl05ovrFlC0Nb6DfoI='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-F4mhj9jts1HtKktiB+cVWHplYEKlwtdxy9V3JfgzjeU=' 'sha256-c1nZpFFKD9RrNa1gfQxNDO0renS9VMBr9qx4/6O0ifQ='; style-src 'sha256-Lus+6zyB3vMWy4yaSoGZ0EB2wOqDwj5qg7LqR7iJ/YQ='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -208,8 +208,9 @@ a { color: var(--main); }
 .watchboard-source-number { font-variant-numeric: tabular-nums; }
 .watchboard-footer li:target { background: var(--active); }
 .watchboard-citation { color: var(--main); white-space: nowrap; font-size: 13px; }
-.news-headlines li:has(> .watchboard-citation) { display: flex; align-items: center; gap: 8px; padding-inline-end: 6px; }
-.news-headlines li:has(> .watchboard-citation) > .source-link { flex: 1; min-width: 0; }
+.survey-references { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.news-headline { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; }
+.news-headline .news-title { flex: 0 1 auto; text-decoration: none; }
 
 /* 公開版の見張り板。ヘッダー・目次・日程表はMuse版の構成を引き継ぐ。 */
 .watchboard {
@@ -315,7 +316,7 @@ a { color: var(--main); }
   background: var(--surface);
 }
 .watchboard #volunteer-board .section-content { display: grid; gap: 10px; }
-.watchboard-footer li { scroll-margin-top: 135px; }
+.watchboard-footer, .watchboard-footer li { scroll-margin-top: 135px; }
 @media (min-width: 760px) {
   .watchboard-navigation { position: sticky; z-index: 2; top: 0; }
   .watchboard-overview {
@@ -424,6 +425,7 @@ main > section > h2 {
   gap: 12px;
   margin-bottom: 8px;
 }
+.watchboard .facility-intro { display: block; margin-top: 8px; }
 .facility-figure { margin: 0; color: var(--sub); font-size: 12px; }
 .facility-figure figcaption { margin-top: 2px; }
 .facility-shape {
@@ -549,7 +551,7 @@ main > section > h2 {
 }
 .notice-confirm:hover { background: var(--active); }
 .notice-confirm[aria-disabled="true"] { border-color: transparent; color: var(--sub); cursor: default; }
-.news-headlines .source-link {
+.news-headlines :is(.source-link, .news-headline-row) {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
@@ -561,6 +563,7 @@ main > section > h2 {
   text-decoration: none;
 }
 .news-headlines .source-link:hover { background: var(--active); }
+.news-headline-row .news-headline { flex: 0 0 100%; min-width: 0; }
 .news-title {
   flex: 0 0 100%;
   min-width: 0;
@@ -570,7 +573,7 @@ main > section > h2 {
 }
 @media (min-width: 760px) {
   .news-search-options { grid-template-columns: minmax(max-content, 1fr) minmax(0, 20rem); align-items: start; }
-  .news-columns, .news-headlines .source-link {
+  .news-columns, .news-headlines :is(.source-link, .news-headline-row) {
     display: grid;
     grid-template-columns: 8rem minmax(8rem, 22%) minmax(0, 1fr);
     gap: 12px;
@@ -1043,18 +1046,21 @@ window.EXPO_DATA = {
         },
         "rehearsal横浜市": {
           "label": "横浜市の運営リハーサル参加者募集",
+          "shortLabel": "横浜市",
           "url": "https://www.city.yokohama.lg.jp/city-info/seisaku/torikumi/engeihaku/rehearsal.html",
           "grade": "A",
           "published": "2026-11-20"
         },
         "rehearsal神奈川県": {
           "label": "神奈川県の運営リハーサル参加者募集",
+          "shortLabel": "神奈川県",
           "url": "https://www.pref.kanagawa.jp/docs/rn7/2027_kokusaiengeihaku/unneiriha.html",
           "grade": "A",
           "published": "2026-11-20"
         },
         "rehearsal町田市": {
           "label": "町田市の運営リハーサル参加者募集",
+          "shortLabel": "町田市",
           "url": "https://www.city.machida.tokyo.jp/kanko/osusume/kokusaiengeihaku/green-expo-rehearsal.html",
           "grade": "A",
           "published": "2026-12-01"
@@ -1097,8 +1103,8 @@ window.EXPO_DATA = {
     },
     "events": [
       {
-        "title": "会期中のイベントを探す",
-        "note": "園芸、音楽、祭りなどの開催日や会場は、公式カレンダーで確認できます。",
+        "title": "催しの日程・会場",
+        "note": "園芸、音楽、祭りなどを開催日・会場から探せます。",
         "source_url": "https://expo2027yokohama.or.jp/learn-enjoy/event/",
         "source_label": "公式イベントカレンダー",
         "publisher": "GREEN×EXPO協会"
@@ -1378,24 +1384,24 @@ window.EXPO_DATA = {
     "volunteer": [
       {
         "title": "登録者向けオンライン研修",
-        "note": "グリボラの登録者向けマイページでオンライン研修を順次受講できます。",
+        "note": "グリボラの登録者はマイページから受講できます。",
         "source_url": "https://expo2027yokohama.or.jp/learn-enjoy/volunteer/",
-        "source_label": "公式の研修・受講案内",
+        "source_label": "協会のボランティア・研修案内",
         "date": "2026-10-30",
         "dateLabel": "公開",
         "publisher": "GREEN×EXPO協会",
         "noticeId": "grivola-online-training-2026-10-30"
       },
       {
-        "title": "協会ボランティアの募集状況",
-        "note": "協会のボランティア募集は終了しています。",
+        "title": "協会ボランティアの募集",
+        "note": "募集は終了しました。",
         "source_url": "https://expo2027yokohama.or.jp/learn-enjoy/volunteer/",
         "source_label": "公式ボランティア案内",
         "publisher": "GREEN×EXPO協会"
       },
       {
         "title": "運営リハーサル（横浜市枠）",
-        "note": "横浜市枠は2026年12月14日午前9時から2027年1月15日まで。",
+        "note": "申込期間は2026年12月14日午前9時〜2027年1月15日。",
         "source_url": "https://www.city.yokohama.lg.jp/city-info/seisaku/torikumi/engeihaku/rehearsal.html",
         "source_label": "横浜市の参加者募集",
         "publisher": "横浜市",
@@ -1404,7 +1410,7 @@ window.EXPO_DATA = {
       },
       {
         "title": "運営リハーサル（神奈川県枠）",
-        "note": "神奈川県枠は2026年12月14日から2027年1月15日まで。対象の市区は県の案内で確認できます。",
+        "note": "申込期間は2026年12月14日〜2027年1月15日。対象市区は県の募集ページで確認できます。",
         "source_url": "https://www.pref.kanagawa.jp/docs/rn7/2027_kokusaiengeihaku/unneiriha.html",
         "source_label": "神奈川県の参加者募集",
         "publisher": "神奈川県",
@@ -1413,7 +1419,7 @@ window.EXPO_DATA = {
       },
       {
         "title": "運営リハーサル（町田市枠）",
-        "note": "町田市枠は2026年12月15日から2027年1月15日まで。対象は町田市在住者です。",
+        "note": "申込期間は2026年12月15日〜2027年1月15日。対象は町田市在住者です。",
         "source_url": "https://www.city.machida.tokyo.jp/kanko/osusume/kokusaiengeihaku/green-expo-rehearsal.html",
         "source_label": "町田市の参加者募集",
         "publisher": "町田市",
@@ -1481,15 +1487,15 @@ window.EXPO_DATA = {
     ],
     "access": [
       {
-        "title": "鉄道4駅からのシャトルバス",
-        "note": "瀬谷・三ツ境・南町田グランベリーパーク・十日市場の4駅と会場を結ぶ、事前予約制のシャトルバスです。",
+        "title": "駅からのシャトルバス",
+        "note": "瀬谷・三ツ境・南町田グランベリーパーク・十日市場から運行。事前予約制です。",
         "source_url": "https://expo2027yokohama.or.jp/access/",
         "source_label": "公式の交通アクセス",
         "publisher": "GREEN×EXPO協会"
       },
       {
         "title": "駐車場の予約",
-        "note": "会場駐車場の利用は事前予約制です。対象車両や予約手順は公式の交通案内を確認できます。",
+        "note": "会場駐車場は事前予約制です。",
         "source_url": "https://expo2027yokohama.or.jp/access/",
         "source_label": "協会の交通アクセス案内",
         "publisher": "GREEN×EXPO協会"
@@ -1498,7 +1504,7 @@ window.EXPO_DATA = {
     "tickets": [
       {
         "title": "1日券・夜間券・特別割引券",
-        "note": "1日券には早割・通常価格があります。夜間券は午後5時以降の入場が対象です。特別割引券は対象条件を公式案内で確認できます。",
+        "note": "1日券には早割・通常価格があります。夜間券は午後5時以降の入場が対象です。",
         "source_url": "https://expo2027yokohama.or.jp/tickets-index/",
         "source_label": "協会のチケット案内",
         "publisher": "GREEN×EXPO協会"
@@ -1512,21 +1518,21 @@ window.EXPO_DATA = {
       },
       {
         "title": "団体割引券",
-        "note": "一般団体と学校団体の券種があります。団体の条件や予約手順は公式案内を確認してください。",
+        "note": "一般団体と学校団体の券種があります。",
         "source_url": "https://groupticket.expo2027yokohama.or.jp/",
         "source_label": "公式の団体予約案内",
         "publisher": "GREEN×EXPO協会"
       },
       {
         "title": "限定・記念チケット",
-        "note": "別途申し込める数量限定の記念チケットがあります。受付・在庫は公式案内で確認できます。",
+        "note": "別途申し込める数量限定の記念チケットがあります。",
         "source_url": "https://expo2027yokohama.or.jp/tickets-index/",
         "source_label": "協会のチケット案内",
         "publisher": "GREEN×EXPO協会"
       },
       {
-        "title": "購入窓口・販売状況",
-        "note": "公式チケットサイトのほか、コンビニや販売事業者でも取り扱いがあります。券種ごとの販売期間や適用条件は公式案内で確認できます。",
+        "title": "購入窓口",
+        "note": "公式チケットサイトのほか、コンビニや販売事業者でも取り扱いがあります。",
         "source_url": "https://expo2027yokohama.or.jp/tickets-index/",
         "source_label": "協会のチケット案内",
         "publisher": "GREEN×EXPO協会"
@@ -1535,15 +1541,15 @@ window.EXPO_DATA = {
     "watchboard": {
       "overview": [
         {
-          "title": "開催概要",
-          "note": "会場は横浜市瀬谷区・旭区の旧上瀬谷通信施設です。会期は2027年3月19日から9月26日です。",
+          "title": "開催場所",
+          "note": "横浜市瀬谷区・旭区の旧上瀬谷通信施設。",
           "source_url": "https://expo2027yokohama.or.jp/about/overview/",
           "source_label": "協会の開催概要",
           "publisher": "GREEN×EXPO協会"
         },
         {
           "title": "会場・出展",
-          "note": "会場は北エリアと南エリアに広がり、ビレッジや出展ゾーンから成ります。出展内容や会場図は協会の公式案内で確認できます。",
+          "note": "北・南エリアにビレッジや出展ゾーンが設けられます。",
           "source_url": "https://expo2027yokohama.or.jp/news/detail/001585.html",
           "source_label": "協会の会場図",
           "publisher": "GREEN×EXPO協会"
@@ -1552,7 +1558,6 @@ window.EXPO_DATA = {
       "operations": [
         {
           "title": "持込み・会場内でのルール",
-          "note": "持込禁止物や会場内での禁止行為は、来場前に協会の規約をご確認ください。",
           "source_url": "https://expo2027yokohama.or.jp/assets/docs/tickets-index/greenexpo2027-prohibition.pdf",
           "source_label": "協会の持込禁止物・禁止行為等に関する規約（PDF）",
           "publisher": "GREEN×EXPO協会"
@@ -1639,17 +1644,18 @@ window.EXPO_DATA = {
   function revealWatchboardSource(hash) {
     var row = document.getElementById(hash);
     if (!row) return;
-    var disclosure = row.closest("details");
+    var disclosure = row.closest("details") || row.querySelector("details");
     if (disclosure) disclosure.open = true;
-    row.scrollIntoView({ block: "nearest" });
+    (row.querySelector("a, summary") || row).focus({ preventScroll: true });
+    row.scrollIntoView({ block: "start" });
   }
 
-  function appendSource(target, url) {
-    var source = watchboardSources.get(url);
+  function appendSource(target, url, label = "公式サイト参照") {
+    var source = watchboardSources.get(safeUrl(url));
     if (!source) return;
-    var link = el("a", "watchboard-citation", "出典");
+    var link = el("a", "watchboard-citation", label);
     link.href = "#watchboard-source-" + source.number;
-    link.setAttribute("aria-label", "出典：" + source.label);
+    link.setAttribute("aria-label", label + "（" + source.label + "）");
     link.title = source.label;
     link.addEventListener("click", function () {
       if (location.hash === link.hash) revealWatchboardSource(link.hash.slice(1));
@@ -1660,19 +1666,29 @@ window.EXPO_DATA = {
   function setupWatchboard(sections) {
     document.body.classList.add("watchboard");
     function addSource(url, label, date) {
-      if (safeUrl(url) && !watchboardSources.has(url)) {
-        watchboardSources.set(url, {
-          number: watchboardSources.size + 1, label: label || url,
-          date: date
-        });
+      var href = safeUrl(url);
+      if (!href) return;
+      var existing = watchboardSources.get(href);
+      if (existing) {
+        if (date && !existing.date) existing.date = date;
+        return;
       }
+      watchboardSources.set(href, {
+        number: watchboardSources.size + 1, label: label || href, date: date
+      });
     }
     Object.values(sections.survey.sources).forEach(function (source) {
       addSource(source.url, source.label, source.published);
     });
     function scan(value) {
       if (!value || typeof value !== "object") return;
-      if (value.source_url) addSource(value.source_url, value.source_label || value.publisher || value.title, value.date);
+      if (value.source_url) {
+        var title = value.publisher ? value.publisher + "「" + value.title + "」" : value.title;
+        addSource(value.source_url, value.source_label || title, value.date);
+      }
+      (value.details || []).forEach(function (detail) {
+        addSource(detail.url, value.title + "・" + detail.role + "（" + detail.name + "）");
+      });
       Object.values(value).forEach(scan);
     }
     scan(sections);
@@ -1692,9 +1708,13 @@ window.EXPO_DATA = {
     var overviewLink = el("a", "", "開催概要");
     overviewLink.href = "#overview";
     links.prepend(overviewLink);
-    links.querySelector('[href="#calendar"]').textContent = "会期中イベント";
+    links.querySelector('[href="#calendar"]').textContent = "イベントカレンダー";
     links.querySelector('[href="#guide"]').textContent = "チケット・予約・交通";
-    links.querySelector('[href="#links"]').textContent = "会場・出展リンク";
+    document.getElementById("h-guide").textContent = "チケット・予約・交通";
+    var sourcesLink = links.querySelector('[href="#links"]');
+    sourcesLink.textContent = "出典一覧";
+    sourcesLink.href = "#watchboard-sources";
+    document.getElementById("links").remove();
 
     ["overview", "volunteer-board"].forEach(function (id) {
       var panel = el("section");
@@ -1744,13 +1764,15 @@ window.EXPO_DATA = {
 
   function renderFacility(card, entry, pavilionNews, viewing) {
     var intro = el("div", "facility-intro");
-    var figure = el("figure", "facility-figure");
-    var illustration = el("div", "facility-shape");
-    illustration.setAttribute("aria-hidden", "true");
-    figure.append(illustration, el("figcaption", "", "施設の模式図"));
-    intro.appendChild(figure);
+    if (!viewing.reviewedOnly) {
+      var figure = el("figure", "facility-figure");
+      var illustration = el("div", "facility-shape");
+      illustration.setAttribute("aria-hidden", "true");
+      figure.append(illustration, el("figcaption", "", "施設の模式図"));
+      intro.appendChild(figure);
+    }
     if (entry.note) intro.appendChild(el("p", "note", entry.note));
-    card.appendChild(intro);
+    if (intro.childElementCount) card.appendChild(intro);
 
     var progress = el("dl", "facility-progress");
     var construction = constructionProgress(entry);
@@ -1781,16 +1803,18 @@ window.EXPO_DATA = {
     progress.append(el("dt", "", "観覧方法"), viewingValue);
     card.appendChild(progress);
 
-    var news = el("div", "facility-news");
-    var headlines = el("div");
-    news.append(el("h4", "facility-subheading", "新着情報"), headlines);
     var articles = articlesForFacility(pavilionNews, entry);
-    if (articles.length) {
-      setupNewsSearch(headlines, entry.title + "の新着情報を検索", noPavilionNews)(articles);
-    } else {
-      showEmpty(headlines, noPavilionNews);
+    if (articles.length || !viewing.reviewedOnly) {
+      var news = el("div", "facility-news");
+      var headlines = el("div");
+      news.append(el("h4", "facility-subheading", "新着情報"), headlines);
+      if (articles.length) {
+        setupNewsSearch(headlines, entry.title + "の新着情報を検索", noPavilionNews)(articles);
+      } else {
+        showEmpty(headlines, noPavilionNews);
+      }
+      card.appendChild(news);
     }
-    card.appendChild(news);
 
     var details = [...(entry.details || [])];
     (viewing.reviewedOnly ? [] : ["施工", "協賛"]).forEach(function (role) {
@@ -1799,8 +1823,9 @@ window.EXPO_DATA = {
     var facts = el("dl", "facility-facts");
     details.forEach(function (detail) {
       var value = el("dd");
-      var source = sourceLink(detail.url, detail.name, entry.title + "・" + detail.role + "の出典");
+      var source = !watchboardSources.size && sourceLink(detail.url, detail.name, entry.title + "・" + detail.role + "の出典");
       value.append(source || detail.name);
+      appendSource(value, detail.url);
       facts.append(el("dt", "", detail.role), value);
     });
     var disclosure = el("details", "facility-details");
@@ -1815,26 +1840,26 @@ window.EXPO_DATA = {
     entries.forEach(function (entry) {
       var card = el("article", "card");
       var date = dateTime(entry.date);
-      if (date || entry.publisher) {
+      var publisher = !watchboardSources.size && entry.publisher;
+      if (date || publisher) {
         var metadata = el("p", "entry-date");
         if (date) {
           if (entry.dateLabel) metadata.append(entry.dateLabel + "　");
           metadata.appendChild(date);
         }
-        if (entry.publisher) metadata.append((date ? " · " : "") + entry.publisher);
+        if (publisher) metadata.append((date ? " · " : "") + publisher);
         card.appendChild(metadata);
       }
       var heading = el("h3");
-      var original = entry.publisher && sourceLink(entry.source_url, entry.title);
+      var original = publisher && sourceLink(entry.source_url, entry.title);
       heading.append(original || entry.title);
-      appendSource(heading, entry.source_url);
       card.appendChild(heading);
       if (entry.status) card.appendChild(el("p", "entry-status", entry.status));
-      if (entry.progress) {
-        renderFacility(card, entry, pavilionNews, viewing);
-      } else if (entry.note) {
+      if (!entry.progress && entry.note) {
         card.appendChild(el("p", "note", entry.note));
       }
+      appendSource(card, entry.source_url);
+      if (entry.progress) renderFacility(card, entry, pavilionNews, viewing);
       container.appendChild(card);
     });
   }
@@ -1917,7 +1942,7 @@ window.EXPO_DATA = {
           dates.append(el("h3", "", "今後の節目"), dateList);
           renderEntries(facts, data.sections.watchboard.overview);
           renderSurveyList(dateList, data.sections.survey.milestones, data.sections.survey.sources);
-          container.append(dates, facts);
+          container.append(facts, dates);
         } else if (section.id === "volunteer-board") {
           renderEntries(container, data.sections.volunteer);
           setupVolunteerNotices(container, document.querySelector('.watchboard-tabs a[href="#volunteer"]'), data.sections.volunteer);
@@ -2060,7 +2085,7 @@ window.EXPO_DATA = {
     columns.append(el("span", "", "公開日"), el("span", "", "区分・発信元"), el("span", "", "見出し"));
     var newsList = el("ul", "news-headlines");
     entries.forEach(function (entry) {
-      var link = sourceLink(entry.source_url, entry.title);
+      var row = watchboardSources.size ? el("div", "news-headline-row") : sourceLink(entry.source_url, entry.title);
       var item = el("li");
       var date = el("span", "news-date");
       date.append(dateTime(entry.date) || "日付未確認");
@@ -2068,9 +2093,16 @@ window.EXPO_DATA = {
       if (entry.kind) meta.appendChild(newsBadge(entry.kind));
       if (entry.publisher) meta.appendChild(el("span", "news-publisher", entry.publisher));
       if (entry.scopeLabel) meta.appendChild(el("span", "news-scope", entry.scopeLabel));
-      link.replaceChildren(date, meta, el("span", "news-title", entry.title));
-      item.appendChild(link);
-      appendSource(item, entry.source_url);
+      var title = el("span", "news-title", entry.title);
+      if (watchboardSources.size) {
+        var headline = el("div", "news-headline");
+        headline.appendChild(title);
+        appendSource(headline, entry.source_url, entry.kind === "公式" ? "公式サイト参照" : "出典を参照");
+        row.append(date, meta, headline);
+      } else {
+        row.replaceChildren(date, meta, title);
+      }
+      item.appendChild(row);
       newsList.appendChild(item);
     });
     container.replaceChildren(columns, newsList);
@@ -2333,7 +2365,7 @@ window.EXPO_DATA = {
         el("span", "venue-facility-name", entry.title),
         el("span", "venue-note", (areas.get(entry.venueArea) || "配置未確認") + " · " + method)
       );
-      if (construction || !viewing.reviewedOnly) {
+      if (!viewing.reviewedOnly) {
         info.appendChild(el("span", "venue-note",
           construction ? progressText(construction, construction.phase !== "建設") : "進捗未確認"));
       }
@@ -2406,7 +2438,8 @@ window.EXPO_DATA = {
     var viewingCount = entries.filter(function (entry) { return Object.hasOwn(viewing.facilities, entry.title); }).length;
     var scope = el("p", "venue-note venue-scope");
     if (viewing.reviewedOnly) {
-      scope.append("観覧方法は", dateTime(viewing.source.published), "公表の協会一覧に基づきます。");
+      scope.append("観覧方法は", dateTime(viewing.source.published), "公表。");
+      appendSource(scope, viewing.source.url);
     } else {
       scope.append("施設・展示の公式案内 " + entries.length + "件。観覧方法の公表 " + viewingCount + "件、未発表 " +
         (entries.length - viewingCount) + "件（", dateTime(viewing.source.published), "公表の協会一覧に基づく）。");
@@ -2420,9 +2453,10 @@ window.EXPO_DATA = {
   function renderSection(container, id, sections, onPavilionChange) {
     var groups;
     if (id === "calendar") {
+      if (sections.watchboard) return renderEntries(container, sections.events);
       groups = [
         ["行事・催し", sections.events],
-        ...(!sections.watchboard ? [["ボランティア", sections.volunteer]] : []),
+        ["ボランティア", sections.volunteer],
         ["発表・締切", sections.survey.milestones]
       ];
     } else if (id === "guide") {
@@ -2476,6 +2510,8 @@ window.EXPO_DATA = {
           });
         } else if (group[1] === sections.survey.milestones || group[1] === sections.survey.pending) {
           renderSurveyList(panel, group[1], sections.survey.sources);
+        } else if (sections.watchboard && id === "guide") {
+          renderEntries(panel, group[1]);
         } else {
           selectItems[index] = renderItemTabs(panel, panel.id, group[1], pavilionSection ? function (itemIndex) {
             activeItems[index] = itemIndex;
@@ -2524,13 +2560,18 @@ window.EXPO_DATA = {
       row.appendChild(heading);
       (entry.observations || [entry]).forEach(function (observation) {
         if (observation.note) row.appendChild(el("p", "", observation.note));
+        if (watchboardSources.size) {
+          var references = el("div", "survey-references");
+          observation.sources.forEach(function (key) {
+            var source = sources[key];
+            appendSource(references, source.url, observation.sources.length === 1 ? undefined : source.shortLabel || source.label);
+          });
+          if (references.childElementCount) row.appendChild(references);
+          return;
+        }
         observation.sources.forEach(function (key) {
           var source = sources[key];
           var meta = el("p", "venue-note");
-          if (watchboardSources.size) {
-            appendSource(row, source.url);
-            return;
-          }
           var issued = dateTime(source.published);
           var checked = dateTime(source.checked);
           meta.append(source.grade + " · " + source.label);
@@ -2569,7 +2610,7 @@ window.EXPO_DATA = {
 
     var sectionRoutes = {
       events: ["calendar", 0], volunteer: boardMode ? ["volunteer-board"] : ["calendar", 1],
-      milestones: ["calendar", boardMode ? 1 : 2],
+      milestones: boardMode ? ["overview"] : ["calendar", 2],
       tickets: ["guide", 0], deadlines: ["guide", 0], reservations: ["guide", 1],
       access: ["guide", boardMode ? 2 : 1], unknown: ["guide", 1], pending: ["guide", 2],
       "expo-news": ["news"], legend: ["news"]
@@ -2578,6 +2619,10 @@ window.EXPO_DATA = {
     function fromHash() {
       var hash = location.hash.slice(1);
       if (hash === "main") return;
+      if (boardMode && (hash === "links" || hash === "watchboard-sources")) {
+        revealWatchboardSource("watchboard-sources");
+        return;
+      }
       if (hash.startsWith("watchboard-source-")) {
         revealWatchboardSource(hash);
         return;
