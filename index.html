@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/uc2vO7opneScAaND3+quEmKh3b9KxNucZ/p+l7+nMY=' 'sha256-EC3YYkLoNuIgRx//Sw+aeOuPYl24xIB8UNl965pbBNc='; style-src 'sha256-ql21BnDDKO7+UKEmUAHbcOrMiX8rzrTXSgXPs7CJTcU='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/uc2vO7opneScAaND3+quEmKh3b9KxNucZ/p+l7+nMY=' 'sha256-htlczm2Xg35m4PaJDRf82SjCuOSE1zf41xOHIXCo7e0='; style-src 'sha256-f2NCXoEFk5o3InIjTN2I5dDypSkIa7jmLpBPfDZJvgc='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -197,6 +197,114 @@ a { color: var(--main); }
 .watchboard-citation { color: var(--main); white-space: nowrap; font-size: 13px; }
 .news-headlines li:has(> .watchboard-citation) { display: flex; align-items: center; gap: 8px; padding-inline-end: 6px; }
 .news-headlines li:has(> .watchboard-citation) > .source-link { flex: 1; min-width: 0; }
+
+/* 公開版の見張り板。ヘッダー・目次・日程表はMuse版の構成を引き継ぐ。 */
+.watchboard {
+  --bg: light-dark(#f2f6ef, #0c1710);
+  --surface: light-dark(#ffffff, #152419);
+  --active: light-dark(#e7efe0, #1c3020);
+  --text: light-dark(#17301d, #e4efe1);
+  --sub: light-dark(#47604d, #a7bfa6);
+  --main: light-dark(#155c9b, #9bcaf0);
+  --rule: light-dark(#cfdcc6, #2c4632);
+  --border: light-dark(#81987e, #799681);
+  --ok: light-dark(#216536, #8bd59d);
+  --on-ok: light-dark(#fff, #0c1710);
+  --watchboard-heading: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", Georgia, serif;
+}
+.watchboard .site-header {
+  --text: #f3f8ef;
+  --sub: #d9e9d6;
+  --main: #efffdf;
+  --surface: #1b5031;
+  --active: #285e39;
+  --rule: #6c9476;
+  --border: #8ab092;
+  --ok: #c9f1b5;
+  --warn: #ffe6b2;
+  max-width: none;
+  padding: 4px max(16px, calc((100% - 1088px) / 2)) clamp(20px, 4vw, 38px);
+  color: var(--text);
+  background: linear-gradient(145deg, #0d3d20 12%, #14532a 68%, #226c3d);
+}
+.watchboard .site-bar { margin-bottom: clamp(16px, 3vw, 32px); }
+.watchboard .theme-toggle { background: transparent; }
+.watchboard .theme-toggle:hover { background: var(--active); }
+.watchboard .hero-copy {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+}
+.watchboard-name { margin: 0; color: var(--sub); font-size: 15px; font-weight: 700; letter-spacing: 0.1em; }
+.watchboard .hero-copy h1 {
+  font: 700 clamp(31px, 6vw, 60px)/1.15 var(--watchboard-heading);
+  letter-spacing: 0.01em;
+}
+.watchboard .hero-copy .sub { font-size: clamp(14px, 2vw, 17px); }
+.watchboard .site-header .watchboard-guidance { margin-top: 12px; }
+.watchboard-navigation { background: var(--bg); border-bottom: 1px solid var(--rule); }
+.watchboard-navigation .watchboard-tabs { margin-top: 0; padding-top: 10px; padding-bottom: 8px; }
+.watchboard-navigation .watchboard-tabs a {
+  padding-inline: 18px;
+  border-radius: 999px;
+  background: var(--surface);
+  font-weight: 700;
+}
+.watchboard-navigation .watchboard-tabs a[aria-current] {
+  background: var(--ok);
+  color: var(--on-ok);
+}
+.watchboard-navigation .site-nav {
+  gap: 6px;
+  padding-block: 0 10px;
+}
+.watchboard-navigation .site-nav a {
+  padding-inline: 12px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--active);
+  font-size: 14px;
+}
+.watchboard-navigation .site-nav a[aria-current] { border-color: var(--ok); color: var(--ok); }
+.watchboard main > section { border-top: 0; }
+.watchboard-overview { display: grid; align-items: start; gap: 16px; }
+.watchboard-overview-facts { display: grid; gap: 10px; }
+.watchboard-overview-dates, .watchboard-overview .card, .watchboard #volunteer-board .card {
+  padding: clamp(12px, 2vw, 18px);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.watchboard-overview-dates > h3, .watchboard-overview .card > h3, .watchboard-footer > h2 {
+  font-family: var(--watchboard-heading);
+  font-size: clamp(17px, 2.3vw, 22px);
+}
+.watchboard-overview-dates .survey-list { margin-inline-start: 5px; border-inline-start: 2px solid var(--rule); }
+.watchboard-overview-dates .survey-row { position: relative; padding-inline-start: 15px; border: 0; }
+.watchboard-overview-dates .survey-row::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 17px;
+  inset-inline-start: -6px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--ok);
+  border-radius: 50%;
+  background: var(--surface);
+}
+.watchboard #volunteer-board .section-content { display: grid; gap: 10px; }
+.watchboard-footer { border-top: 1px solid var(--rule); }
+.watchboard-footer li { scroll-margin-top: 135px; }
+@media (min-width: 760px) {
+  .watchboard-navigation { position: sticky; z-index: 2; top: 0; }
+  .watchboard-overview {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-areas: "facts dates";
+  }
+  .watchboard-overview-facts { grid-area: facts; }
+  .watchboard-overview-dates { grid-area: dates; }
+  .watchboard #volunteer-board .section-content { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 main section {
   padding: 16px 0 8px;
@@ -1520,6 +1628,7 @@ window.EXPO_DATA = {
 
   function setupWatchboard(sections) {
     var board = sections.watchboard;
+    document.body.classList.add("watchboard");
     function addSource(url, label, date, grade) {
       if (safeUrl(url) && !watchboardSources.has(url)) {
         watchboardSources.set(url, {
@@ -1545,9 +1654,12 @@ window.EXPO_DATA = {
     publicView.href = "#overview";
     volunteerView.href = "#volunteer";
     nav.append(publicView, volunteerView);
-    document.querySelector(".site-nav").before(nav);
-    document.querySelector(".hero-copy h1 a").href = "#overview";
     var links = document.querySelector(".site-nav");
+    var navigation = el("div", "watchboard-navigation");
+    links.before(navigation);
+    navigation.append(nav, links);
+    document.querySelector(".hero-copy h1 a").href = "#overview";
+    document.querySelector(".hero-copy").prepend(el("p", "watchboard-name", "見張り板"));
     var overviewLink = el("a", "", "開催概要");
     overviewLink.href = "#overview";
     links.prepend(overviewLink);
@@ -1773,8 +1885,14 @@ window.EXPO_DATA = {
       var container = section.querySelector(".section-content");
       try {
         if (section.id === "overview") {
-          renderEntries(container, data.sections.watchboard.overview);
-          renderSurveyList(container, data.sections.survey.milestones, data.sections.survey.sources);
+          container.classList.add("watchboard-overview");
+          var facts = el("div", "watchboard-overview-facts");
+          var dates = el("div", "watchboard-overview-dates");
+          var dateList = el("div");
+          dates.append(el("h3", "", "今後の節目"), dateList);
+          renderEntries(facts, data.sections.watchboard.overview);
+          renderSurveyList(dateList, data.sections.survey.milestones, data.sections.survey.sources);
+          container.append(dates, facts);
         } else if (section.id === "volunteer-board") {
           renderEntries(container, data.sections.volunteer);
           setupVolunteerNotices(container, document.querySelector('.watchboard-tabs a[href="#volunteer"]'), data.sections.volunteer);
