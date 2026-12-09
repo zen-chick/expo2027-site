@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XIaLLv60/d5IrCKrSG62BdL2y/VMZEKF6+HCWICqeyg=' 'sha256-NaPEFWZhpCoKtIoNRooiv2FX6tKu4tywnJjjUEx01WE='; style-src 'sha256-z/Hm6HJtGFl3+aCeTAY0xVkG3ectbWRQWKqjHJswpYg='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XIaLLv60/d5IrCKrSG62BdL2y/VMZEKF6+HCWICqeyg=' 'sha256-mIkNAa5C61KiZDP9797wtcP0AB4z42zdDP9J7OaO3kg='; style-src 'sha256-6KRNTYJSQZhyUX3dKzOLq8DMIjRsSBYBjz5cRCAJysM='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -221,6 +221,13 @@ a { color: var(--main); }
   gap: 0 6px;
 }
 .viewing-badge { display: inline-flex; align-items: center; gap: 4px; color: var(--ok); font-weight: 700; }
+.watchboard [data-viewing="booking"] { --viewing-accent: var(--accent-blue); }
+.watchboard [data-viewing="bookingPlus"] { --viewing-accent: light-dark(#136059, #6adcc7); }
+.watchboard [data-viewing="ticket"] { --viewing-accent: var(--accent-amber); }
+.watchboard [data-viewing="openDoor"] { --viewing-accent: var(--ok); }
+.watchboard [data-viewing="calendar"] { --viewing-accent: light-dark(#634085, #d6b1f3); }
+.watchboard [data-viewing="unpublished"] { --viewing-accent: var(--sub); }
+.watchboard .viewing-badge[data-viewing] { color: var(--viewing-accent); }
 .viewing-badge .ui-icon { width: 16px; height: 16px; }
 .venue-facility .viewing-badge { vertical-align: middle; font-weight: 600; }
 .watchboard .facility-progress { column-gap: 8px; }
@@ -634,6 +641,7 @@ a { color: var(--main); }
   padding-inline: 4px;
   border: 1px solid currentColor;
   border-radius: 3px;
+  background: color-mix(in srgb, var(--viewing-accent, var(--sub)) 8%, transparent);
   font-size: var(--type-label);
 }
 .watchboard .viewing-line .viewing-badge { font-size: var(--type-meta); }
@@ -679,8 +687,14 @@ a { color: var(--main); }
   margin: 0;
   clip-path: inset(50%);
 }
-.venue-filter-tab:hover, .venue-filter-tab:has(:checked) { background: var(--active); color: var(--ok); }
-.venue-filter-tab:has(:checked) { border-color: var(--ok); box-shadow: inset 0 -2px var(--ok); }
+.venue-filter-tab:hover, .venue-filter-tab:has(:checked) {
+  background: color-mix(in srgb, var(--viewing-accent, var(--ok)) 12%, var(--bg));
+  color: var(--viewing-accent, var(--ok));
+}
+.venue-filter-tab:has(:checked) {
+  border-color: var(--viewing-accent, var(--ok));
+  box-shadow: inset 0 -2px var(--viewing-accent, var(--ok));
+}
 .venue-filter-tab:has(:focus-visible) { outline: 2px solid var(--main); outline-offset: 2px; }
 .venue-pin[hidden] { display: none; }
 /* Keep the map geometry when a filter hides pins. */
@@ -2391,6 +2405,7 @@ window.EXPO_DATA = {
     var badge = el("span", "viewing-badge");
     var [label, glyph] = viewingLabels.get(method) || [method];
     if (glyph) badge.appendChild(icon(glyph));
+    if (glyph && method) badge.dataset.viewing = method === viewingUnpublished ? "unpublished" : glyph;
     badge.append(label);
     if (method) badge.title = method;
     return badge;
@@ -3208,6 +3223,7 @@ window.EXPO_DATA = {
       group.append(el("legend", "", title), options);
       choices.forEach(function ([value, content, accessibleLabel]) {
         var label = el("label", "venue-filter-tab");
+        if (content.dataset?.viewing) label.dataset.viewing = content.dataset.viewing;
         var radio = el("input");
         radio.type = "radio";
         radio.name = name;
