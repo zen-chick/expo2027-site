@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/uc2vO7opneScAaND3+quEmKh3b9KxNucZ/p+l7+nMY=' 'sha256-dAXjY+AX/Wq2muHS8GY2JRSl6hHQziNmbmjh2zaw7js='; style-src 'sha256-ciRnOjh5A5d9kKg4GSYJzboWnxqf+g8Ql8glBphBX6M='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/uc2vO7opneScAaND3+quEmKh3b9KxNucZ/p+l7+nMY=' 'sha256-jStHL/vLBxY6pUBP1/mP2iy8umiSuC993VIE1q4AvXM='; style-src 'sha256-ncmNX0vSYESgBlfB91GVjxVPH9D3h5ham1dWfxfF9ew='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -244,24 +244,25 @@ a { color: var(--main); }
   --ok: var(--paper);
   --warn: var(--paper);
   max-width: none;
-  padding: 4px max(16px, calc((100% - 1088px) / 2)) clamp(20px, 4vw, 38px);
+  padding: 4px max(16px, calc((100% - 1088px) / 2));
   color: var(--text);
   background: var(--green);
 }
-.watchboard .site-bar { margin-bottom: clamp(16px, 3vw, 32px); }
+.watchboard .site-bar { margin-bottom: 0; border-bottom: 0; }
 .watchboard .theme-toggle { background: transparent; }
 .watchboard .theme-toggle:hover { background: var(--active); }
 .watchboard .hero-copy {
   display: grid;
   justify-items: start;
-  gap: 5px;
+  gap: 0;
 }
 .watchboard .hero-copy h1 {
-  font: 700 clamp(31px, 6vw, 60px)/1.15 var(--watchboard-heading);
-  letter-spacing: 0.01em;
+  font: 700 14px/1.45 var(--watchboard-heading);
 }
-.watchboard .hero-copy .sub { font-size: clamp(14px, 2vw, 17px); }
-.watchboard .site-header .watchboard-guidance { margin-top: 12px; }
+.watchboard .hero-copy .sub { font-size: 14px; }
+@media (max-width: 600px) {
+  .watchboard .hero-copy h1, .watchboard .hero-copy .sub { font-size: 12px; }
+}
 .watchboard-navigation { background: var(--bg); border-bottom: 1px solid var(--rule); }
 .watchboard-navigation .watchboard-tabs { margin-top: 0; padding-top: 10px; padding-bottom: 8px; }
 .watchboard-navigation .watchboard-tabs a {
@@ -870,14 +871,16 @@ button.retry {
 }
 </style>
 </head>
-<body>
+<body class="watchboard">
 <a class="skip" href="#main">本文へ移動</a>
 
 <header class="site-header">
   <div class="site-bar">
     <div class="site-labels">
-      <p class="notice">非公式ガイド</p>
-      <p class="draft" id="draft-note">公開テスト</p>
+      <div class="hero-copy">
+        <h1><a href="#calendar">GREEN×EXPO 2027</a></h1>
+        <p class="sub" id="event-period"><time datetime="2027-03-19">2027年3月19日</time>〜<time datetime="2027-09-26">9月26日</time></p>
+      </div>
     </div>
     <p class="countdown">
       <span id="countdown">開幕までの日数を計算しています</span>
@@ -888,10 +891,6 @@ button.retry {
       <span class="theme-moon" aria-hidden="true">☾</span>
       <span class="theme-sun" aria-hidden="true">☀︎</span>
     </button>
-  </div>
-  <div class="hero-copy">
-    <h1><a href="#calendar">GREEN×EXPO 2027</a></h1>
-    <p class="sub" id="event-period"><time datetime="2027-03-19">2027年3月19日</time>〜<time datetime="2027-09-26">9月26日</time></p>
   </div>
 </header>
 
@@ -1714,7 +1713,6 @@ window.EXPO_DATA = {
       note.append(" ", sourceLink(board.officialUrl, "GREEN×EXPO 2027 公式サイト"));
       return note;
     }
-    document.querySelector(".site-header").appendChild(guidance());
     var footer = el("footer", "page-content watchboard-footer");
     footer.id = "watchboard-sources";
     var disclosure = el("details", "watchboard-sources");
@@ -1953,7 +1951,8 @@ window.EXPO_DATA = {
       return;
     }
 
-    document.getElementById("draft-note").hidden = data.draft === false;
+    var draftNote = document.getElementById("draft-note");
+    if (draftNote) draftNote.hidden = data.draft === false;
     var start = dateTime(data.openingDate);
     var finish = dateTime(data.closingDate);
     if (start && finish && start.dateTime.slice(0, 4) === finish.dateTime.slice(0, 4)) {
