@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d7qKGhHTCyHyzUknl88IeeDSQlSEEV147EN0hj7dWf0=' 'sha256-d0FJCxZcHzVCIqmqoDqEAoz28cFw/nAb9isTGQyTtDM='; style-src 'sha256-5JtNna3CrJEm09DYKikGV+2Z/mEh2mHg1I9Q9dI1iSA='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d7qKGhHTCyHyzUknl88IeeDSQlSEEV147EN0hj7dWf0=' 'sha256-Loec7ip4Kklhwkpe78jbfyIDj6GVgGxNa8X+yC58N/s='; style-src 'sha256-5JtNna3CrJEm09DYKikGV+2Z/mEh2mHg1I9Q9dI1iSA='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -2812,7 +2812,7 @@ window.EXPO_DATA = {
       }
       heading.appendChild(el("h3", "", entry.title));
       var status = entry.status || ((entry.endDate || entry.date) < today ? "期日経過" : "予定");
-      heading.appendChild(el("span", "survey-status", status));
+      if (!watchboardMode || status !== "予定") heading.appendChild(el("span", "survey-status", status));
       row.appendChild(heading);
       (entry.observations || [entry]).forEach(function (observation) {
         if (observation.note) row.appendChild(el("p", "", observation.note));
