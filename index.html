@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XIaLLv60/d5IrCKrSG62BdL2y/VMZEKF6+HCWICqeyg=' 'sha256-mIkNAa5C61KiZDP9797wtcP0AB4z42zdDP9J7OaO3kg='; style-src 'sha256-6KRNTYJSQZhyUX3dKzOLq8DMIjRsSBYBjz5cRCAJysM='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XIaLLv60/d5IrCKrSG62BdL2y/VMZEKF6+HCWICqeyg=' 'sha256-jmb7rq+xzb6m3CYPuKXlj5BOt21ZIa4wt//3WEhm/f0='; style-src 'sha256-5z9FV+S613LDOpktzJEnJ2VxJuTMHVrsxMf6k32AOkg='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -526,13 +526,19 @@ a { color: var(--main); }
   padding-inline: var(--row-inset);
   background: var(--section-band);
 }
-.watchboard .news-filter[aria-pressed="true"] { box-shadow: inset 0 -2px var(--ok); }
+.watchboard .news-filter[aria-pressed="true"] {
+  border-color: var(--news-accent, var(--ok));
+  background: color-mix(in srgb, var(--news-accent, var(--ok)) 12%, var(--bg));
+  box-shadow: inset 0 -2px var(--news-accent, var(--ok));
+}
 .watchboard .news-search-with-filters { position: relative; }
-.news-search-with-filters .news-search-options { grid-row: 1; }
-.news-search-with-filters .news-filters { padding-inline-start: 50px; }
+.news-search-with-filters .news-search-options { grid-row: 1; padding-inline-start: 50px; }
+@media (min-width: 760px) {
+  .news-search-with-filters .news-search-field { grid-column: 2; }
+}
 .news-filter-menu:not([open]) { position: absolute; inset: 0; pointer-events: none; }
-.news-filter-menu:not([open]) > .news-selects { display: none; }
 .news-filter-menu[open] { grid-row: 2; min-width: 0; padding-block-start: 8px; border-top: 1px solid var(--rule); }
+.news-filter-panel { display: grid; gap: 8px; }
 .news-filter-menu .news-filter-toggle {
   position: absolute;
   inset-block-start: 8px;
@@ -571,7 +577,7 @@ a { color: var(--main); }
 .watchboard .news-headlines .news-headline-row { padding-block: 6px; }
 .watchboard .news-headline-row .news-date {
   position: relative;
-  color: var(--ok);
+  color: var(--news-accent, var(--ok));
   font-weight: 700;
 }
 .watchboard .news-headlines li:not(:last-child)::before {
@@ -602,8 +608,8 @@ a { color: var(--main); }
   border-radius: 3px;
   font-size: var(--type-label);
 }
-.watchboard .news-kind[data-icon="report"] { color: var(--accent-blue); }
-.watchboard .news-kind[data-icon="release"] { color: var(--accent-amber); }
+.watchboard :is([data-icon="report"], [data-news-kind="report"]) { --news-accent: var(--accent-blue); }
+.watchboard :is([data-icon="release"], [data-news-kind="release"]) { --news-accent: var(--accent-amber); }
 .watchboard .news-headline-row .news-title { font-size: var(--type-body); line-height: 1.45; }
 .watchboard .news-search-status { padding-inline: var(--row-inset); }
 .watchboard .venue-heading {
@@ -926,13 +932,13 @@ main > section > h2 {
 .news-kind[data-icon="official"]::before {
   clip-path: polygon(50% 0, 92% 17%, 88% 65%, 73% 85%, 50% 100%, 27% 85%, 12% 65%, 8% 17%);
 }
-.news-kind[data-icon="report"] { color: var(--main); }
+.news-kind[data-icon="report"] { color: var(--news-accent, var(--main)); }
 .news-kind[data-icon="report"]::before {
   border: 1px solid currentColor;
   border-radius: 1px;
   background: repeating-linear-gradient(to bottom, currentColor 0 1px, transparent 1px 3px) center / 6px 7px no-repeat;
 }
-.news-kind[data-icon="release"] { color: var(--warn); }
+.news-kind[data-icon="release"] { color: var(--news-accent, var(--warn)); }
 .news-kind[data-icon="release"]::before {
   clip-path: polygon(0 36%, 38% 36%, 100% 8%, 100% 81%, 43% 61%, 59% 100%, 39% 100%, 20% 64%, 0 64%);
 }
@@ -2918,6 +2924,7 @@ window.EXPO_DATA = {
     var newsList = el("ul", "news-headlines");
     entries.forEach(function (entry) {
       var row = watchboardMode ? el("div", "news-headline-row") : sourceLink(entry.source_url, entry.title);
+      if (watchboardMode && newsIcons.has(entry.kind)) row.dataset.newsKind = newsIcons.get(entry.kind);
       var item = el("li");
       var date = el("span", "news-date");
       date.append(dateTime(entry.date) || "日付未確認");
@@ -2968,6 +2975,7 @@ window.EXPO_DATA = {
     var buttons = ["", ...newsIcons.keys()].map(function (kind) {
       var button = el("button", "news-filter");
       button.type = "button";
+      if (publicView && kind) button.dataset.newsKind = newsIcons.get(kind);
       button.appendChild(kind ? newsBadge(kind) : el("span", "", "すべて"));
       button.addEventListener("click", function () {
         activeKind = kind;
@@ -2991,9 +2999,11 @@ window.EXPO_DATA = {
         controls.classList.add("news-search-with-filters");
         var disclosure = el("details", "news-filter-menu");
         filterSummary = el("summary", "news-filter-toggle");
-        filterSummary.title = "掲載範囲・発信元で絞り込む";
+        filterSummary.title = "記事の種類・掲載範囲・発信元で絞り込む";
         filterSummary.appendChild(icon("filter"));
-        disclosure.append(filterSummary, selects);
+        var filterPanel = el("div", "news-filter-panel");
+        filterPanel.append(filters, selects);
+        disclosure.append(filterSummary, filterPanel);
         disclosure.addEventListener("keydown", function (event) {
           if (event.key !== "Escape" || !disclosure.open) return;
           event.preventDefault();
@@ -3006,7 +3016,8 @@ window.EXPO_DATA = {
       }
     }
     var options = el("div", "news-search-options");
-    options.append(filters, searchField);
+    if (!filterSummary) options.appendChild(filters);
+    options.appendChild(searchField);
     controls.appendChild(options);
     container.append(controls, status, headlines);
 
@@ -3022,8 +3033,9 @@ window.EXPO_DATA = {
       var activeCriteria = criteria.filter(function (criterion) { return criterion.input.value; }).length;
       var filtering = Boolean(activeKind || search || activeCriteria);
       if (filterSummary) {
-        filterSummary.toggleAttribute("data-active", activeCriteria > 0);
-        filterSummary.setAttribute("aria-label", filterSummary.title + (activeCriteria ? "（条件" + activeCriteria + "つ選択中）" : ""));
+        var activeFilters = activeCriteria + Number(Boolean(activeKind));
+        filterSummary.toggleAttribute("data-active", activeFilters > 0);
+        filterSummary.setAttribute("aria-label", filterSummary.title + (activeFilters ? "（条件" + activeFilters + "つ選択中）" : ""));
       }
       clear.hidden = !filtering;
       buttons.forEach(function ([kind, button]) {
