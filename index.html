@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-C//+fRqTaVI7Eh61lW7LX6xwLnIwyve5OeEwavKJj3Q=' 'sha256-3QWZBCPmgRNvqlvckS0hegQBF+5OpJt9JgM1ldiSQFY='; style-src 'sha256-+udxCFC76WudFvdYwOCiawtVXysYZWimJhRhlg/BpLI='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XIaLLv60/d5IrCKrSG62BdL2y/VMZEKF6+HCWICqeyg=' 'sha256-55OSo8MVbSRaeqk4gz8I5D3BviMFYPLZhmjuqF+UFgc='; style-src 'sha256-PgRawAPhe3oUpLxG7cgcU42zrVtiKLeyUA1rqz9Arrc='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -330,7 +330,6 @@ a { color: var(--main); }
 }
 .watchboard .guide-entry :is(.entry-date, .entry-status) { margin: 0; font-size: 13px; }
 .watchboard .guide-entry .note, .watchboard .survey-row > p { margin: 4px 0 0; }
-.watchboard .guide-entry .notice-confirm { margin-top: 6px; justify-self: start; }
 .overview-facts {
   margin: 0;
   border-top: 1px solid var(--rule);
@@ -431,7 +430,6 @@ a { color: var(--main); }
   padding-block-end: 6px;
   border-bottom: 1px solid var(--rule);
 }
-.volunteer-timeline .notice-confirm { margin-top: 4px; }
 .watchboard-schedule .survey-row:last-child { padding-bottom: 4px; }
 .watchboard-schedule .survey-row::before {
   content: "";
@@ -926,27 +924,6 @@ main > section > h2 {
 }
 .news-publisher { color: var(--text); }
 .news-scope { flex-basis: 100%; color: var(--sub); }
-.notice-count {
-  margin-inline-start: 6px;
-  color: var(--warn);
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.item-tab .notice-count { margin-inline-start: 0; }
-.notice-confirm {
-  min-height: 44px;
-  padding: 0 8px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background: var(--surface);
-  color: var(--ok);
-  font: inherit;
-  font-size: 14px;
-  cursor: pointer;
-}
-.notice-confirm:hover { background: var(--active); }
-.notice-confirm[aria-disabled="true"] { border-color: transparent; color: var(--sub); cursor: default; }
 .news-headlines :is(.source-link, .news-headline-row) {
   display: flex;
   align-items: baseline;
@@ -1873,8 +1850,7 @@ window.EXPO_DATA = {
         "date": "2026-10-30",
         "dateLabel": "公開",
         "ongoing": true,
-        "publisher": "GREEN×EXPO協会",
-        "noticeId": "grivola-online-training-2026-10-30"
+        "publisher": "GREEN×EXPO協会"
       },
       {
         "title": "協会ボランティアの募集",
@@ -2761,7 +2737,6 @@ window.EXPO_DATA = {
       el("h3", "volunteer-section-heading", "確定済み情報"), volunteerContent,
       el("h3", "volunteer-section-heading", "未確定情報"), pending);
     container.replaceChildren(timeline);
-    setupVolunteerNotices(volunteerContent, document.querySelector('.watchboard-tabs a[href="#volunteer-board"]'), sections.volunteer);
   }
 
   function main() {
@@ -3117,56 +3092,6 @@ window.EXPO_DATA = {
     };
   }
 
-  function setupVolunteerNotices(panel, categoryTab, entries) {
-    var storageKey = "hanahaku-guide-volunteer-seen";
-    var seen = new Set();
-    try {
-      var stored = JSON.parse(localStorage.getItem(storageKey));
-      if (Array.isArray(stored)) seen = new Set(stored);
-    } catch (e) { /* Notice states can still be used for this page visit. */ }
-
-    var count = el("span", "notice-count");
-    categoryTab.appendChild(count);
-    var cards = Array.from(panel.querySelectorAll(".card"));
-    var noticeRows = new Map(Array.from(panel.querySelectorAll("[data-notice-id]"), function (row) {
-      return [row.dataset.noticeId, row];
-    }));
-    var tabs = Array.from(panel.querySelectorAll(".item-tab"));
-    var notices = entries.flatMap(function (entry, index) {
-      if (!entry.noticeId) return [];
-      var mark = el("span", "notice-count");
-      if (tabs[index]) tabs[index].appendChild(mark);
-      var button = el("button", "notice-confirm", "お知らせを確認済みにする");
-      button.type = "button";
-      (noticeRows.get(entry.noticeId) || cards[index]).appendChild(button);
-      button.addEventListener("click", function () {
-        if (seen.has(entry.noticeId)) return;
-        seen.add(entry.noticeId);
-        try {
-          localStorage.setItem(storageKey, JSON.stringify(Array.from(seen)));
-        } catch (e) { /* Keep this visit's notice states when storage is unavailable. */ }
-        update();
-      });
-      return [{ id: entry.noticeId, mark: mark, button: button }];
-    });
-
-    function update() {
-      var pending = 0;
-      notices.forEach(function (notice) {
-        var unread = !seen.has(notice.id);
-        if (unread) pending++;
-        notice.mark.textContent = unread ? "未確認" : "";
-        notice.mark.hidden = !unread;
-        notice.button.textContent = unread ? "お知らせを確認済みにする" : "お知らせ確認済み";
-        notice.button.setAttribute("aria-disabled", String(!unread));
-      });
-      count.textContent = pending ? "未確認 " + pending + "件" : "";
-      count.hidden = !pending;
-    }
-
-    update();
-  }
-
   function pavilionGroups(entries) {
     if (!Array.isArray(entries)) throw new TypeError("Invalid pavilion directory");
     var groups = new Map();
@@ -3507,7 +3432,6 @@ window.EXPO_DATA = {
             activeItems[index] = itemIndex;
             if (activeGroup === index) onPavilionChange(group[1][itemIndex]);
           } : undefined, pavilionSection ? sections.pavilionNews : undefined, viewing);
-          if (id === "calendar" && group[1] === sections.volunteer) setupVolunteerNotices(panel, tab, group[1]);
         }
       } catch (e) {
         showError(panel, "情報の取得に失敗");
@@ -3544,7 +3468,6 @@ window.EXPO_DATA = {
     var list = el("ul", "survey-list");
     ordered.forEach(function (entry) {
       var row = el("li", "survey-row");
-      if (entry.noticeId) row.dataset.noticeId = entry.noticeId;
       var lastDate = entry.endDate || entry.date;
       var elapsed = Boolean(today && lastDate < today);
       var state;
