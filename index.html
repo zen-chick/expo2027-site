@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d7qKGhHTCyHyzUknl88IeeDSQlSEEV147EN0hj7dWf0=' 'sha256-Loec7ip4Kklhwkpe78jbfyIDj6GVgGxNa8X+yC58N/s='; style-src 'sha256-5JtNna3CrJEm09DYKikGV+2Z/mEh2mHg1I9Q9dI1iSA='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d7qKGhHTCyHyzUknl88IeeDSQlSEEV147EN0hj7dWf0=' 'sha256-IsiuVQIpYa2sq4lVC4XWojHJAbcfA5eSqB+GmdY9u8c='; style-src 'sha256-SgWcDisjaXdAoWBE3/pykIZ3a6qb4dYihTXq8LNarYQ='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -428,17 +428,6 @@ a { color: var(--main); }
   .watchboard #volunteer-board .guide-entry > :not(.guide-entry-label) {
     grid-column: 2;
     margin-top: 0;
-  }
-}
-@media (min-width: 920px) {
-  .watchboard-cards:has(> .guide-entry:nth-child(5):last-child) {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-  .watchboard-cards:has(> .guide-entry:nth-child(5):last-child) > .guide-entry {
-    grid-column: span 2;
-  }
-  .watchboard-cards:has(> .guide-entry:nth-child(5):last-child) > .guide-entry:nth-child(n+4) {
-    grid-column: span 3;
   }
 }
 @media (max-width: 759px) {
@@ -1866,7 +1855,7 @@ window.EXPO_DATA = {
     var nav = el("nav", "watchboard-tabs");
     nav.setAttribute("aria-label", "表示の切り替え");
     [
-      ["overview", "公開用"],
+      ["overview", "開催概要"],
       ["volunteer", "ボランティア"],
       ["pavilions", "パビリオン"],
       ["news", "新着情報"],
@@ -2114,14 +2103,26 @@ window.EXPO_DATA = {
     return date.year + "-" + date.month + "-" + date.day;
   }
 
+  function overviewFactList(entries) {
+    if (!entries.length) return el("p", "state", "掲載情報は準備中です。");
+    var facts = el("dl", "overview-facts");
+    entries.forEach(function ([label, ...values]) {
+      var row = el("div", "overview-fact");
+      var detail = el("dd");
+      detail.append(...values);
+      row.append(el("dt", "", label), detail);
+      facts.appendChild(row);
+    });
+    return facts;
+  }
+
   function renderWatchboardOverview(container, data) {
     var sections = data.sections;
     var overview = sections.watchboard.overview;
     var englishName = el("span", "overview-english", overview.englishName);
     englishName.lang = "en";
 
-    var facts = el("dl", "overview-facts");
-    [
+    var facts = overviewFactList([
       ["名称", overview.name, englishName],
       ["正式略称", overview.shortName],
       ["通称", overview.commonName],
@@ -2131,13 +2132,7 @@ window.EXPO_DATA = {
       ["博覧会区域", overview.area],
       ["クラス", overview.classification],
       ["参加者数", overview.attendance + "（計画）"]
-    ].forEach(function ([label, ...values]) {
-      var row = el("div", "overview-fact");
-      var detail = el("dd");
-      detail.append(...values);
-      row.append(el("dt", "", label), detail);
-      facts.appendChild(row);
-    });
+    ]);
 
     var guide = el("div", "watchboard-visit-guide");
     guide.id = "visit-guide";
@@ -2152,9 +2147,16 @@ window.EXPO_DATA = {
       var heading = el("h3", "watchboard-subheading", title);
       heading.id = id + "-heading";
       group.setAttribute("aria-labelledby", heading.id);
-      var cards = el("div", "watchboard-cards");
-      renderEntries(cards, entries, undefined, undefined, "h4");
-      group.append(heading, cards);
+      group.appendChild(heading);
+      if (id === "visit-rules") {
+        var cards = el("div", "watchboard-cards");
+        renderEntries(cards, entries, undefined, undefined, "h4");
+        group.appendChild(cards);
+      } else {
+        group.appendChild(overviewFactList(entries.map(function (entry) {
+          return [entry.title, entry.note || ""];
+        })));
+      }
       guide.appendChild(group);
     });
     container.replaceChildren(facts, guide);
