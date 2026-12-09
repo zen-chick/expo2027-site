@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oOQ/Sg/3slmRFxf/53dcW1kDRKss/0RvtQfTFRmVCvI=' 'sha256-ZF0VlFX1gLThofpTRaq4/2oAr9Cu1yLaj9npHIJ9s9U='; style-src 'sha256-BBovHR4vf2jEFTkcTLms+YgpwuxYj1N6VSlZ66WOBFs='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oOQ/Sg/3slmRFxf/53dcW1kDRKss/0RvtQfTFRmVCvI=' 'sha256-ZF0VlFX1gLThofpTRaq4/2oAr9Cu1yLaj9npHIJ9s9U='; style-src 'sha256-XTnR8AqprpaKPUwGiJG7BdBl9RjFphdFbDoTIMBVUbU='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -388,7 +388,7 @@ a { color: var(--main); }
   box-sizing: border-box;
   width: 10px;
   height: 10px;
-  border: 2px solid var(--timeline-date);
+  border: 2px var(--timeline-marker-style, solid) var(--timeline-date);
   border-radius: 50%;
 }
 .schedule-status-text {
@@ -419,8 +419,11 @@ a { color: var(--main); }
   break-inside: avoid;
 }
 .watchboard-schedule .survey-current { --timeline-date: light-dark(#155c78, #83cfe6); }
-.watchboard-schedule .survey-near { --timeline-date: light-dark(#85460b, #f0b269); }
-.watchboard-schedule .survey-elapsed { --timeline-date: light-dark(#56655a, #98a69c); }
+.watchboard-schedule .survey-near {
+  --timeline-date: light-dark(#56655a, #98a69c);
+  --timeline-marker-style: dotted;
+}
+.watchboard-schedule .survey-elapsed { --timeline-date: light-dark(#85460b, #f0b269); }
 .watchboard-schedule .survey-row:last-child { padding-bottom: 4px; }
 .watchboard-schedule .survey-row::before {
   content: "";
@@ -431,12 +434,11 @@ a { color: var(--main); }
   inset-inline-start: -4px;
   width: 10px;
   height: 10px;
-  border: 2px solid var(--timeline-date);
+  border: 2px var(--timeline-marker-style, solid) var(--timeline-date);
   border-radius: 50%;
   background: var(--bg);
 }
 .watchboard-schedule .survey-current::before { background: var(--timeline-date); }
-.watchboard-schedule .survey-elapsed::before { border-style: dotted; }
 .watchboard-schedule .survey-row:not(:last-child)::after {
   content: "";
   position: absolute;
