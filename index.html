@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2cWhYHLyjhiafPfICOf+qVWKWDJnXuCKidMjf3G9GBc=' 'sha256-b5SxtHKIYF1zPnew1RaZfpmNP/PyXJl6Q+jIleWSTtY='; style-src 'sha256-aXkg40gM/GIDUVGfz1c0mdvirt9HPbfE8OU85+ERssU='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2cWhYHLyjhiafPfICOf+qVWKWDJnXuCKidMjf3G9GBc=' 'sha256-9O/efQqjZdWw1cPzmB4ic8i5aJ+C//uDbBukbXRyuBE='; style-src 'sha256-ay+nNpctBiofZp0rTJyfuflPujcAf8h6Zlbr9sncwLg='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -188,21 +188,36 @@ a { color: var(--main); }
 }
 .watchboard-tabs a[aria-current] { border-color: var(--ok); color: var(--ok); background: var(--active); font-weight: 700; }
 .watchboard-tabs a:hover { text-decoration: underline; }
-.watchboard-sources ol { margin: 0; padding: 0; list-style: none; }
-.watchboard-sources li {
+.watchboard-sources ol { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+.watchboard-sources :is(li, .source-columns) {
   display: grid;
-  grid-template-columns: 2.25em minmax(0, 1fr);
+  grid-template-columns: 2.5rem minmax(0, 1fr);
   align-items: baseline;
-  padding-block: 7px;
-  border-top: 1px solid var(--rule);
+  gap: 2px 8px;
 }
+.watchboard-sources .source-columns { display: none; }
+.watchboard-sources li {
+  padding: 10px var(--row-inset);
+  border-bottom: 1px solid var(--rule);
+  scroll-margin-top: 105px;
+}
+.watchboard-source-number, .watchboard-sources time { color: var(--sub); font-size: 13px; }
 .watchboard-source-number { font-variant-numeric: tabular-nums; }
-.watchboard-source-content { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
-.watchboard-source-content .source-link { display: block; min-height: 0; overflow-wrap: anywhere; }
-.watchboard-source-content .ui-icon { vertical-align: text-bottom; }
-.watchboard-source-content time { color: var(--sub); font-size: 13px; white-space: nowrap; }
-.watchboard-sources li:target { background: var(--active); }
-.watchboard-sources li { scroll-margin-top: 135px; }
+.watchboard-sources .source-link {
+  display: block;
+  min-height: 0;
+  min-width: 0;
+  font-weight: 650;
+  text-underline-offset: 3px;
+}
+.watchboard-sources .ui-icon { vertical-align: text-bottom; }
+.watchboard-sources time { grid-column: 2; white-space: nowrap; }
+.watchboard-sources li:target { background: var(--section-band); }
+@media (min-width: 760px) {
+  .watchboard-sources :is(li, .source-columns) { grid-template-columns: 3.25rem minmax(0, 1fr) 8.5rem; }
+  .watchboard-sources .source-columns { display: grid; }
+  .watchboard-sources time { grid-column: 3; }
+}
 .ui-icon {
   width: 16px;
   height: 16px;
@@ -227,6 +242,7 @@ a { color: var(--main); }
 }
 
 /* 公開版の見張り板。ヘッダー・目次・日程表はMuse版の構成を引き継ぐ。 */
+:root:has(.watchboard) { scrollbar-gutter: stable; }
 .watchboard {
   --paper: #f8faf5;
   --ink: #17211b;
@@ -244,6 +260,9 @@ a { color: var(--main); }
   --on-ok: light-dark(var(--paper), var(--ink));
   --warn: var(--text);
   --error: var(--text);
+  --section-band: light-dark(color-mix(in srgb, var(--green) 9%, var(--paper)), color-mix(in srgb, var(--green) 35%, var(--ink)));
+  --row-inset: 8px;
+  --row-block: 10px;
   --watchboard-heading: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", Georgia, serif;
 }
 .watchboard .site-header {
@@ -280,65 +299,109 @@ a { color: var(--main); }
   .watchboard .hero-copy h1, .watchboard .hero-copy .sub { font-size: 12px; }
 }
 .watchboard-navigation { background: var(--bg); border-bottom: 1px solid var(--rule); }
-.watchboard-navigation .watchboard-tabs { margin-top: 0; padding-top: 10px; padding-bottom: 8px; }
+.watchboard-navigation .watchboard-tabs { margin-top: 0; gap: 4px; }
 .watchboard-navigation .watchboard-tabs a {
-  padding-inline: 18px;
-  border-radius: 999px;
-  background: var(--surface);
+  padding-inline: 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
   font-weight: 700;
 }
 .watchboard-navigation .watchboard-tabs a[aria-current] {
-  background: var(--ok);
-  color: var(--on-ok);
+  border-bottom-color: var(--ok);
+  background: var(--section-band);
+  color: var(--ok);
 }
 .watchboard-navigation .site-nav {
-  gap: 6px;
-  padding-block: 0 10px;
+  gap: 0 4px;
+  padding-block: 0;
 }
 .watchboard-navigation .site-nav a {
   padding-inline: 12px;
-  border: 1px solid var(--rule);
-  border-radius: 999px;
-  background: var(--active);
+  border-bottom-width: 2px;
   font-size: 14px;
 }
-.watchboard-navigation .site-nav a[aria-current] { border-color: var(--ok); color: var(--ok); }
+.watchboard-navigation .site-nav a[aria-current] { background: var(--section-band); }
 .watchboard main > section { border-top: 0; }
-.watchboard-overview { display: grid; align-items: start; gap: 16px; }
-.watchboard-overview-facts { display: grid; gap: 10px; }
-.watchboard-overview-dates, .watchboard-overview .card, .watchboard #volunteer-board .card {
-  padding: clamp(12px, 2vw, 18px);
-  border: 1px solid var(--rule);
-  border-radius: 12px;
-  background: var(--surface);
+.watchboard-overview { display: grid; align-items: start; gap: 24px; }
+.watchboard :is(.watchboard-overview-dates > h3, .venue-heading, .news-columns, .source-columns) {
+  margin: 0;
+  padding: 6px var(--row-inset);
+  background: var(--section-band);
+  color: var(--sub);
 }
-.watchboard-overview-dates > h3, .watchboard-overview .card > h3 {
-  font-family: var(--watchboard-heading);
-  font-size: clamp(17px, 2.3vw, 22px);
+.watchboard :is(.watchboard-overview-dates > h3, .venue-heading h3) {
+  color: var(--text);
+  font-size: 15px;
 }
-.watchboard-overview-dates .survey-list { margin-inline-start: 5px; border-inline-start: 2px solid var(--rule); }
-.watchboard-overview-dates .survey-row { position: relative; padding-inline-start: 15px; border: 0; }
-.watchboard-overview-dates .survey-row::before {
-  content: "";
-  position: absolute;
-  inset-block-start: 17px;
-  inset-inline-start: -6px;
-  width: 10px;
-  height: 10px;
-  border: 2px solid var(--ok);
-  border-radius: 50%;
-  background: var(--surface);
+.watchboard :is(.guide-entry, .survey-row) {
+  padding: var(--row-block) var(--row-inset);
+  border-bottom: 1px solid var(--rule);
 }
-.watchboard #volunteer-board .section-content { display: grid; gap: 10px; }
+.watchboard :is(.watchboard-overview-facts, #calendar .section-content, #volunteer-board .section-content) {
+  border-top: 1px solid var(--rule);
+}
+.watchboard .guide-entry h3 { margin: 0; }
+.watchboard .guide-entry :is(.entry-date, .entry-status) { margin: 0; font-size: 13px; }
+.watchboard .guide-entry .note, .watchboard .survey-row > p { margin: 4px 0 0; }
+.watchboard .guide-entry .notice-confirm { margin-top: 6px; justify-self: start; }
+.watchboard .survey-row-heading time { white-space: nowrap; }
+.watchboard .source-columns { font-size: 13px; }
+.watchboard .news-search {
+  margin-top: 0;
+  border-inline: 0;
+  border-radius: 0;
+  padding-inline: var(--row-inset);
+}
+.watchboard .news-headlines .news-headline-row { padding: var(--row-block) var(--row-inset); }
+.watchboard .news-search-status { padding-inline: var(--row-inset); }
+.watchboard .venue-heading + .venue-note { padding: 4px var(--row-inset) 0; }
+.watchboard .venue-facility { min-height: 52px; padding-inline: var(--row-inset); }
+.watchboard #pavilions .entry-detail .card { padding-inline: var(--row-inset); }
+.watchboard #pavilions .entry-detail h3 { font-size: clamp(22px, 2.4vw, 30px); }
+.watchboard .facility-progress {
+  column-gap: 0;
+  border-top: 1px solid var(--rule);
+}
+.watchboard .facility-progress :is(dt, dd) { padding: 6px var(--row-inset); }
 @media (min-width: 760px) {
   .watchboard-navigation { position: sticky; z-index: 2; top: 0; }
-  .watchboard-overview {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    grid-template-areas: "facts dates";
+  .watchboard #volunteer-board .guide-entry,
+  .watchboard #calendar .guide-entry,
+  .watchboard #guide .guide-entry {
+    display: grid;
+    grid-template-columns: minmax(13rem, 27%) minmax(0, 1fr);
+    gap: 2px 16px;
   }
-  .watchboard-overview-facts { grid-area: facts; }
-  .watchboard-overview-dates { grid-area: dates; }
-  .watchboard #volunteer-board .section-content { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .watchboard :is(#volunteer-board, #calendar, #guide) .guide-entry > :not(.guide-entry-label) {
+    grid-column: 2;
+    margin-top: 0;
+  }
+}
+@media (min-width: 920px) {
+  .watchboard-overview {
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  }
+  .watchboard .survey-row-heading { display: grid; grid-template-columns: 8rem minmax(0, 1fr) auto; }
+  .watchboard .survey-row > p { margin-inline-start: calc(8rem + 12px); }
+}
+@media (max-width: 919px) {
+  .watchboard .survey-row-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3px 10px;
+  }
+  .watchboard .survey-row-heading h3 { grid-area: 2 / 1 / 3 / -1; }
+  .watchboard .survey-status { grid-area: 1 / 2; }
+}
+@media (max-width: 759px) {
+  .watchboard .news-headlines .news-headline-row {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 4px 10px;
+  }
+  .watchboard .news-headline-row .news-title { grid-column: 1 / -1; }
+  .watchboard .news-filter { padding-inline: 6px; }
 }
 
 main section {
@@ -1751,20 +1814,21 @@ window.EXPO_DATA = {
     var sourceHeading = el("h2", "", "出典");
     sourceHeading.id = "watchboard-sources-heading";
     sourcePanel.setAttribute("aria-labelledby", sourceHeading.id);
+    var sourceColumns = el("div", "source-columns");
+    sourceColumns.setAttribute("aria-hidden", "true");
+    sourceColumns.append(el("span", "", "番号"), el("span", "", "資料・ページ"), el("span", "", "公表日"));
     var sourceList = el("ol");
     watchboardSources.forEach(function (source, url) {
       var row = el("li");
       row.id = "watchboard-source-" + source.number;
-      var content = el("div", "watchboard-source-content");
       var link = sourceLink(url, source.label);
       link.append("\u00a0", icon("link"));
-      content.appendChild(link);
       var published = dateTime(source.date);
-      if (published) content.appendChild(published);
-      row.append(el("span", "watchboard-source-number", "[" + source.number + "]"), content);
+      row.append(el("span", "watchboard-source-number", "[" + source.number + "]"), link);
+      if (published) row.appendChild(published);
       sourceList.appendChild(row);
     });
-    sourcePanel.append(sourceHeading, sourceList);
+    sourcePanel.append(sourceHeading, sourceColumns, sourceList);
     document.querySelector("main").appendChild(sourcePanel);
   }
 
@@ -1865,6 +1929,12 @@ window.EXPO_DATA = {
     container.replaceChildren();
     entries.forEach(function (entry) {
       var card = el("article", "card");
+      var inlineEntry = watchboardMode && !entry.progress;
+      var header = inlineEntry ? el("div", "guide-entry-label") : card;
+      if (inlineEntry) {
+        card.classList.add("guide-entry");
+        card.appendChild(header);
+      }
       var date = dateTime(entry.date);
       var publisher = !watchboardMode && entry.publisher;
       if (date || publisher) {
@@ -1874,12 +1944,12 @@ window.EXPO_DATA = {
           metadata.appendChild(date);
         }
         if (publisher) metadata.append((date ? " · " : "") + publisher);
-        card.appendChild(metadata);
+        header.appendChild(metadata);
       }
       var heading = el("h3");
       var original = publisher && sourceLink(entry.source_url, entry.title);
       heading.append(original || entry.title);
-      card.appendChild(heading);
+      header.appendChild(heading);
       if (entry.status) card.appendChild(el("p", "entry-status", entry.status));
       if (!entry.progress && entry.note) {
         card.appendChild(el("p", "note", entry.note));
