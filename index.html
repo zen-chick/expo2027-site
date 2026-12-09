@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d7qKGhHTCyHyzUknl88IeeDSQlSEEV147EN0hj7dWf0=' 'sha256-IsiuVQIpYa2sq4lVC4XWojHJAbcfA5eSqB+GmdY9u8c='; style-src 'sha256-SgWcDisjaXdAoWBE3/pykIZ3a6qb4dYihTXq8LNarYQ='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JjwblFMz+Qf9ytQgX+HQJ2ge9raOVHPuLkr0O+oAPt4=' 'sha256-IE7ASC0bCRkDidSa1eF84ivLU0KeFvQTgmJIB75VGtw='; style-src 'sha256-brjGK2jh3mWH342NLvB6wMQgZW/3ClxorxXM734w/gY='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -360,24 +360,34 @@ a { color: var(--main); }
 .watchboard-subheading { color: var(--ok); }
 .watchboard-schedule .survey-list {
   margin-inline-start: 7px;
-  border-inline-start: 2px solid var(--rule);
 }
 .watchboard-schedule .survey-row {
+  --timeline-date: var(--ok);
   position: relative;
-  padding: 3px 0 16px 18px;
+  padding: 3px 0 22px 24px;
   border: 0;
 }
+.watchboard-schedule .survey-near { --timeline-date: light-dark(#85460b, #f0b269); }
 .watchboard-schedule .survey-row:last-child { padding-bottom: 4px; }
 .watchboard-schedule .survey-row::before {
   content: "";
   position: absolute;
-  inset-block-start: 8px;
-  inset-inline-start: -8px;
-  width: 10px;
-  height: 10px;
-  border: 2px solid var(--ok);
+  z-index: 1;
+  inset-block-start: 7px;
+  inset-inline-start: -6px;
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--timeline-date);
   border-radius: 50%;
   background: var(--bg);
+}
+.watchboard-schedule .survey-row:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-block: 14px -14px;
+  inset-inline-start: 0;
+  width: 2px;
+  background: var(--rule);
 }
 .watchboard-schedule .survey-row-heading {
   display: grid;
@@ -386,7 +396,11 @@ a { color: var(--main); }
   margin-bottom: 0;
 }
 .watchboard-schedule .survey-row-heading h3 { grid-column: 1 / -1; }
-.watchboard-schedule .survey-row-heading :is(time, .survey-date-range) { color: var(--ok); font-size: 13px; font-weight: 700; }
+.watchboard-schedule .survey-row-heading :is(time, .survey-date-range, .survey-date-label) {
+  color: var(--timeline-date);
+  font-size: 14px;
+  font-weight: 700;
+}
 .watchboard-schedule .survey-status { grid-area: 1 / 2; color: var(--sub); }
 .watchboard-cards {
   display: grid;
@@ -1062,7 +1076,7 @@ button.retry {
 <script>
 window.EXPO_DATA = {
   "draft": true,
-  "updated": "2026-12-09",
+  "updated": "2026-12-10",
   "openingDate": "2027-03-19",
   "closingDate": "2027-09-26",
   "sections": {
@@ -1200,7 +1214,9 @@ window.EXPO_DATA = {
         },
         {
           "date": "2026-12-14",
+          "dateLabel": "2026年12月14日 9時",
           "title": "運営リハーサル申込開始（横浜市・神奈川県枠）",
+          "note": "横浜市は9時に受付開始。神奈川県は9時に申込フォームを公開予定です。",
           "sources": [
             "rehearsal横浜市",
             "rehearsal神奈川県"
@@ -1209,6 +1225,7 @@ window.EXPO_DATA = {
         {
           "date": "2026-12-15",
           "title": "運営リハーサル申込開始（町田市枠）",
+          "note": "町田市在住者が対象。同伴者も町田市在住者に限ります。",
           "sources": [
             "rehearsal町田市"
           ]
@@ -1705,7 +1722,7 @@ window.EXPO_DATA = {
         {
           "date": "2026-12-09",
           "title": "開幕100日前の特別ライトアップ",
-          "note": "東京スカイツリー、東京タワー、東京都庁舎で実施。",
+          "note": "東京スカイツリーと東京タワーで記念点灯。都庁舎の上映日程は別項目に掲載。",
           "source": {
             "source_url": "https://expo2027yokohama.or.jp/news/detail/001727.html",
             "source_label": "協会の開幕100日前ライトアップ案内",
@@ -1736,10 +1753,75 @@ window.EXPO_DATA = {
           "date": "2027-03-05",
           "endDate": "2027-03-07",
           "title": "会場運営リハーサル",
-          "note": "会場で入場や交通などの運営を確認。",
+          "note": "会場で入場や交通などの運営を確認。自治体の一般募集枠は3月6日・7日が対象です。",
           "source": {
             "source_url": "https://expo2027yokohama.or.jp/faq/other/",
             "source_label": "協会の運営リハーサル案内（よくある質問）"
+          }
+        },
+        {
+          "date": "2026-12-07",
+          "endDate": "2026-12-13",
+          "title": "東京都庁舎でプロジェクションマッピング",
+          "note": "17:30〜21:30の各回上映前に、博覧会のPR映像を放映。",
+          "source": {
+            "source_url": "https://expo2027yokohama.or.jp/news/detail/001727.html"
+          }
+        },
+        {
+          "date": "2026-12-13",
+          "dateLabel": "2026年12月13日 10時〜15時",
+          "title": "SEYA BLOOMING FESTIVAL",
+          "note": "瀬谷公会堂・二ツ橋公園・瀬谷区役所で、開幕100日前を記念する催しを開催。",
+          "source": {
+            "source_url": "https://www.city.yokohama.lg.jp/city-info/koho-kocho/press/seya/2026/1202seya100daystogo.html",
+            "source_label": "横浜市のSEYA BLOOMING FESTIVAL開催案内",
+            "date": "2026-12-02"
+          }
+        },
+        {
+          "date": "2026-12-15",
+          "title": "コラボレーションチケット販売最終日",
+          "note": "ガーデンベアとトゥンクトゥンクのデザイン。販売窓口はチケットぴあ。",
+          "source": {
+            "source_url": "https://expo2027yokohama.or.jp/tickets-index/"
+          }
+        },
+        {
+          "date": "2026-12-21",
+          "endDate": "2026-12-31",
+          "dateLabel": "2026年12月下旬",
+          "title": "ハンズ新宿店の公式ポップアップ開店予定",
+          "source": {
+            "source_url": "https://expo2027yokohama.or.jp/news/detail/001726.html"
+          }
+        },
+        {
+          "date": "2027-02-11",
+          "endDate": "2027-02-20",
+          "dateLabel": "2027年2月中旬ごろ",
+          "title": "運営リハーサルの抽選結果通知予定",
+          "note": "神奈川県・町田市枠では、登録したメールアドレスに当落を通知。",
+          "sources": [
+            "rehearsal神奈川県",
+            "rehearsal町田市"
+          ]
+        },
+        {
+          "date": "2027-03-19",
+          "title": "通常の1日券・夜間券の販売開始",
+          "note": "夜間券は17時以降の入場が対象です。",
+          "source": {
+            "source_url": "https://expo2027yokohama.or.jp/tickets-index/"
+          }
+        },
+        {
+          "date": "2027-07-01",
+          "endDate": "2027-08-31",
+          "title": "夏パス利用期間",
+          "note": "夏パスでこの期間中、繰り返し入場できます。",
+          "source": {
+            "source_url": "https://expo2027yokohama.or.jp/tickets-index/"
           }
         }
       ]
@@ -2071,6 +2153,9 @@ window.EXPO_DATA = {
     return Number.isFinite(value) && new Date(value).toISOString().slice(0, 10) === isoDate ? value : NaN;
   }
 
+  const DAY_MS = 86_400_000;
+  const NEAR_DAYS = 40;
+
   var japaneseDate = new Intl.DateTimeFormat("ja-JP", {
     timeZone: "Asia/Tokyo", year: "numeric", month: "long", day: "numeric"
   });
@@ -2236,7 +2321,7 @@ window.EXPO_DATA = {
     var opening = dateValue(data.openingDate);
     var closing = dateValue(data.closingDate);
     var current = dateValue(today);
-    var days = (opening - current) / 86400000;
+    var days = (opening - current) / DAY_MS;
     var countdown = document.getElementById("countdown");
     if (!Number.isFinite(days) || !Number.isFinite(closing) || closing < opening) {
       countdown.textContent = "開催状況を表示できません";
@@ -2800,11 +2885,16 @@ window.EXPO_DATA = {
     var dated = records.some(function (entry) { return entry.date; });
     var ordered = dated ? [...records].sort(function (a, b) { return a.date.localeCompare(b.date); }) : records;
     var today = dated ? todayIso() : null;
+    var nearThrough = dateValue(today) + NEAR_DAYS * DAY_MS;
     var list = el("ul", "survey-list");
     ordered.forEach(function (entry) {
       var row = el("li", "survey-row");
+      var lastDate = entry.endDate || entry.date;
+      if (watchboardMode && lastDate >= today && dateValue(entry.date) <= nearThrough) row.classList.add("survey-near");
       var heading = el("div", "survey-row-heading");
-      if (entry.endDate) {
+      if (entry.dateLabel) {
+        heading.appendChild(el("span", "survey-date-label", entry.dateLabel));
+      } else if (entry.endDate) {
         var range = el("span", "survey-date-range");
         range.append(...dateRange(entry.date, entry.endDate));
         heading.appendChild(range);
@@ -2813,7 +2903,7 @@ window.EXPO_DATA = {
         if (when) heading.appendChild(when);
       }
       heading.appendChild(el("h3", "", entry.title));
-      var status = entry.status || ((entry.endDate || entry.date) < today ? "期日経過" : "予定");
+      var status = entry.status || (lastDate < today ? "期日経過" : "予定");
       if (!watchboardMode || status !== "予定") heading.appendChild(el("span", "survey-status", status));
       row.appendChild(heading);
       (entry.observations || [entry]).forEach(function (observation) {
