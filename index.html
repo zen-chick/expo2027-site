@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/ukhaD3yZ7PQhOzYzGyQ8mt5LHXwu5eGO2ItTS2miWY=' 'sha256-uWgTQG948kHHh+I9APQDntaUKNJ8y7xDqah18lN3ELY='; style-src 'sha256-e7PTnOZI7M4vgnDVacjsSZAhKSHkyFssC/XdgBcpmCU='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/ukhaD3yZ7PQhOzYzGyQ8mt5LHXwu5eGO2ItTS2miWY=' 'sha256-R0j/CCGybxzma+MlzxsLI7akn0Z8qnftLh4DlGG9l8U='; style-src 'sha256-e7PTnOZI7M4vgnDVacjsSZAhKSHkyFssC/XdgBcpmCU='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -3474,17 +3474,20 @@ window.EXPO_DATA = {
     if (!Array.isArray(sections.pavilions) || !Array.isArray(sections.pavilionNews) || !Array.isArray(sections.news)) {
       throw new TypeError("Invalid news data");
     }
+    var expoScope = watchboardMode ? "博覧会公式" : "博覧会全体";
     var headlines = [...sections.news, ...sections.pavilionNews].map(function (article) {
-      return { ...article, scopeLabel: article.facility || "博覧会全体" };
+      var scope = article.kind === "公式" ? expoScope : "博覧会全体";
+      return { ...article, scopeLabel: article.facility || scope };
     });
     var facilityOptions = sections.pavilions.map(function (entry) { return [entry.title, entry.title]; });
     var scopeLabel = watchboardMode ? "博覧会・パビリオンで絞り込む" : "掲載範囲";
     var allScopes = watchboardMode ? "全記事" : "すべての記事";
-    var expoScope = watchboardMode ? "博覧会全体のみ" : "博覧会全体";
     var [scopeField, scope] = newsSelect(scopeLabel, [["", allScopes], ["expo", expoScope], ...facilityOptions], !watchboardMode);
     var criteria = [
       { field: scopeField, input: scope, matches: function (article) {
-        return scope.value === "expo" ? !article.facility : article.facility === scope.value;
+        return scope.value === "expo"
+          ? !article.facility && (!watchboardMode || article.kind === "公式")
+          : article.facility === scope.value;
       } }
     ];
     if (!watchboardMode) {
