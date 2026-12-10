@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/ukhaD3yZ7PQhOzYzGyQ8mt5LHXwu5eGO2ItTS2miWY=' 'sha256-2d8gbpq3yWSQwJKTbzleNbVHOGsW7kOJt4AC1cbspiA='; style-src 'sha256-v/lrwI8SEyAT7qVd/8hi/KX/9zULivXEeZ7bw9f7BRo='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/ukhaD3yZ7PQhOzYzGyQ8mt5LHXwu5eGO2ItTS2miWY=' 'sha256-S0w34xl8XiDjcd2CDbnTok9vrMZP1F/EKmIQiUHINDQ='; style-src 'sha256-UiJGT7PXPcHypIjRfHL5OIIwtJvsjZRnO5ZgW8L9BzE='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -722,7 +722,7 @@ a { color: var(--main); }
   font: inherit;
 }
 .news-period-menu button { cursor: pointer; }
-.news-period-menu button:is(:hover, [aria-pressed="true"], [aria-expanded="true"]) {
+.news-period-menu button:is(:hover, [aria-pressed="true"], [aria-expanded="true"], [data-active]) {
   border-color: var(--ok);
   color: var(--ok);
   background: var(--active);
@@ -3537,8 +3537,7 @@ window.EXPO_DATA = {
     var customRange;
     var field = el("details", "news-period-select");
     var toggle = el("summary", "news-period-toggle");
-    var label = el("span");
-    toggle.append(icon("calendar"), label);
+    toggle.append(icon("calendar"), el("span", "", "期間指定"));
     var value = el("input");
     value.type = "hidden";
     var menu = el("div", "news-period-menu");
@@ -3625,15 +3624,15 @@ window.EXPO_DATA = {
 
     function setPeriod(key) {
       value.value = key;
-      label.textContent = presets.get(key)?.[0] ?? "期間指定";
       var selected = key === "custom"
         ? customRange.map(function (day) { return japaneseDate.format(day); }).join("〜")
-        : label.textContent;
-      toggle.setAttribute("aria-label", "掲載期間 " + selected);
+        : presets.get(key)[0];
+      toggle.setAttribute("aria-label", "期間指定 " + selected);
       toggle.title = selected;
       buttons.forEach(function ([period, button]) {
         button.setAttribute("aria-pressed", String(period === key));
       });
+      custom.toggleAttribute("data-active", key === "custom");
       custom.setAttribute("aria-expanded", "false");
     }
 
