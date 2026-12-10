@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p4fUvj/hCVNnfy7x/mMFVPFeR9R48kZIHngb9caYEEs=' 'sha256-7+uuumqbdeF0l1C01GMCvRFsBB+cJUlwINFMXmnWEYU='; style-src 'sha256-IDCx7p8ZJjdk9rt9JfQ6jwIh6zuUTEVHOf0bfD3Djp8='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9lmouoRCX48c68wYZzJ/vzvPhCD5aV+CbEkFmUzsypw=' 'sha256-SKM8mAspchCGPh5IC4Zfrattf27Z6fATT4vKWUPL+Yw='; style-src 'sha256-iaoWD0tYYh/aq72Y11Q+KHks8ATFCZjRqbGs9XSp7yY='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -1525,19 +1525,19 @@ main > section > h2 {
 .watchboard .venue-map { border: 1px solid var(--rule); }
 .watchboard .venue-map > .venue-heading { border-block-end: 1px solid var(--rule); }
 .watchboard .venue-diagram {
-  gap: 0;
+  gap: 4px;
   margin-block-start: 0;
   padding: clamp(6px, 1.5vw, 14px);
   border: 0;
   background: var(--bg);
 }
 .watchboard .venue-diagram::before {
-  inset: 0;
-  background: color-mix(in srgb, var(--ok) 15%, var(--surface));
+  inset: 14px 10px 8px;
+  background: color-mix(in srgb, var(--ok) 13%, var(--surface));
   clip-path: polygon(
-    2% 43%, 8% 24%, 17% 9%, 36% 5%, 78% 4%, 92% 11%,
-    97% 44%, 93% 56%, 98% 77%, 97% 90%, 87% 97%, 48% 97%,
-    37% 91%, 39% 80%, 52% 65%, 38% 62%, 12% 58%, 3% 52%
+    1% 32%, 11% 8%, 31% 2%, 91% 2%, 98% 14%, 98% 53%,
+    89% 65%, 99% 77%, 96% 96%, 76% 99%, 49% 94%, 42% 82%,
+    54% 61%, 35% 59%, 5% 55%
   );
 }
 .watchboard .venue-band { padding: 6px; }
@@ -1547,31 +1547,60 @@ main > section > h2 {
   font-size: 12px;
 }
 .watchboard .venue-band[data-band="north"] .venue-zones {
-  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   grid-template-areas:
-    ". entrance entrance entrance . . farm farm farm farm"
-    "west west west east east east international international international international"
-    "west west west east east east craft craft kids kids";
-  gap: 5px;
+    "entrance entrance entrance . hall hall hall hall hall farm farm farm"
+    "west west west east east east international international international farm farm farm"
+    "west west west east east east craft craft kids kids messe messe";
+  gap: 6px;
 }
-.watchboard .venue-band[data-band="central"] { margin-inline: 58% 6%; }
-.watchboard .venue-band[data-band="south"] { margin-inline: 39% 0; }
+.watchboard .venue-map-area[data-area="hall"] { grid-area: hall; }
+.watchboard .venue-map-area[data-area="messe"] { grid-area: messe; }
+.watchboard .venue-band[data-band="central"] { margin-inline-start: 54%; }
+.watchboard .venue-band[data-band="central"] .venue-zones { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+.watchboard .venue-band[data-band="south"] { margin-inline-start: 46%; }
 .watchboard .venue-map-area {
+  --zone-accent: var(--ok);
+  display: grid;
   align-content: start;
-  border-color: var(--rule);
+  border-color: color-mix(in srgb, var(--zone-accent) 28%, var(--rule));
   border-radius: 7px;
-  background: var(--surface);
+  background: color-mix(in srgb, var(--zone-accent) 8%, var(--surface));
 }
-.watchboard .venue-map-area:is([data-area="west-gx"], [data-area="east-gx"], [data-area="satoyama"]) {
-  background: color-mix(in srgb, var(--ok) 10%, var(--surface));
+.watchboard .venue-map-area:is([data-area="west-gx"], [data-area="east-gx"], [data-area="international"]) {
+  --zone-accent: var(--accent-blue);
 }
-.watchboard .venue-map-area[data-area="theme"] {
-  display: block;
-  border-color: var(--ok);
+.watchboard .venue-map-area:is([data-area="farm"], [data-area="craft"], [data-area="kids"]) {
+  --zone-accent: var(--accent-amber);
 }
 .watchboard .venue-map-area[data-area="entrance"] {
   border-style: dashed;
   background: var(--bg);
+}
+.watchboard .venue-map-area.venue-landmark-tile {
+  align-content: center;
+  border-color: var(--rule);
+  background: var(--surface);
+}
+.venue-landmark {
+  display: flex;
+  align-items: baseline;
+  gap: .35em;
+  padding: 4px 6px;
+  color: var(--sub);
+  font-size: var(--type-meta);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.venue-landmark::before {
+  content: "";
+  inline-size: 6px;
+  block-size: 6px;
+  flex: 0 0 6px;
+  align-self: start;
+  margin-block-start: .4em;
+  border: 1px solid currentColor;
+  transform: rotate(45deg);
 }
 .watchboard .venue-diagram .venue-zone {
   width: 100%;
@@ -1585,13 +1614,14 @@ main > section > h2 {
   .watchboard .venue-band[data-band="north"] .venue-zones {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-areas:
-      "entrance farm"
+      "entrance hall"
       "west east"
-      "international international"
-      "craft kids";
+      "international farm"
+      "craft kids"
+      ". messe";
   }
-  .watchboard .venue-band[data-band="central"] { margin-inline: 42% 0; }
-  .watchboard .venue-band[data-band="south"] { margin-inline: 24% 0; }
+  .watchboard .venue-band[data-band="central"],
+  .watchboard .venue-band[data-band="south"] { margin-inline-start: 9%; }
   .watchboard .venue-diagram::before {
     clip-path: polygon(
       2% 20%, 14% 5%, 84% 4%, 97% 10%, 98% 51%, 91% 65%,
@@ -1914,6 +1944,18 @@ window.EXPO_DATA = {
       "overviewUrl": "https://expo2027yokohama.or.jp/assets/images/home/top_map_20261020.jpg",
       "educationUrl": "https://expo2027yokohama.or.jp/sponsorship/education/",
       "brochureUrl": "https://expo2027yokohama.or.jp/assets/docs/about/promotionmaterials/expo2027-brochure-20260915.pdf#page=3",
+      "eventMapUrl": "https://expo2027yokohama.or.jp/assets/docs/learn-enjoy/event-calendar_20261130.pdf#page=1",
+      "areaLandmarks": {
+        "entrance": [
+          "エントランス広場"
+        ],
+        "west-gx": [
+          "イベントプラザ"
+        ],
+        "craft": [
+          "クラフト館"
+        ]
+      },
       "bands": [
         {
           "id": "north",
@@ -1922,10 +1964,6 @@ window.EXPO_DATA = {
             [
               "entrance",
               "メインゲート"
-            ],
-            [
-              "farm",
-              "農と食ビレッジ"
             ],
             [
               "west-gx",
@@ -1940,12 +1978,26 @@ window.EXPO_DATA = {
               "国際ゾーン"
             ],
             [
+              "farm",
+              "農と食ビレッジ"
+            ],
+            [
               "craft",
               "クラフトビレッジ"
             ],
             [
               "kids",
               "キッズビレッジ"
+            ]
+          ],
+          "landmarks": [
+            [
+              "hall",
+              "メインホール"
+            ],
+            [
+              "messe",
+              "マクニカ グリーンテック メッセ"
             ]
           ]
         },
@@ -1956,6 +2008,12 @@ window.EXPO_DATA = {
             [
               "theme",
               "テーマゾーン"
+            ]
+          ],
+          "landmarks": [
+            [
+              "stage",
+              "フェスティバルステージ"
             ]
           ]
         },
@@ -3019,6 +3077,7 @@ window.EXPO_DATA = {
     scan(sections);
     addSource(sections.venueMap.overviewUrl, "協会トップページの会場図");
     addSource(sections.venueMap.educationUrl, "協会「教育旅行」会場エリアマップ");
+    addSource(sections.venueMap.eventMapUrl, "協会 イベントカレンダー・催事施設マップ（PDF）");
 
     var nav = el("nav", "watchboard-tabs");
     nav.setAttribute("aria-label", "表示の切り替え");
@@ -4161,6 +4220,7 @@ window.EXPO_DATA = {
     directory.setAttribute("aria-labelledby", directoryHeading.id);
     var mapHeader = el("div", "venue-heading");
     mapHeader.appendChild(mapHeading);
+    if (mapContainer) mapHeader.appendChild(el("span", "venue-note", "配置の目安"));
     var diagram = el("div", "venue-diagram");
     if (watchboardMode) {
       var compass = el("span", "venue-map-north");
@@ -4373,7 +4433,16 @@ window.EXPO_DATA = {
           pins.appendChild(pin);
         });
         if (pins.childElementCount) tile.appendChild(pins);
+        (venueMap.areaLandmarks?.[area] || []).forEach(function (name) {
+          tile.appendChild(el("span", "venue-landmark", name));
+        });
         tiles.appendChild(tile);
+      });
+      (band.landmarks || []).forEach(function ([id, label]) {
+        var landmark = el("div", "venue-map-area venue-landmark-tile");
+        landmark.dataset.area = id;
+        landmark.appendChild(el("span", "venue-landmark", label));
+        tiles.appendChild(landmark);
       });
       diagram.appendChild(row);
     });
