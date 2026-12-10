@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/ukhaD3yZ7PQhOzYzGyQ8mt5LHXwu5eGO2ItTS2miWY=' 'sha256-UsPcNAVL6/GASGnMIHx4QYW+LZMapg5T/IbCX0lyyks='; style-src 'sha256-e7PTnOZI7M4vgnDVacjsSZAhKSHkyFssC/XdgBcpmCU='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/ukhaD3yZ7PQhOzYzGyQ8mt5LHXwu5eGO2ItTS2miWY=' 'sha256-7HLtovuaN/d5Hm79fxoWvBZdbnCt5ANZlQZIn/bVMd8='; style-src 'sha256-7aRzZlXGCL0Ut/lvy8A5/Mb2P9WsRXKxnB0BRcWPiNM='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -295,6 +295,7 @@ a { color: var(--main); }
 }
 .watchboard-navigation { background: var(--bg); border-bottom: 1px solid var(--rule); }
 .watchboard-navigation .watchboard-tabs { margin-top: 0; gap: 4px; }
+.watchboard-tabs a[href="#watchboard-sources"] { margin-inline-start: auto; }
 .watchboard-navigation .watchboard-tabs a {
   padding-inline: 12px;
   border: 0;
@@ -323,7 +324,6 @@ a { color: var(--main); }
   display: grid;
   place-items: center;
   align-self: center;
-  margin-inline-start: auto;
   padding: 0;
   border-color: transparent;
   background: transparent;
@@ -946,8 +946,8 @@ a { color: var(--main); }
     white-space: nowrap;
   }
   .watchboard-navigation .watchboard-tabs a:nth-child(n+5) { grid-column: span 4; }
-  .tab-order-toggle { grid-column: 9 / span 2; justify-self: end; }
-  .watchboard-navigation .watchboard-tabs a[href="#watchboard-sources"] { grid-column: 11 / -1; justify-content: end; }
+  .watchboard-navigation .watchboard-tabs a[href="#watchboard-sources"] { grid-column: 9 / span 2; justify-content: center; }
+  .tab-order-toggle { grid-column: 11 / -1; justify-self: end; }
 }
 @media (max-width: 480px) {
   .watchboard .news-filter-menu .news-filter { padding-inline: 3px; font-size: 12px; white-space: nowrap; }
@@ -2694,8 +2694,8 @@ window.EXPO_DATA = {
     open.setAttribute("aria-label", open.title);
     open.setAttribute("aria-haspopup", "dialog");
     open.appendChild(icon("settings"));
-    sources.before(open);
-    open.before(...order);
+    sources.after(open);
+    sources.before(...order);
 
     var dialog = el("dialog", "tab-order-dialog");
     var heading = el("h2", "", "タブの並び替え");
@@ -2727,7 +2727,7 @@ window.EXPO_DATA = {
     cancel.addEventListener("click", function () { dialog.close(); });
     save.addEventListener("click", function () {
       order = [...draft];
-      open.before(...order);
+      sources.before(...order);
       try {
         localStorage.setItem(storageKey, JSON.stringify(order.map(function (link) { return link.hash; })));
       } catch (e) { /* Keep the order for this page when storage is unavailable. */ }
