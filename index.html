@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p4fUvj/hCVNnfy7x/mMFVPFeR9R48kZIHngb9caYEEs=' 'sha256-jIGIjwy8wsmNaKnz8CTzeSo0XkFfs2loDfKgephXmuE='; style-src 'sha256-xjSeRaK8pPu4+rSh2ABI+Ahrzdzp9hJcOIKnNJZn6cI='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p4fUvj/hCVNnfy7x/mMFVPFeR9R48kZIHngb9caYEEs=' 'sha256-OYnWLrYryV3KKj+URnvdvME+7t13tXb7hHKkUWE0kO0='; style-src 'sha256-xjSeRaK8pPu4+rSh2ABI+Ahrzdzp9hJcOIKnNJZn6cI='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -3264,14 +3264,20 @@ window.EXPO_DATA = {
     var articles = articlesForFacility(pavilionNews, entry);
     if (publicView || articles.length || !viewing.reviewedOnly) {
       var news = el("div", "facility-news");
-      var headlines = el("div");
-      news.append(el("h4", "facility-subheading", "新着情報"), headlines);
+      news.appendChild(el("h4", "facility-subheading", "新着情報"));
       if (publicView) {
-        renderHeadlines(headlines, prepareHeadlines(articles), noPavilionNews, { facility: true });
-      } else if (articles.length) {
-        setupNewsSearch(headlines, entry.title + "の新着情報を検索", noPavilionNews)(articles);
+        var [headlines, xPanel] = appendNewsTabs(news, "pavilion-news", entry.title + "の新着情報");
+        renderHeadlines(headlines, prepareHeadlines(articles.filter(function (article) {
+          return article.kind !== "X";
+        })), noPavilionNews, { facility: true });
+        renderHeadlines(xPanel, prepareHeadlines(articles.filter(function (article) {
+          return article.kind === "X";
+        })), "この施設のX掲載情報なし", { facility: true });
       } else {
-        showEmpty(headlines, noPavilionNews);
+        var legacyHeadlines = el("div");
+        if (articles.length) setupNewsSearch(legacyHeadlines, entry.title + "の新着情報を検索", noPavilionNews)(articles);
+        else showEmpty(legacyHeadlines, noPavilionNews);
+        news.appendChild(legacyHeadlines);
       }
       card.appendChild(news);
     }
@@ -4015,6 +4021,24 @@ window.EXPO_DATA = {
     }
   }
 
+  function appendNewsTabs(container, id, label) {
+    var articles = el("div");
+    articles.id = id + "-articles";
+    var posts = el("div");
+    posts.id = id + "-x";
+    posts.tabIndex = 0;
+    var tabs = el("div", "category-tabs tab-strip news-channel-tabs");
+    tabs.setAttribute("aria-label", label);
+    ["記事", "X"].forEach(function (label) {
+      var tab = el("button", "category-tab", label);
+      tab.type = "button";
+      tabs.appendChild(tab);
+    });
+    container.append(tabs, articles, posts);
+    connectTabs(tabs, [articles, posts], id + "-channel", false);
+    return [articles, posts];
+  }
+
   function setupCombinedNews(container, sections, selectPavilion) {
     if (!Array.isArray(sections.pavilions) || !Array.isArray(sections.pavilionNews) || !Array.isArray(sections.news)) {
       throw new TypeError("Invalid news data");
@@ -4044,20 +4068,7 @@ window.EXPO_DATA = {
       criteria.push({ field: publisherField, input: publisher, matches: function (article) { return article.publisher === publisher.value; } });
     }
     container.replaceChildren();
-    var newsPanel = el("div");
-    newsPanel.id = "news-articles";
-    var xPanel = el("div");
-    xPanel.id = "news-x";
-    xPanel.tabIndex = 0;
-    var tabs = el("div", "category-tabs tab-strip news-channel-tabs");
-    tabs.setAttribute("aria-label", "新着情報の表示切り替え");
-    ["記事", "X"].forEach(function (label) {
-      var tab = el("button", "category-tab", label);
-      tab.type = "button";
-      tabs.appendChild(tab);
-    });
-    container.append(tabs, newsPanel, xPanel);
-    connectTabs(tabs, [newsPanel, xPanel], "news-channel", false);
+    var [newsPanel, xPanel] = appendNewsTabs(container, "news", "新着情報の表示切り替え");
     var xUpdates = (sections.pavilionXNews || []).map(function (post) {
       return { ...post, scopeLabel: post.facility };
     });
@@ -4363,7 +4374,7 @@ window.EXPO_DATA = {
     back.type = "button";
     detail.append(back, results);
     var viewing = { ...sections.viewing, source: sections.survey.sources.viewing };
-    var facilityNews = [...sections.pavilionNews, ...(sections.pavilionSourceNews || [])];
+    var facilityNews = [...sections.pavilionNews, ...(sections.pavilionSourceNews || []), ...(sections.pavilionXNews || [])];
     var current, lastTrigger, facilities;
     var splitLayout = window.matchMedia("(min-width: 800px)");
     var mapContainer = document.querySelector("#venue-map .section-content");
