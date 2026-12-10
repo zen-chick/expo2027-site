@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1XpuIQl2ZuHgBYSTlQKAOINU+cE6nbBJTA2epRZ0/cQ=' 'sha256-ExF6zmyB7hDzePjmp2+70aRDD2NEou6JVac9pkvN4LM='; style-src 'sha256-JsPNOkInFphsX7U2ZTKA+VYWnJQnR4bBRDV8o/rSOUk='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1XpuIQl2ZuHgBYSTlQKAOINU+cE6nbBJTA2epRZ0/cQ=' 'sha256-tjO6mSCqU5pVP9aa5fdYUdAAzrcIWFd6Ts/ehxMYg7o='; style-src 'sha256-lsf2778LAS+XZVyM5FPb3HKHpJzP4xDpmvFpDbkDJ6s='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -624,7 +624,10 @@ a { color: var(--main); }
   border-radius: 50%;
   background: currentColor;
 }
-.news-filter-menu .news-selects { max-width: 29rem; }
+.news-filter-menu .news-selects {
+  max-width: 18rem;
+  grid-template-columns: minmax(0, 1fr);
+}
 .watchboard .news-search-field { font-size: var(--type-compact); }
 .watchboard :is(.news-columns, .news-headlines .news-headline-row) {
   padding-inline-start: calc(var(--row-inset) + 16px);
@@ -3008,6 +3011,7 @@ window.EXPO_DATA = {
   }
 
   function setupNewsSearch(container, label, emptyMessage, criteria = []) {
+    var publicView = watchboardMode;
     var controls = el("div", "news-search");
     controls.setAttribute("role", "search");
     controls.setAttribute("aria-label", label);
@@ -3017,7 +3021,6 @@ window.EXPO_DATA = {
     var searchLabel = criteria.length ? "見出し・発信元・施設を検索" : "見出し・発信元を検索";
     query.placeholder = publicView ? "記事を検索" : searchLabel;
     query.setAttribute("aria-label", searchLabel);
-    var publicView = watchboardMode;
     var clear = el("button", "news-search-clear", publicView ? undefined : "解除");
     clear.type = "button";
     clear.setAttribute("aria-label", "検索と絞り込みを解除");
@@ -3152,17 +3155,22 @@ window.EXPO_DATA = {
       return { ...article, scopeLabel: article.facility || "博覧会全体" };
     });
     var facilityOptions = sections.pavilions.map(function (entry) { return [entry.title, entry.title]; });
-    var [scopeField, scope] = newsSelect("掲載範囲", [["", "すべての記事"], ["expo", "博覧会全体"], ...facilityOptions], !watchboardMode);
-    var names = Array.from(new Set(headlines.map(function (article) { return article.publisher; }).filter(Boolean)))
-      .sort(function (a, b) { return a.localeCompare(b, "ja"); });
-    var [publisherField, publisher] = newsSelect("発信元", [["", "すべての発信元"], ...names.map(function (name) { return [name, name]; })], !watchboardMode);
-    container.replaceChildren();
-    var updateHeadlines = setupNewsSearch(container, "新着情報を検索", "掲載準備中", [
+    var scopeLabel = watchboardMode ? "博覧会・パビリオンで絞り込む" : "掲載範囲";
+    var allScopes = watchboardMode ? "博覧会全体・すべての施設" : "すべての記事";
+    var [scopeField, scope] = newsSelect(scopeLabel, [["", allScopes], ["expo", "博覧会全体"], ...facilityOptions], !watchboardMode);
+    var criteria = [
       { field: scopeField, input: scope, matches: function (article) {
         return scope.value === "expo" ? !article.facility : article.facility === scope.value;
-      } },
-      { field: publisherField, input: publisher, matches: function (article) { return article.publisher === publisher.value; } }
-    ]);
+      } }
+    ];
+    if (!watchboardMode) {
+      var names = Array.from(new Set(headlines.map(function (article) { return article.publisher; }).filter(Boolean)))
+        .sort(function (a, b) { return a.localeCompare(b, "ja"); });
+      var [publisherField, publisher] = newsSelect("発信元", [["", "すべての発信元"], ...names.map(function (name) { return [name, name]; })], true);
+      criteria.push({ field: publisherField, input: publisher, matches: function (article) { return article.publisher === publisher.value; } });
+    }
+    container.replaceChildren();
+    var updateHeadlines = setupNewsSearch(container, "新着情報を検索", "掲載準備中", criteria);
     updateHeadlines(headlines);
 
     scope.addEventListener("change", function () {
