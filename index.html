@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-O7NYdhZtgD/sURzoTSo9X0MMqJJsoC70qxNgCxMniBc=' 'sha256-jC0OuPElDiMlw1uwJRrd3cu5kU82+jamcQKmdPPhRRs='; style-src 'sha256-seZ51eWGVSgdxPSW3Drc6OF5kEw3kzirCwiayEgOyGE='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ulplXH3PMG5V6idQcWjaMtVyVfgmKchN+wvAy7+y8eM=' 'sha256-vM+CuB2jmfEOX9eLYaTo3t2dlIfTtbNIik+CmFQ9YvA='; style-src 'sha256-seZ51eWGVSgdxPSW3Drc6OF5kEw3kzirCwiayEgOyGE='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -1944,20 +1944,7 @@ window.EXPO_DATA = {
         "publisher": "GREEN×EXPO協会"
       },
       {
-        "title": "ボランティアの募集（花・緑ガイド）",
-        "date": "2025-11-17",
-        "endDate": "2026-01-09",
-        "action": "募集終了",
-        "closed": true,
-        "source_url": "https://expo2027yokohama.or.jp/news/detail/001158.html",
-        "source_label": "協会のボランティア募集結果・募集期間",
-        "source_date": "2026-06-23",
-        "publisher": "GREEN×EXPO協会"
-      },
-      {
-        "title": "ボランティアの募集（運営・植物管理）",
-        "date": "2026-02-05",
-        "endDate": "2026-04-30",
+        "title": "協会ボランティアの募集",
         "action": "募集終了",
         "closed": true,
         "source_url": "https://expo2027yokohama.or.jp/news/detail/001158.html",
@@ -2821,13 +2808,13 @@ window.EXPO_DATA = {
       var action = entry.application ? "申込期間" : entry.action || entry.dateLabel;
       return { ...entry, ...entry.application, dateLabel: undefined, action: action };
     });
-    var ongoing = records.filter(function (entry) { return entry.ongoing; });
-    if (ongoing.length) {
-      var ongoingList = renderSurveyList(volunteerContent, ongoing, sections.survey.sources, today, "h4");
+    var undated = records.filter(function (entry) { return entry.ongoing || !entry.date; });
+    if (undated.length) {
+      var ongoingList = renderSurveyList(volunteerContent, undated, sections.survey.sources, today, "h4");
       ongoingList.classList.add("volunteer-ongoing");
       ongoingList.setAttribute("aria-label", "期間の記載がない案内");
     }
-    var scheduled = records.filter(function (entry) { return !entry.ongoing; });
+    var scheduled = records.filter(function (entry) { return entry.date && !entry.ongoing; });
     if (scheduled.length) renderSurveyList(volunteerContent, scheduled, sections.survey.sources, today, "h4");
     var pending = el("div");
     renderSurveyList(pending, sections.watchboard.volunteerPending, sections.survey.sources, today, "h4");
@@ -3624,9 +3611,8 @@ window.EXPO_DATA = {
       var state;
       if (watchboardMode) {
         var start = dateValue(entry.date);
-        if (entry.ongoing) state = "undated";
+        if (entry.ongoing || !entry.date) state = "undated";
         else if (entry.closed || dateValue(lastDate) < weekStart) state = "elapsed";
-        else if (!entry.date) state = "undated";
         else if (start <= weekEnd) state = "current";
         else if (start <= nearThrough) state = "near";
         else state = "upcoming";
