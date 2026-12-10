@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1XpuIQl2ZuHgBYSTlQKAOINU+cE6nbBJTA2epRZ0/cQ=' 'sha256-y4MmX/8iHWP0Z+E+Wj5dlQ7+lfV4w1s4+SdQNLwjMys='; style-src 'sha256-NYZuYihGURs5FexgNqnDTpRJ2r+KJt83Mgnp7BDWA2M='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1XpuIQl2ZuHgBYSTlQKAOINU+cE6nbBJTA2epRZ0/cQ=' 'sha256-OWxxt5D+r9+RuCuJesd7MguLFvqoLjxZEN+rNVBE3gI='; style-src 'sha256-FB1Ih++CiawtCJJHFVfDBb3jSGoY/SB/eckfFQObTBE='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -288,6 +288,11 @@ a { color: var(--main); }
   font-weight: 700;
   line-height: 1.45;
 }
+.watchboard .site-today {
+  color: var(--sub);
+  font-size: var(--type-meta);
+  white-space: nowrap;
+}
 .watchboard #event-period { display: none; }
 @media (601px <= width <= 780px) {
   .watchboard .site-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; }
@@ -390,15 +395,12 @@ a { color: var(--main); }
 .watchboard-schedule { --timeline-date: var(--ok); }
 .schedule-reference {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 16px;
+  align-items: center;
   margin-bottom: 10px;
   padding: 7px var(--row-inset);
   border-block: 1px solid var(--rule);
   background: var(--surface);
 }
-.schedule-today { margin: 0; font-size: var(--type-compact); font-weight: 700; }
 .schedule-legend {
   display: flex;
   flex-wrap: wrap;
@@ -430,7 +432,6 @@ a { color: var(--main); }
 }
 @media (min-width: 800px) {
   .watchboard-schedule .schedule-reference {
-    align-items: center;
     min-block-size: var(--toolbar-height);
     margin-bottom: 6px;
     padding-block: 4px;
@@ -2765,22 +2766,20 @@ window.EXPO_DATA = {
     container.replaceChildren(facts, guide);
   }
 
-  function scheduleReference(today) {
-    var dateToday = el("p", "schedule-today");
-    dateToday.append("今日 ", dateTime(today));
+  function scheduleReference() {
     var legend = el("ul", "schedule-legend");
     legend.setAttribute("aria-label", "日程の色分け");
     Object.entries(SCHEDULE_LABELS).forEach(function ([state, label]) {
       legend.appendChild(el("li", "survey-" + state, label));
     });
     var scheduleHeader = el("div", "schedule-reference");
-    scheduleHeader.append(dateToday, legend);
+    scheduleHeader.appendChild(legend);
     return scheduleHeader;
   }
 
   function renderWatchboardSchedule(container, data, today) {
     var dates = el("div", "watchboard-schedule");
-    dates.appendChild(scheduleReference(today));
+    dates.appendChild(scheduleReference());
     var records = [
       { date: data.openingDate, title: "GREEN×EXPO 2027", action: "開幕", periodEnd: data.closingDate },
       ...data.sections.survey.milestones,
@@ -2808,7 +2807,7 @@ window.EXPO_DATA = {
     if (scheduled.length) renderSurveyList(volunteerContent, scheduled, sections.survey.sources, today, "h4");
     var pending = el("div");
     renderSurveyList(pending, sections.watchboard.volunteerPending, sections.survey.sources, today, "h4");
-    timeline.append(scheduleReference(today),
+    timeline.append(scheduleReference(),
       el("h3", "volunteer-section-heading", "確定済み情報"), volunteerContent,
       el("h3", "volunteer-section-heading", "未確定情報"), pending);
     container.replaceChildren(timeline);
@@ -2820,7 +2819,12 @@ window.EXPO_DATA = {
     var selectPavilion;
     var syncNewsScope;
     watchboardMode = Boolean(data?.sections.watchboard);
-    if (watchboardMode) setupWatchboard(data.sections);
+    if (watchboardMode) {
+      setupWatchboard(data.sections);
+      var dateToday = el("p", "site-today");
+      dateToday.append("今日 ", dateTime(today));
+      document.querySelector(".site-labels").appendChild(dateToday);
+    }
     document.querySelectorAll("main > section").forEach(function (section) {
       if (section.id === "watchboard-sources") return;
       var container = section.querySelector(".section-content");
