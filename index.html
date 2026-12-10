@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9lmouoRCX48c68wYZzJ/vzvPhCD5aV+CbEkFmUzsypw=' 'sha256-SKM8mAspchCGPh5IC4Zfrattf27Z6fATT4vKWUPL+Yw='; style-src 'sha256-ngQnH6NLriGUqGCLyOltyqGWz3//G8LZq69XQyQJB+c='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GyHoZNPsIuodtcp9qfMstpOi+xWVPMcIU7g77d7Kdh0=' 'sha256-mL1PF0KFDNBxxiLcuFY+hs5zd0yfP5F1XHQns8td15U='; style-src 'sha256-JKMwzBK5ssC2pki74qKgno56d7EY4ldy3shgFomiUZg='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -1651,6 +1651,97 @@ body:not(.watchboard) .venue-diagram::before {
   .watchboard .venue-band[data-band="central"]::before { inset-inline: 28% 12%; }
 }
 
+.venue-coordinate-scroll {
+  min-inline-size: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.venue-coordinate-plane {
+  position: relative;
+  isolation: isolate;
+  max-inline-size: min(1100px, max(680px, calc((100dvh - 208px) * 1.4)));
+  aspect-ratio: 1180 / 840;
+  margin-inline: auto;
+}
+.watchboard .venue-coordinate-plane .venue-band {
+  position: absolute;
+  inset: auto;
+  margin: 0;
+}
+.watchboard .venue-coordinate-plane [data-band="north"] {
+  inset: 0 20% 46% 0;
+}
+.watchboard .venue-coordinate-plane [data-band="central"] {
+  inset: 35% 9% 40% 64%;
+}
+.watchboard .venue-coordinate-plane [data-band="central"] h4 { visibility: hidden; }
+.watchboard .venue-coordinate-plane [data-band="central"]::before { inset-inline-start: 0; }
+.watchboard .venue-coordinate-plane [data-band="south"] {
+  inset: 58% 1% 0 61%;
+}
+.watchboard .venue-coordinate-plane [data-band="south"]::before { inset-block-end: 0; }
+.venue-coordinate-plane [data-point] {
+  position: absolute;
+  translate: -50% -50%;
+}
+.venue-coordinate-plane .venue-pin { inline-size: 28px; block-size: 28px; }
+.venue-coordinate-plane .venue-pin:is(:hover, :focus-visible) { z-index: 1; }
+.venue-coordinate-plane .venue-number {
+  inline-size: 22px;
+  block-size: 22px;
+  font-size: 12px;
+}
+.venue-coordinate-landmark, .venue-coordinate-key li span {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 18px;
+  block-size: 18px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+}
+.venue-coordinate-key, .venue-coordinate-zones, .venue-coordinate-unlocated {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 6px;
+  padding-block: 6px;
+  border-block-start: 1px solid var(--rule);
+}
+.venue-coordinate-key { list-style: none; padding-inline: 0; margin: 0; font-size: var(--type-meta); }
+.venue-coordinate-key li { display: inline-flex; align-items: center; gap: 4px; }
+.watchboard .venue-coordinate-diagram :is(.venue-coordinate-zones, .venue-coordinate-unlocated) .venue-zone {
+  inline-size: auto;
+  padding-inline: 8px;
+  border-color: var(--rule);
+  background: var(--surface);
+}
+.watchboard .venue-coordinate-diagram .venue-zone[aria-pressed="true"] {
+  border-color: var(--ok);
+  background: var(--active);
+}
+.watchboard .venue-coordinate-diagram .venue-coordinate-zoom {
+  display: none;
+  inline-size: auto;
+  justify-self: end;
+  border-color: var(--rule);
+}
+@media (max-width: 960px) {
+  .watchboard .venue-coordinate-diagram .venue-coordinate-zoom { display: inline-flex; }
+  .venue-coordinate-scroll[data-expanded] .venue-coordinate-plane { min-inline-size: 880px; }
+  .venue-coordinate-scroll:not([data-expanded]) .venue-pin { inline-size: 18px; block-size: 18px; }
+  .venue-coordinate-scroll:not([data-expanded]) .venue-number { inline-size: 13px; block-size: 13px; font-size: 8px; }
+  .venue-coordinate-scroll:not([data-expanded]) .venue-coordinate-landmark {
+    inline-size: 13px;
+    block-size: 13px;
+    font-size: 8px;
+  }
+}
+
 .item-tab[aria-selected="true"] {
   background: var(--active);
   border-color: var(--ok);
@@ -1715,6 +1806,34 @@ button.retry {
   font: inherit;
   cursor: pointer;
 }
+.venue-coordinate-plane [data-point="pavilion-01"] { left: 71.2%; top: 42.3%; }
+.venue-coordinate-plane [data-point="pavilion-02"] { left: 77.8%; top: 62.7%; }
+.venue-coordinate-plane [data-point="pavilion-03"] { left: 65.9%; top: 55.4%; }
+.venue-coordinate-plane [data-point="pavilion-04"] { left: 79.8%; top: 72.3%; }
+.venue-coordinate-plane [data-point="pavilion-05"] { left: 93.3%; top: 90.1%; }
+.venue-coordinate-plane [data-point="pavilion-06"] { left: 89.2%; top: 79.5%; }
+.venue-coordinate-plane [data-point="pavilion-07"] { left: 22.9%; top: 31.4%; }
+.venue-coordinate-plane [data-point="pavilion-09"] { left: 63.2%; top: 23.9%; }
+.venue-coordinate-plane [data-point="pavilion-10"] { left: 21.2%; top: 26.4%; }
+.venue-coordinate-plane [data-point="pavilion-11"] { left: 18.2%; top: 31.5%; }
+.venue-coordinate-plane [data-point="pavilion-12"] { left: 16.7%; top: 36.2%; }
+.venue-coordinate-plane [data-point="pavilion-13"] { left: 15.4%; top: 47.6%; }
+.venue-coordinate-plane [data-point="pavilion-14"] { left: 35%; top: 29.9%; }
+.venue-coordinate-plane [data-point="pavilion-15"] { left: 35.1%; top: 37.1%; }
+.venue-coordinate-plane [data-point="pavilion-16"] { left: 30.9%; top: 42.3%; }
+.venue-coordinate-plane [data-point="pavilion-17"] { left: 37.2%; top: 42.3%; }
+.venue-coordinate-plane [data-point="pavilion-18"] { left: 51.4%; top: 44.5%; }
+.venue-coordinate-plane [data-point="pavilion-19"] { left: 55.8%; top: 50.7%; }
+.venue-coordinate-plane [data-point="pavilion-20"] { left: 56.6%; top: 12.6%; }
+.venue-coordinate-plane [data-point="pavilion-21"] { left: 57.7%; top: 24.3%; }
+.venue-coordinate-plane [data-point="pavilion-22"] { left: 63.8%; top: 21.4%; }
+.venue-coordinate-plane [data-point="main-gate"] { left: 21%; top: 10.6%; }
+.venue-coordinate-plane [data-point="entrance-plaza"] { left: 17.5%; top: 6.2%; }
+.venue-coordinate-plane [data-point="event-plaza"] { left: 9.9%; top: 45.5%; }
+.venue-coordinate-plane [data-point="main-hall"] { left: 44.5%; top: 10.5%; }
+.venue-coordinate-plane [data-point="craft-hall"] { left: 40%; top: 45.2%; }
+.venue-coordinate-plane [data-point="tech-messe"] { left: 70.6%; top: 32.7%; }
+.venue-coordinate-plane [data-point="festival-stage"] { left: 82.2%; top: 57.9%; }
 </style>
 </head>
 <body class="watchboard">
@@ -2051,7 +2170,228 @@ window.EXPO_DATA = {
             ]
           ]
         }
-      ]
+      ],
+      "coordinates": {
+        "coordSystem": "relative-1000",
+        "referenceFrame": "2026年10月の会場全体図の地図部分。西から東をx、北から南をyとし、凡例と余白を除いた範囲を各0〜1000に換算。",
+        "sources": {
+          "overview": {
+            "title": "協会 会場図（2026年10月9日更新）",
+            "source_url": "https://expo2027yokohama.or.jp/news/detail/001585.html"
+          },
+          "kids": {
+            "title": "協会 キッズビレッジ配置図（PDF）",
+            "source_url": "https://expo2027yokohama.or.jp/assets/docs/learn-enjoy/flowergreen-okugai_Kv_261009.pdf"
+          },
+          "sakata": {
+            "title": "サカタのタネ 会場マップ",
+            "source_url": "https://corporate.sakataseed.co.jp/greenexpo2027/index.html"
+          }
+        },
+        "facilities": [
+          {
+            "id": "pavilion-01",
+            "name": "テーマ館「ねっこ」",
+            "zone": "theme",
+            "x": 712,
+            "y": 423
+          },
+          {
+            "id": "pavilion-02",
+            "name": "園芸文化館「いろはにわ」",
+            "zone": "japan",
+            "x": 778,
+            "y": 627
+          },
+          {
+            "id": "pavilion-03",
+            "name": "屋内出展施設「はなめぐり」",
+            "zone": "theme",
+            "x": 659,
+            "y": 554
+          },
+          {
+            "id": "pavilion-04",
+            "name": "日本政府苑",
+            "zone": "japan",
+            "x": 798,
+            "y": 723
+          },
+          {
+            "id": "pavilion-05",
+            "name": "null⁴（テトラヌル）",
+            "zone": "satoyama",
+            "x": 933,
+            "y": 901
+          },
+          {
+            "id": "pavilion-06",
+            "name": "UR GREEN TABLE",
+            "zone": "satoyama",
+            "x": 892,
+            "y": 795
+          },
+          {
+            "id": "pavilion-07",
+            "name": "つなぐ横浜館",
+            "zone": "west-gx",
+            "x": 229,
+            "y": 314
+          },
+          {
+            "id": "pavilion-08",
+            "name": "KAWASAKI NATURE LOOP",
+            "zone": "kids",
+            "x": null,
+            "y": null,
+            "source": "kids",
+            "status": "位置未確認"
+          },
+          {
+            "id": "pavilion-09",
+            "name": "旅するタネと私",
+            "zone": "farm",
+            "x": 632,
+            "y": 239,
+            "source": "sakata"
+          },
+          {
+            "id": "pavilion-10",
+            "name": "とうきゅうグループ館",
+            "zone": "west-gx",
+            "x": 212,
+            "y": 264
+          },
+          {
+            "id": "pavilion-11",
+            "name": "KT GROUP Mobi+",
+            "zone": "west-gx",
+            "x": 182,
+            "y": 315
+          },
+          {
+            "id": "pavilion-12",
+            "name": "NTT EAST館「well」",
+            "zone": "west-gx",
+            "x": 167,
+            "y": 362
+          },
+          {
+            "id": "pavilion-13",
+            "name": "三菱みんなの未来館",
+            "zone": "west-gx",
+            "x": 154,
+            "y": 476
+          },
+          {
+            "id": "pavilion-14",
+            "name": "KAJIMA TREE",
+            "zone": "east-gx",
+            "x": 350,
+            "y": 299
+          },
+          {
+            "id": "pavilion-15",
+            "name": "大和ハウスグループ エンドレスハートパーク",
+            "zone": "east-gx",
+            "x": 351,
+            "y": 371
+          },
+          {
+            "id": "pavilion-16",
+            "name": "やさしくなりたい。STUDIO",
+            "zone": "east-gx",
+            "x": 309,
+            "y": 423
+          },
+          {
+            "id": "pavilion-17",
+            "name": "竹中グループ くるくるく",
+            "zone": "craft",
+            "x": 372,
+            "y": 423
+          },
+          {
+            "id": "pavilion-18",
+            "name": "SOTETSU PARK",
+            "zone": "kids",
+            "x": 514,
+            "y": 445
+          },
+          {
+            "id": "pavilion-19",
+            "name": "シミズ 森のまち",
+            "zone": "kids",
+            "x": 558,
+            "y": 507
+          },
+          {
+            "id": "pavilion-20",
+            "name": "HONEY HARMONY GARDEN",
+            "zone": "farm",
+            "x": 566,
+            "y": 126
+          },
+          {
+            "id": "pavilion-21",
+            "name": "ORAGA VILLAGE 未来のふるさと",
+            "zone": "farm",
+            "x": 577,
+            "y": 243
+          },
+          {
+            "id": "pavilion-22",
+            "name": "ヤマザキ「明日の明るい食卓」館",
+            "zone": "farm",
+            "x": 638,
+            "y": 214
+          }
+        ],
+        "landmarks": [
+          {
+            "id": "main-gate",
+            "name": "メインゲート",
+            "x": 210,
+            "y": 106
+          },
+          {
+            "id": "entrance-plaza",
+            "name": "エントランス広場",
+            "x": 175,
+            "y": 62
+          },
+          {
+            "id": "event-plaza",
+            "name": "イベントプラザ",
+            "x": 99,
+            "y": 455
+          },
+          {
+            "id": "main-hall",
+            "name": "メインホール",
+            "x": 445,
+            "y": 105
+          },
+          {
+            "id": "craft-hall",
+            "name": "クラフト館",
+            "x": 400,
+            "y": 452
+          },
+          {
+            "id": "tech-messe",
+            "name": "マクニカ グリーンテック メッセ",
+            "x": 706,
+            "y": 327
+          },
+          {
+            "id": "festival-stage",
+            "name": "フェスティバルステージ",
+            "x": 822,
+            "y": 579
+          }
+        ]
+      }
     },
     "pavilions": [
       {
@@ -4258,6 +4598,8 @@ window.EXPO_DATA = {
     facilityList.id = "venue-facilities";
     var empty = el("p", "venue-empty", "条件に合う施設なし");
     var areas = new Map(venueMap.bands.flatMap(function (band) { return band.areas; }));
+    var coordinates = mapContainer ? venueMap.coordinates : undefined;
+    var points = new Map((coordinates?.facilities || []).map(function (point) { return [point.name, point]; }));
     var controls = new Map();
     var activeArea = "";
     var activeCategory = "";
@@ -4329,6 +4671,7 @@ window.EXPO_DATA = {
       var construction = constructionProgress(entry)[0];
       var metadata = el("span", "venue-note");
       metadata.append((areas.get(entry.venueArea) || "配置未確認") + " · ", watchboardMode ? viewingBadge(method) : method);
+      if (points.get(entry.title)?.status) metadata.append(" · 位置未確認");
       info.append(el("span", "venue-facility-name", entry.title), metadata);
       if (!viewing.reviewedOnly) {
         info.appendChild(el("span", "venue-note",
@@ -4430,7 +4773,80 @@ window.EXPO_DATA = {
       return button;
     }
 
-    venueMap.bands.forEach(function (band) {
+    function renderPin(facility) {
+      var pin = el("button", "venue-pin");
+      pin.type = "button";
+      pin.title = facility.entry.title;
+      pin.setAttribute("aria-label", facility.number + " " + facility.entry.title);
+      if (watchboardMode) pin.setAttribute("aria-controls", "pavilion-detail");
+      pin.appendChild(el("span", "venue-number", facility.number));
+      pin.addEventListener("click", facility.open);
+      return pin;
+    }
+
+    if (coordinates) {
+      diagram.classList.add("venue-coordinate-diagram");
+      var viewport = el("div", "venue-coordinate-scroll");
+      viewport.setAttribute("role", "region");
+      viewport.setAttribute("aria-label", "会場エリア図");
+      viewport.tabIndex = 0;
+      var zoom = el("button", "venue-zone venue-coordinate-zoom", "地図を拡大");
+      zoom.type = "button";
+      zoom.setAttribute("aria-pressed", "false");
+      zoom.addEventListener("click", function () {
+        var expanded = viewport.toggleAttribute("data-expanded");
+        zoom.setAttribute("aria-pressed", String(expanded));
+        zoom.textContent = expanded ? "全体を表示" : "地図を拡大";
+        if (!expanded) viewport.scrollLeft = 0;
+      });
+      var plane = el("div", "venue-coordinate-plane");
+      viewport.appendChild(plane);
+      var compass = diagram.querySelector(".venue-map-north");
+      if (compass) plane.appendChild(compass);
+      venueMap.bands.forEach(function (band) {
+        var ground = el("div", "venue-band");
+        ground.dataset.band = band.id;
+        ground.appendChild(el("h4", "", band.label));
+        plane.appendChild(ground);
+      });
+      var key = el("ul", "venue-coordinate-key");
+      key.setAttribute("aria-label", "会場の目印");
+      coordinates.landmarks.forEach(function (point, index) {
+        var letter = String.fromCharCode(65 + index);
+        var marker = el("span", "venue-coordinate-landmark", letter);
+        marker.dataset.point = point.id;
+        marker.title = point.name;
+        marker.setAttribute("aria-hidden", "true");
+        plane.appendChild(marker);
+        var item = el("li");
+        item.append(el("span", "", letter), point.name);
+        key.appendChild(item);
+      });
+      var unlocated = el("div", "venue-coordinate-unlocated");
+      facilities.forEach(function (facility) {
+        var point = points.get(facility.entry.title);
+        if (point.x === null) {
+          var link = el("button", "venue-zone", facility.number + " " + facility.entry.title);
+          link.type = "button";
+          link.setAttribute("aria-controls", "pavilion-detail");
+          link.addEventListener("click", facility.open);
+          unlocated.appendChild(link);
+        } else {
+          var pin = renderPin(facility);
+          pin.dataset.point = point.id;
+          plane.appendChild(pin);
+        }
+      });
+      var zoneButtons = el("div", "venue-coordinate-zones");
+      zoneButtons.setAttribute("role", "group");
+      zoneButtons.setAttribute("aria-label", "エリアで施設を絞り込む");
+      areas.forEach(function (label, area) { zoneButtons.appendChild(areaButton(area, label)); });
+      diagram.append(zoom, viewport, key, zoneButtons);
+      if (unlocated.childElementCount) {
+        unlocated.prepend(el("span", "venue-note", "位置未確認"));
+        diagram.appendChild(unlocated);
+      }
+    } else venueMap.bands.forEach(function (band) {
       var row = el("div", "venue-band");
       var tiles = el("div", "venue-zones");
       row.dataset.band = band.id;
@@ -4443,14 +4859,7 @@ window.EXPO_DATA = {
         facilities.filter(function (facility) {
           return facility.entry.venueArea === area;
         }).forEach(function (facility) {
-          var pin = el("button", "venue-pin");
-          pin.type = "button";
-          pin.title = facility.entry.title;
-          pin.setAttribute("aria-label", facility.number + " " + facility.entry.title);
-          if (watchboardMode) pin.setAttribute("aria-controls", "pavilion-detail");
-          pin.appendChild(el("span", "venue-number", facility.number));
-          pin.addEventListener("click", facility.open);
-          pins.appendChild(pin);
+          pins.appendChild(renderPin(facility));
         });
         if (pins.childElementCount) tile.appendChild(pins);
         (venueMap.areaLandmarks?.[area] || []).forEach(function (name) {
