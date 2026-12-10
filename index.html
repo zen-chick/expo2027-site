@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1XpuIQl2ZuHgBYSTlQKAOINU+cE6nbBJTA2epRZ0/cQ=' 'sha256-WMzg3aYe87YW4M7Zcj6eoz3qcFuWzDRllDc2QmD/7R0='; style-src 'sha256-JKTd/C0kBYeJJ7KOSgFSz24s9S5hyv2tAO/YcBYUb0I='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1XpuIQl2ZuHgBYSTlQKAOINU+cE6nbBJTA2epRZ0/cQ=' 'sha256-y4MmX/8iHWP0Z+E+Wj5dlQ7+lfV4w1s4+SdQNLwjMys='; style-src 'sha256-NYZuYihGURs5FexgNqnDTpRJ2r+KJt83Mgnp7BDWA2M='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -450,14 +450,7 @@ a { color: var(--main); }
 .watchboard-schedule .survey-near { --timeline-marker-style: dotted; }
 .watchboard-schedule .survey-upcoming { --timeline-date: light-dark(#56655a, #98a69c); }
 .watchboard-schedule .survey-elapsed { --timeline-date: var(--accent-amber); }
-.volunteer-timeline .survey-undated { --timeline-date: var(--sub); }
-.watchboard-schedule.volunteer-timeline .survey-undated::before {
-  block-size: 2px;
-  border: 0;
-  border-radius: 0;
-  background: var(--timeline-date);
-}
-.volunteer-timeline .survey-row.survey-undated::before { inset-block-start: 9px; }
+.watchboard-schedule .survey-undated { --timeline-date: var(--sub); }
 .volunteer-timeline .volunteer-ongoing {
   margin-block-end: 7px;
   padding-block-end: 6px;
@@ -478,6 +471,13 @@ a { color: var(--main); }
   background: var(--bg);
 }
 .watchboard-schedule .survey-current::before { background: var(--timeline-date); }
+.watchboard-schedule .survey-undated::before {
+  block-size: 2px;
+  border: 0;
+  border-radius: 0;
+  background: var(--timeline-date);
+}
+.watchboard-schedule .survey-row.survey-undated::before { inset-block-start: 9px; }
 .watchboard-schedule .survey-row:not(:last-child)::after {
   content: "";
   position: absolute;
@@ -2651,7 +2651,8 @@ window.EXPO_DATA = {
     elapsed: "経過済み",
     current: "今週",
     near: "直近",
-    upcoming: "今後"
+    upcoming: "今後",
+    undated: "日程の記載なし・未定"
   };
   const COUNTDOWN_GROWTH = [
     [100, "seed", "種"],
@@ -2764,7 +2765,7 @@ window.EXPO_DATA = {
     container.replaceChildren(facts, guide);
   }
 
-  function scheduleReference(today, showUndated = false) {
+  function scheduleReference(today) {
     var dateToday = el("p", "schedule-today");
     dateToday.append("今日 ", dateTime(today));
     var legend = el("ul", "schedule-legend");
@@ -2772,7 +2773,6 @@ window.EXPO_DATA = {
     Object.entries(SCHEDULE_LABELS).forEach(function ([state, label]) {
       legend.appendChild(el("li", "survey-" + state, label));
     });
-    if (showUndated) legend.appendChild(el("li", "survey-undated", "日程の記載なし・未定"));
     var scheduleHeader = el("div", "schedule-reference");
     scheduleHeader.append(dateToday, legend);
     return scheduleHeader;
@@ -2808,7 +2808,7 @@ window.EXPO_DATA = {
     if (scheduled.length) renderSurveyList(volunteerContent, scheduled, sections.survey.sources, today, "h4");
     var pending = el("div");
     renderSurveyList(pending, sections.watchboard.volunteerPending, sections.survey.sources, today, "h4");
-    timeline.append(scheduleReference(today, true),
+    timeline.append(scheduleReference(today),
       el("h3", "volunteer-section-heading", "確定済み情報"), volunteerContent,
       el("h3", "volunteer-section-heading", "未確定情報"), pending);
     container.replaceChildren(timeline);
