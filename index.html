@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p4fUvj/hCVNnfy7x/mMFVPFeR9R48kZIHngb9caYEEs=' 'sha256-wJw4BW4se6+JXGWoJPlbc2MbNQgCgx8dIkOK3ftL1rY='; style-src 'sha256-6L7nFO2JeN8dA388J9y+GVnOBTh165slDBsVzE2blvc='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p4fUvj/hCVNnfy7x/mMFVPFeR9R48kZIHngb9caYEEs=' 'sha256-ENF4bnpfPgewlQgRUm2WMKAtx8iZglTCYKI/g5o0/yY='; style-src 'sha256-6leo9OOxWc4TcqrFE8PqcxOdnHkitoGM6dhgPDcdzQg='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -601,6 +601,14 @@ a { color: var(--main); }
 .watchboard .watchboard-cards .note { margin-top: 7px; }
 .news-channel-tabs { margin-block-end: 6px; }
 .news-channel-tabs .category-tab { min-inline-size: 56px; }
+.news-channel-tabs .news-x-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.news-x-tab .ui-icon { inline-size: 15px; block-size: 15px; }
 .watchboard .news-search {
   --news-control-height: 44px;
   --news-toolbar-padding: 8px;
@@ -2894,6 +2902,7 @@ window.EXPO_DATA = {
     filter: "M4 6h16 M7 12h10 M10 18h4",
     search: "M16 16l5 5 M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0",
     clear: "M6 6l12 12 M18 6L6 18",
+    xPosts: "M4 3h4l12 18h-4L4 3Zm15 0-6 7m-2 4-6 7",
     grid: "M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z",
     flag: "M5 21V4m0 1h13l-3 4 3 4H5",
     village: "M2 12l5-4 5 4m-8-1v8h6v-8m2 1 5-5 5 5m-8-2v9h6v-9",
@@ -4066,11 +4075,13 @@ window.EXPO_DATA = {
     posts.tabIndex = 0;
     var tabs = el("div", "category-tabs tab-strip news-channel-tabs");
     tabs.setAttribute("aria-label", label);
-    ["記事", "X"].forEach(function (label) {
-      var tab = el("button", "category-tab", label);
-      tab.type = "button";
-      tabs.appendChild(tab);
-    });
+    var articlesTab = el("button", "category-tab", "記事");
+    articlesTab.type = "button";
+    var postsTab = el("button", "category-tab news-x-tab");
+    postsTab.type = "button";
+    postsTab.setAttribute("aria-label", "Xの投稿");
+    postsTab.append(icon("xPosts"), "投稿");
+    tabs.append(articlesTab, postsTab);
     container.append(tabs, articles, posts);
     connectTabs(tabs, [articles, posts], id + "-channel", false);
     return [articles, posts];
