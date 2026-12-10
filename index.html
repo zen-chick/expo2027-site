@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/ukhaD3yZ7PQhOzYzGyQ8mt5LHXwu5eGO2ItTS2miWY=' 'sha256-DV4pRuW9AJdNzBURGcAxzPwHHbDYWgSzjMyuxQaWxc0='; style-src 'sha256-eWKJPFN4VTHQSt615E9V9b0+6JUWzlZRW3Yr194FSZI='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/ukhaD3yZ7PQhOzYzGyQ8mt5LHXwu5eGO2ItTS2miWY=' 'sha256-vAmyobi1DPjCu60dDpPXZ5pdS0qPB6b0mXvgErz+CIE='; style-src 'sha256-eWKJPFN4VTHQSt615E9V9b0+6JUWzlZRW3Yr194FSZI='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -2764,6 +2764,7 @@ window.EXPO_DATA = {
   }
 
   function renderFacility(card, entry, pavilionNews, viewing) {
+    var publicView = watchboardMode;
     var intro = el("div", "facility-intro");
     if (!viewing.reviewedOnly) {
       var figure = el("figure", "facility-figure");
@@ -2772,10 +2773,9 @@ window.EXPO_DATA = {
       figure.append(illustration, el("figcaption", "", "施設の模式図"));
       intro.appendChild(figure);
     }
-    if (entry.note) intro.appendChild(el("p", "note", entry.note));
+    if (!publicView && entry.note) intro.appendChild(el("p", "note", entry.note));
     if (intro.childElementCount) card.appendChild(intro);
 
-    var publicView = watchboardMode;
     var progress = el("dl", "facility-progress");
     var construction = constructionProgress(entry);
     var setup = entry.progress.filter(function (step) { return /^(展示|内装|植栽|設営)$/.test(step.phase); });
