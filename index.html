@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+WlKPa0MAwnd2kJmzLE9S7cE7uzgr6nhzqA/q8i3kX8=' 'sha256-mL1PF0KFDNBxxiLcuFY+hs5zd0yfP5F1XHQns8td15U='; style-src 'sha256-JKMwzBK5ssC2pki74qKgno56d7EY4ldy3shgFomiUZg='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aby0vg0MoxCije5AVSGoO3gAM6Peg9kZFxecfM+Jfrk=' 'sha256-ZN99fO5eSn8okcDI5b4tessaVdKV0Fh7feajq5fOEik='; style-src 'sha256-JKMwzBK5ssC2pki74qKgno56d7EY4ldy3shgFomiUZg='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -2982,6 +2982,14 @@ window.EXPO_DATA = {
     ],
     "pavilionNews": [
       {
+        "title": "明治の出店で里山とカールおじさんを題材にした映像展示",
+        "date": "2026-12-06",
+        "source_url": "https://www.hamakei.com/headline/13346/",
+        "publisher": "ヨコハマ経済新聞",
+        "kind": "NEWS",
+        "facility": "ORAGA VILLAGE 未来のふるさと"
+      },
+      {
         "title": "日本政府苑に『奇跡の一本松』の後継樹を植樹",
         "date": "2026-12-08",
         "source_url": "https://www.mlit.go.jp/report/press/toshi10_hh_000621.html",
@@ -3009,6 +3017,27 @@ window.EXPO_DATA = {
       }
     ],
     "news": [
+      {
+        "title": "横浜市の推進会議が一般利用者に混雑回避への協力を呼びかけ",
+        "date": "2026-12-10",
+        "source_url": "https://www.townnews.co.jp/0115/2026/12/10/865607.html",
+        "publisher": "タウンニュース",
+        "kind": "NEWS"
+      },
+      {
+        "title": "相鉄・東急や建設各社の展示を出展者発表会で取材",
+        "date": "2026-12-09",
+        "source_url": "https://www.re-port.net/article/topics/0000083485/",
+        "publisher": "R.E.port",
+        "kind": "NEWS"
+      },
+      {
+        "title": "テーマ館や日本政府苑など4施設を報道陣に公開",
+        "date": "2026-11-26",
+        "source_url": "https://www.fnn.jp/articles/-/1159964",
+        "publisher": "FNNプライムオンライン",
+        "kind": "NEWS"
+      },
       {
         "title": "会期中のイベントカレンダーを公開",
         "date": "2026-11-30",
@@ -4346,7 +4375,7 @@ window.EXPO_DATA = {
       if (entry.publisher) meta.appendChild(el("span", "news-publisher", entry.publisher));
       if (entry.scopeLabel) meta.appendChild(el("span", "news-scope", entry.scopeLabel));
       var title = el("span", "news-title");
-      if (facility) title.appendChild(sourceLink(entry.source_url, entry.title));
+      if (facility || (watchboardMode && entry.kind === "NEWS")) title.appendChild(sourceLink(entry.source_url, entry.title));
       else title.textContent = entry.title;
       row.replaceChildren(date, meta, title);
       item.appendChild(row);
