@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p4fUvj/hCVNnfy7x/mMFVPFeR9R48kZIHngb9caYEEs=' 'sha256-ENF4bnpfPgewlQgRUm2WMKAtx8iZglTCYKI/g5o0/yY='; style-src 'sha256-6leo9OOxWc4TcqrFE8PqcxOdnHkitoGM6dhgPDcdzQg='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p4fUvj/hCVNnfy7x/mMFVPFeR9R48kZIHngb9caYEEs=' 'sha256-YLHCLeI9l1S8HUC/Au/iYEplyDD0qqQ5OjwiwwDOjJk='; style-src 'sha256-IDCx7p8ZJjdk9rt9JfQ6jwIh6zuUTEVHOf0bfD3Djp8='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -601,14 +601,14 @@ a { color: var(--main); }
 .watchboard .watchboard-cards .note { margin-top: 7px; }
 .news-channel-tabs { margin-block-end: 6px; }
 .news-channel-tabs .category-tab { min-inline-size: 56px; }
-.news-channel-tabs .news-x-tab {
+.news-channel-tabs .news-social-tab {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
   white-space: nowrap;
 }
-.news-x-tab .ui-icon { inline-size: 15px; block-size: 15px; }
+.news-social-tab .ui-icon { inline-size: 15px; block-size: 15px; }
 .watchboard .news-search {
   --news-control-height: 44px;
   --news-toolbar-padding: 8px;
@@ -2902,7 +2902,7 @@ window.EXPO_DATA = {
     filter: "M4 6h16 M7 12h10 M10 18h4",
     search: "M16 16l5 5 M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0",
     clear: "M6 6l12 12 M18 6L6 18",
-    xPosts: "M4 3h4l12 18h-4L4 3Zm15 0-6 7m-2 4-6 7",
+    socialPosts: "M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm2 5h10M7 13h7",
     grid: "M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z",
     flag: "M5 21V4m0 1h13l-3 4 3 4H5",
     village: "M2 12l5-4 5 4m-8-1v8h6v-8m2 1 5-5 5 5m-8-2v9h6v-9",
@@ -3285,7 +3285,7 @@ window.EXPO_DATA = {
         })), noPavilionNews, { facility: true });
         renderHeadlines(xPanel, prepareHeadlines(articles.filter(function (article) {
           return article.kind === "X";
-        })), "この施設のX掲載情報なし", { facility: true });
+        })), "この施設のSNS掲載情報なし", { facility: true });
       } else {
         var legacyHeadlines = el("div");
         if (articles.length) setupNewsSearch(legacyHeadlines, entry.title + "の新着情報を検索", noPavilionNews)(articles);
@@ -4077,10 +4077,9 @@ window.EXPO_DATA = {
     tabs.setAttribute("aria-label", label);
     var articlesTab = el("button", "category-tab", "記事");
     articlesTab.type = "button";
-    var postsTab = el("button", "category-tab news-x-tab");
+    var postsTab = el("button", "category-tab news-social-tab");
     postsTab.type = "button";
-    postsTab.setAttribute("aria-label", "Xの投稿");
-    postsTab.append(icon("xPosts"), "投稿");
+    postsTab.append(icon("socialPosts"), "SNS");
     tabs.append(articlesTab, postsTab);
     container.append(tabs, articles, posts);
     connectTabs(tabs, [articles, posts], id + "-channel", false);
