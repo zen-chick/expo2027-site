@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p4fUvj/hCVNnfy7x/mMFVPFeR9R48kZIHngb9caYEEs=' 'sha256-RKe9u2gx/tMUnC0TLx/WYyKYXYA03Wts/x67TzSdV7I='; style-src 'sha256-OiQ+bIWs580abF4MZ5O1d34kCtTvR1VFu3shw/vu3HE='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p4fUvj/hCVNnfy7x/mMFVPFeR9R48kZIHngb9caYEEs=' 'sha256-wJw4BW4se6+JXGWoJPlbc2MbNQgCgx8dIkOK3ftL1rY='; style-src 'sha256-6L7nFO2JeN8dA388J9y+GVnOBTh165slDBsVzE2blvc='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -1074,7 +1074,12 @@ main > section > h2 {
   cursor: pointer;
 }
 .facility-details summary:hover { text-decoration: underline; }
-.facility-facts dt { display: flex; align-items: center; }
+.facility-fact-role {
+  margin-inline-end: .45em;
+  color: var(--sub);
+  font-size: var(--type-meta);
+}
+.facility-fact-missing { color: var(--sub); }
 .watchboard .facility-facts {
   grid-template-columns: clamp(6.25rem, 32%, 9rem) minmax(0, 1fr);
   font-size: var(--type-meta);
@@ -3258,7 +3263,7 @@ window.EXPO_DATA = {
     progress.append(el("dt", "", "観覧方法"), viewingValue);
     card.appendChild(progress);
 
-    if (publicView) renderFacilityFacts(card, entry, viewing);
+    if (publicView) renderFacilityFacts(card, entry);
 
     var articles = articlesForFacility(pavilionNews, entry);
     if (publicView || articles.length || !viewing.reviewedOnly) {
@@ -3281,25 +3286,49 @@ window.EXPO_DATA = {
       card.appendChild(news);
     }
 
-    if (!publicView) renderFacilityFacts(card, entry, viewing);
+    if (!publicView) renderFacilityFacts(card, entry);
   }
 
-  function renderFacilityFacts(card, entry, viewing) {
-    var details = [...(entry.details || [])];
-    (viewing.reviewedOnly ? [] : ["施工", "協賛"]).forEach(function (role) {
-      if (!details.some(function (detail) { return detail.role === role; })) details.push({ role: role, name: "未確認" });
+  var facilityFactGroups = [
+    ["主催・出展", ["主催", "出展", "出展・施主", "出店", "庭園の共同出展"]],
+    ["プロデュース", ["プロデュース", "プロデューサー", "プロデューサー（企画）", "統括プロデューサー",
+      "企画・設計調整", "展示ディレクター"]],
+    ["設計・施工", ["設計", "建築設計", "建築基本設計", "建築デザイン監修", "組子構造設計",
+      "施工", "施工関与", "ドーム施工", "屋外工事", "建築の設計・施工", "外構の設計・施工", "建物方式"]],
+    ["協賛", ["協賛", "協賛（掲載例）", "展示協賛"]],
+    ["運営・協力", ["展示運営", "運営・管理事務局", "展示の制作管理", "展示の映像制作",
+      "緑化技術", "協力"]]
+  ];
+
+  function renderFacilityFacts(card, entry) {
+    var groups = new Map(facilityFactGroups.map(function ([label]) { return [label, []]; }));
+    (entry.details || []).forEach(function (detail) {
+      var group = facilityFactGroups.find(function ([, roles]) { return roles.includes(detail.role); });
+      var label = group ? group[0] : "その他";
+      if (!groups.has(label)) groups.set(label, []);
+      groups.get(label).push(detail);
     });
     var facts = el("dl", "facility-facts");
-    details.forEach(function (detail) {
+    groups.forEach(function (details, label) {
       var value = el("dd");
-      var source = !watchboardMode && sourceLink(detail.url, detail.name, entry.title + "・" + detail.role + "の出典");
-      value.append(source || detail.name);
-      facts.append(el("dt", "", detail.role), value);
+      if (!details.length) {
+        var missing = el("span", "facility-fact-missing", "—");
+        missing.title = "公開情報未確認";
+        value.appendChild(missing);
+      }
+      details.forEach(function (detail) {
+        var line = el("div", "facility-fact-line");
+        if (detail.role !== label) line.appendChild(el("span", "facility-fact-role", detail.role));
+        var source = !watchboardMode && sourceLink(detail.url, detail.name, entry.title + "・" + detail.role + "の出典");
+        line.append(source || detail.name);
+        value.appendChild(line);
+      });
+      facts.append(el("dt", "", label), value);
     });
     var disclosure = el("details", "facility-details");
     disclosure.append(el("summary", "", "施設情報"), facts);
     disclosure.open = watchboardMode;
-    if (details.length) card.appendChild(disclosure);
+    card.appendChild(disclosure);
   }
 
   function renderEntries(container, entries, pavilionNews, viewing, headingTag = "h3") {
