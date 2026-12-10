@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9gxfiIy3BQwFkrdU8Ku+S5xj9SoKLB4M+huYeqbJ/zU=' 'sha256-vtggf3FudCjWkxSFuBfLlvYSLuI2xwkSpZh9WTTjLZA='; style-src 'sha256-L8Nq5Jh+GzjAXr586+v5bdI5QK/ytXn/Etk60G+g2Ps='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9gxfiIy3BQwFkrdU8Ku+S5xj9SoKLB4M+huYeqbJ/zU=' 'sha256-NjoXm72qWK8rABEaseAtqD558QW23yPruX78jvGPpSc='; style-src 'sha256-TggjchIrHenFwKkE5WjKn7rMRdBqBy30sTOSuMk9TLA='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -215,10 +215,10 @@ a { color: var(--main); }
   stroke-linejoin: round;
 }
 .viewing-line {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0 6px;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0 8px;
 }
 .viewing-badge { display: inline-flex; align-items: center; gap: 4px; color: var(--ok); font-weight: 700; }
 .watchboard [data-viewing="booking"] { --viewing-accent: var(--accent-blue); }
@@ -230,7 +230,6 @@ a { color: var(--main); }
 .watchboard .viewing-badge[data-viewing] { color: var(--viewing-accent); }
 .viewing-badge .ui-icon { width: 16px; height: 16px; }
 .venue-facility .viewing-badge { vertical-align: middle; font-weight: 600; }
-.watchboard .facility-progress { column-gap: 8px; }
 @media (max-width: 600px) {
   .watchboard .facility-progress > dt { font-size: 13px; }
   .viewing-line > span:first-child { font-size: 15px; }
@@ -908,10 +907,18 @@ a { color: var(--main); }
   .venue-directory[data-show-detail] :is(.venue-filter-menu, .venue-area-reset, .venue-results) { display: none; }
 }
 .watchboard .facility-progress {
+  grid-template-columns: 5rem minmax(0, 1fr);
   column-gap: 0;
   border-top: 1px solid var(--rule);
 }
 .watchboard .facility-progress :is(dt, dd) { padding: 6px var(--row-inset); }
+.facility-news .news-empty {
+  margin: 0;
+  padding: 6px var(--row-inset);
+  border-block-end: 1px solid var(--rule);
+  color: var(--sub);
+  font-size: var(--type-compact);
+}
 @media (max-width: 759px) {
   .watchboard-navigation .watchboard-tabs a { padding-inline: 7px; font-size: var(--type-compact); }
   .overview-fact { grid-template-columns: minmax(0, 5.5rem) minmax(0, 1fr); gap: 4px 8px; }
@@ -1014,6 +1021,7 @@ main > section > h2 {
 @media (max-width: 480px) {
   #pavilions .card { padding-block: 4px; }
   .facility-progress { margin-bottom: 4px; }
+  .watchboard .facility-progress { grid-template-columns: 4.5rem minmax(0, 1fr); }
 }
 
 .source-link {
@@ -1186,6 +1194,10 @@ main > section > h2 {
     gap: 12px;
   }
   .news-columns { padding: 6px 8px; background: var(--active); color: var(--sub); font-size: 13px; }
+  .facility-news :is(.news-columns, .news-headline-row) {
+    grid-template-columns: 7.5rem minmax(6rem, 22%) minmax(0, 1fr);
+    column-gap: 8px;
+  }
 }
 
 /* Primary areas use navigation links. Categories and entries use tab panels. */
@@ -2755,6 +2767,7 @@ window.EXPO_DATA = {
     if (entry.note) intro.appendChild(el("p", "note", entry.note));
     if (intro.childElementCount) card.appendChild(intro);
 
+    var publicView = watchboardMode;
     var progress = el("dl", "facility-progress");
     var construction = constructionProgress(entry);
     var setup = entry.progress.filter(function (step) { return /^(展示|内装|植栽|設営)$/.test(step.phase); });
@@ -2764,28 +2777,33 @@ window.EXPO_DATA = {
       ["設営情報", setup],
       ...(opening ? [["公開", [opening]]] : [])
     ].forEach(function ([label, steps]) {
-      if (viewing.reviewedOnly && !steps.length) return;
+      var isSetup = label === "設営情報";
+      if (viewing.reviewedOnly && !steps.length && !(publicView && isSetup)) return;
       progress.appendChild(el("dt", "", label));
       var descriptions = steps.map(function (step) {
         return progressText(step, step.phase !== label && !(steps.length === 1 && step.phase === "建設"));
       });
-      progress.appendChild(el("dd", "", descriptions.join("／") || "進捗未確認"));
+      progress.appendChild(el("dd", "", descriptions.join("／") || (publicView && isSetup ? "なし" : "進捗未確認")));
     });
     var [method, viewingNote] = viewingMethod(viewing, entry);
     var viewingValue = el("dd");
-    var publicView = watchboardMode;
-    var viewingLine = publicView ? el("div", "viewing-line") : viewingValue;
-    viewingLine.appendChild(publicView ? viewingBadge(method) : el("span", "", method));
-    if (publicView) viewingValue.appendChild(viewingLine);
-    if (publicView && method === "予約と並び列の併用") {
-      viewingValue.appendChild(el("div", "venue-note", "予約と並び列を併用。"));
-    }
-    if (viewingNote) viewingValue.appendChild(el("div", "venue-note", viewingNote));
-    var sourceDate = dateTime(viewing.source.published);
-    if (!publicView && sourceDate) {
-      var reference = el("div", "venue-note");
-      reference.append(sourceDate, "公表の協会一覧");
-      viewingLine.appendChild(reference);
+    if (publicView) {
+      var viewingLine = el("div", "viewing-line");
+      viewingLine.appendChild(viewingBadge(method));
+      var description = method === "予約と並び列の併用"
+        ? "予約と並び列を併用。" + (viewingNote || "")
+        : viewingNote || method + "。";
+      viewingLine.appendChild(el("span", "venue-note", description));
+      viewingValue.appendChild(viewingLine);
+    } else {
+      viewingValue.appendChild(el("span", "", method));
+      if (viewingNote) viewingValue.appendChild(el("div", "venue-note", viewingNote));
+      var sourceDate = dateTime(viewing.source.published);
+      if (sourceDate) {
+        var reference = el("div", "venue-note");
+        reference.append(sourceDate, "公表の協会一覧");
+        viewingValue.appendChild(reference);
+      }
     }
     progress.append(el("dt", "", "観覧方法"), viewingValue);
     card.appendChild(progress);
@@ -2796,9 +2814,7 @@ window.EXPO_DATA = {
       var headlines = el("div");
       news.append(el("h4", "facility-subheading", "新着情報"), headlines);
       if (publicView) {
-        var entries = prepareHeadlines(articles);
-        if (entries.length) renderHeadlines(headlines, entries, noPavilionNews);
-        else headlines.appendChild(el("p", "venue-note", noPavilionNews));
+        renderHeadlines(headlines, prepareHeadlines(articles), noPavilionNews, true);
       } else if (articles.length) {
         setupNewsSearch(headlines, entry.title + "の新着情報を検索", noPavilionNews)(articles);
       } else {
@@ -3230,11 +3246,15 @@ window.EXPO_DATA = {
     }).sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); });
   }
 
-  function renderHeadlines(container, entries, emptyMessage) {
-    if (!entries.length) return showEmpty(container, emptyMessage);
+  function renderHeadlines(container, entries, emptyMessage, keepColumns = false) {
+    if (!entries.length && !keepColumns) return showEmpty(container, emptyMessage);
     var columns = el("div", "news-columns");
     columns.setAttribute("aria-hidden", "true");
     columns.append(el("span", "", "公開日"), el("span", "", "区分・発信元"), el("span", "", "見出し"));
+    if (!entries.length) {
+      container.replaceChildren(columns, el("p", "news-empty", emptyMessage));
+      return;
+    }
     var newsList = el("ul", "news-headlines");
     entries.forEach(function (entry) {
       var row = watchboardMode ? el("div", "news-headline-row") : sourceLink(entry.source_url, entry.title);
