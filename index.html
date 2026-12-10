@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1XpuIQl2ZuHgBYSTlQKAOINU+cE6nbBJTA2epRZ0/cQ=' 'sha256-sMjFJUlPj+H+YBrpU0D3dEBnEXQCx7e6h1HjyRxq9D4='; style-src 'sha256-Tm9qY1j1/eDHsUI+09FdFxesT0v2+yejdjtgncY6i48='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1XpuIQl2ZuHgBYSTlQKAOINU+cE6nbBJTA2epRZ0/cQ=' 'sha256-Pzed7DVJKo1Ify745vtGJjT40YzrpEk3IuKf+8/ViY0='; style-src 'sha256-Tm9qY1j1/eDHsUI+09FdFxesT0v2+yejdjtgncY6i48='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -2651,9 +2651,9 @@ window.EXPO_DATA = {
   const NEAR_DAYS = 40;
   const SCHEDULE_LABELS = {
     elapsed: "経過済み",
-    current: "本日・期間中",
-    near: "直近（" + NEAR_DAYS + "日以内）",
-    upcoming: "今後（" + (NEAR_DAYS + 1) + "日以降）"
+    current: "今週",
+    near: "直近",
+    upcoming: "今後"
   };
   const COUNTDOWN_GROWTH = [
     [100, "seed", "種"],
@@ -3544,7 +3544,11 @@ window.EXPO_DATA = {
       return (a.date || "9999").localeCompare(b.date || "9999");
     }) : records;
     var today = dated ? displayDate : null;
-    var nearThrough = dateValue(today) + NEAR_DAYS * DAY_MS;
+    var todayValue = dateValue(today);
+    var mondayOffset = (new Date(todayValue).getUTCDay() + 6) % 7;
+    var weekStart = todayValue - mondayOffset * DAY_MS;
+    var weekEnd = weekStart + 6 * DAY_MS;
+    var nearThrough = todayValue + NEAR_DAYS * DAY_MS;
     var list = el("ul", "survey-list");
     ordered.forEach(function (entry) {
       var row = el("li", "survey-row");
@@ -3552,11 +3556,12 @@ window.EXPO_DATA = {
       var elapsed = Boolean(today && lastDate < today);
       var state;
       if (watchboardMode) {
+        var start = dateValue(entry.date);
         if (entry.ongoing) state = "undated";
-        else if (entry.closed || elapsed) state = "elapsed";
+        else if (entry.closed || dateValue(lastDate) < weekStart) state = "elapsed";
         else if (!entry.date) state = "undated";
-        else if (entry.date <= today) state = "current";
-        else if (dateValue(entry.date) <= nearThrough) state = "near";
+        else if (start <= weekEnd) state = "current";
+        else if (start <= nearThrough) state = "near";
         else state = "upcoming";
         row.classList.add("survey-" + state);
       }
