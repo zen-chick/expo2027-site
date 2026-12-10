@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/ukhaD3yZ7PQhOzYzGyQ8mt5LHXwu5eGO2ItTS2miWY=' 'sha256-nuWhd+2pul1JHCwTsXAL/i0GcTnlQzlBNWdJRhv0DXs='; style-src 'sha256-8pgLiOlnvtMK07fFg312X5Lb2MKqDzoBZEYOWMVLETQ='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/ukhaD3yZ7PQhOzYzGyQ8mt5LHXwu5eGO2ItTS2miWY=' 'sha256-/XSbb4cWl+UrMY0KSbaNBwjCZ+AQTs+wr5JgjMXE1tE='; style-src 'sha256-riQ59wKWdBYC0ZC3QrmpWbH1jX61i2lba8naMuwE47A='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -649,15 +649,75 @@ a { color: var(--main); }
   gap: 6px;
 }
 .news-period-select { position: relative; }
-.news-period-select > .ui-icon {
-  position: absolute;
-  inset-inline-start: 8px;
-  inset-block-start: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
-  color: var(--sub);
+.news-period-toggle {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-block-size: var(--news-control-height);
+  padding-inline: 7px;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--type-compact);
+  white-space: nowrap;
+  cursor: pointer;
 }
-.news-search-with-filters .news-period-select select { padding-inline-start: 29px; }
+.news-period-toggle::-webkit-details-marker { display: none; }
+.news-period-toggle::after {
+  content: "";
+  inline-size: 7px;
+  block-size: 7px;
+  margin-inline-start: auto;
+  margin-inline-end: 3px;
+  border-inline-end: 1px solid currentColor;
+  border-block-end: 1px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+.news-period-toggle .ui-icon { flex: none; color: var(--sub); }
+.news-period-menu {
+  position: absolute;
+  z-index: 3;
+  inset-inline-end: 0;
+  inset-block-start: calc(100% + 4px);
+  inline-size: min(18rem, calc(100vw - 48px));
+  max-block-size: 60dvh;
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 24%);
+}
+.news-period-options, .news-period-dates:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.news-period-menu :is(button, input[type="date"]) {
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding-inline: 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.news-period-menu button { cursor: pointer; }
+.news-period-menu button:is(:hover, [aria-pressed="true"], [aria-expanded="true"]) {
+  border-color: var(--ok);
+  color: var(--ok);
+  background: var(--active);
+}
+.news-period-custom { inline-size: 100%; margin-block-start: 6px; }
+.news-period-dates { margin-block-start: 8px; }
+.news-period-dates label { display: grid; gap: 3px; min-inline-size: 0; font-size: var(--type-meta); }
+.news-period-dates button { grid-column: 1 / -1; }
+@media (max-width: 360px) {
+  .news-period-dates:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+}
 .news-search-with-filters :is(.news-select select, .news-filter) { min-block-size: var(--news-control-height); }
 .venue-filter-summary {
   min-block-size: 44px;
@@ -3415,7 +3475,10 @@ window.EXPO_DATA = {
     clear.addEventListener("click", function () {
       activeKind = "";
       query.value = "";
-      criteria.forEach(function (criterion) { criterion.input.value = criterion.defaultValue || ""; });
+      criteria.forEach(function (criterion) {
+        if (criterion.reset) criterion.reset();
+        else criterion.input.value = "";
+      });
       query.focus();
       update();
     });
@@ -3441,23 +3504,128 @@ window.EXPO_DATA = {
   }
 
   function newsPeriodFilter() {
-    var today = dateValue(todayIso());
+    var todayDate = todayIso();
+    var today = dateValue(todayDate);
     var defaultPeriod = "month";
-    var [field, select] = newsSelect("掲載期間", [
-      ["week", "1週間"], [defaultPeriod, "1か月"], ["quarter", "3か月"], ["", "全期間"]
-    ], false);
-    select.value = defaultPeriod;
-    field.classList.add("news-period-select");
-    field.prepend(icon("calendar"));
+    var presets = new Map([
+      ["week", "1週間"], [defaultPeriod, "1か月"], ["quarter", "3か月"],
+      ["half", "6か月"], ["", "全期間"]
+    ]);
     var starts = {
       week: today - 6 * DAY_MS,
       month: monthsAgo(1),
-      quarter: monthsAgo(3)
+      quarter: monthsAgo(3),
+      half: monthsAgo(6)
     };
-    return { field: field, input: select, defaultValue: defaultPeriod, matches: function (article) {
+    var customRange;
+    var field = el("details", "news-period-select");
+    var toggle = el("summary", "news-period-toggle");
+    var label = el("span");
+    toggle.append(icon("calendar"), label);
+    var value = el("input");
+    value.type = "hidden";
+    var menu = el("div", "news-period-menu");
+    var choices = el("div", "news-period-options");
+    choices.setAttribute("role", "group");
+    choices.setAttribute("aria-label", "掲載期間");
+    var buttons = Array.from(presets, function ([key, text]) {
+      var button = el("button", "", text);
+      button.type = "button";
+      button.addEventListener("click", function () { apply(key); });
+      choices.appendChild(button);
+      return [key, button];
+    });
+    var custom = el("button", "news-period-custom", "期間を指定");
+    custom.type = "button";
+    var dateForm = el("form", "news-period-dates");
+    dateForm.id = "news-period-date-range";
+    dateForm.hidden = true;
+    custom.setAttribute("aria-controls", dateForm.id);
+    var startLabel = el("label", "", "開始日");
+    var endLabel = el("label", "", "終了日");
+    var start = el("input");
+    var end = el("input");
+    [start, end].forEach(function (input) {
+      input.type = "date";
+      input.required = true;
+      input.max = todayDate;
+    });
+    startLabel.appendChild(start);
+    endLabel.appendChild(end);
+    var submit = el("button", "", "適用");
+    submit.type = "submit";
+    dateForm.append(startLabel, endLabel, submit);
+    menu.append(choices, custom, dateForm);
+    field.append(toggle, menu, value);
+    setPeriod(defaultPeriod);
+
+    custom.addEventListener("click", function () {
+      if (dateForm.hidden) {
+        var range = value.value === "custom" ? customRange : [starts[value.value] ?? starts.month, today];
+        start.value = new Date(range[0]).toISOString().slice(0, 10);
+        end.value = new Date(range[1]).toISOString().slice(0, 10);
+        end.setCustomValidity("");
+      }
+      dateForm.hidden = !dateForm.hidden;
+      custom.setAttribute("aria-expanded", String(!dateForm.hidden));
+      if (!dateForm.hidden) start.focus();
+    });
+    dateForm.addEventListener("input", function () { end.setCustomValidity(""); });
+    dateForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (end.value < start.value) {
+        end.setCustomValidity("終了日は開始日以降の日付を指定してください。");
+        end.reportValidity();
+        return;
+      }
+      customRange = [dateValue(start.value), dateValue(end.value)];
+      apply("custom");
+    });
+    field.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape" || !field.open) return;
+      event.preventDefault();
+      close();
+      toggle.focus();
+    });
+    document.addEventListener("pointerdown", function (event) {
+      if (field.open && !field.contains(event.target)) close();
+    });
+
+    return { field: field, input: value, defaultValue: defaultPeriod, reset: function () {
+      setPeriod(defaultPeriod);
+      close();
+    }, matches: function (article) {
       var published = dateValue(article.date);
-      return published >= starts[select.value] && published <= today;
+      var [from, through] = value.value === "custom" ? customRange : [starts[value.value], today];
+      return published >= from && published <= through;
     } };
+
+    function setPeriod(key) {
+      value.value = key;
+      label.textContent = presets.get(key) ?? "期間指定";
+      var selected = key === "custom"
+        ? customRange.map(function (day) { return japaneseDate.format(day); }).join("〜")
+        : label.textContent;
+      toggle.setAttribute("aria-label", "掲載期間 " + selected);
+      toggle.title = selected;
+      buttons.forEach(function ([period, button]) {
+        button.setAttribute("aria-pressed", String(period === key));
+      });
+      custom.setAttribute("aria-expanded", "false");
+    }
+
+    function close() {
+      field.open = false;
+      dateForm.hidden = true;
+      custom.setAttribute("aria-expanded", "false");
+    }
+
+    function apply(key) {
+      setPeriod(key);
+      close();
+      toggle.focus({ preventScroll: true });
+      value.dispatchEvent(new Event("change", { bubbles: true }));
+    }
 
     function monthsAgo(months) {
       var date = new Date(today);
