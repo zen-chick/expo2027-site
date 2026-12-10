@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1XpuIQl2ZuHgBYSTlQKAOINU+cE6nbBJTA2epRZ0/cQ=' 'sha256-P/IMLqCPwnRnHofzo5QbK4tzD0G+BQX8ttPETz/iJ6M='; style-src 'sha256-JsPNOkInFphsX7U2ZTKA+VYWnJQnR4bBRDV8o/rSOUk='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1XpuIQl2ZuHgBYSTlQKAOINU+cE6nbBJTA2epRZ0/cQ=' 'sha256-ExF6zmyB7hDzePjmp2+70aRDD2NEou6JVac9pkvN4LM='; style-src 'sha256-JsPNOkInFphsX7U2ZTKA+VYWnJQnR4bBRDV8o/rSOUk='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -2301,6 +2301,7 @@ window.EXPO_DATA = {
     bud: "M12 22V12 M12 19c-5 0-7-2-7-5 4 0 7 2 7 5Zm0-2c0-3 3-5 7-5 0 3-2 5-7 5Zm0-5c-5-2-5-7 0-10 5 3 5 8 0 10Z",
     partialBloom: "M12 22V13 M12 19c-5 0-7-2-7-5 4 0 7 2 7 5ZM5 6c3-1 6 0 7 3 1-3 4-4 7-3 0 5-3 8-7 8S5 11 5 6Z",
     bloom: "M12 16v6 M12 19c3-3 5-3 7-3-1 3-3 4-7 4 M12 5c2-5 7-2 6 2 5 2 3 7-1 7-1 4-5 4-6 1-4 2-7-2-4-5-4-3 0-8 5-5Z M12 10a1 1 0 1 0 0 2 1 1 0 1 0 0-2Z",
+    blossom: "M12 8c-5-7-11 0-4 4-7 4-1 11 4 4 5 7 11 0 4-4 7-4 1-11-4-4Z M12 12h.01",
     fruit: "M12 10V5m0 3c1-3 4-4 7-4 0 3-3 5-7 5 M12 10c-5-3-9 2-7 7 2 5 5 5 7 3 2 2 5 2 7-3 2-5-2-10-7-7Z"
   };
 
@@ -3569,7 +3570,7 @@ window.EXPO_DATA = {
         var milestone = el("div", "survey-milestone");
         var milestoneDates = el("span");
         milestoneDates.append(...(entry.periodEnd ? dateRange(entry.date, entry.periodEnd) : [dateTime(entry.date)]));
-        milestone.append(icon("bloom"), el("strong", "", entry.action), milestoneDates);
+        milestone.append(icon("blossom"), el("strong", "", entry.action), milestoneDates);
         heading.appendChild(milestone);
       } else if (entry.dateLabel) {
         heading.appendChild(el("span", "survey-date-label", entry.dateLabel));
