@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1XpuIQl2ZuHgBYSTlQKAOINU+cE6nbBJTA2epRZ0/cQ=' 'sha256-tjO6mSCqU5pVP9aa5fdYUdAAzrcIWFd6Ts/ehxMYg7o='; style-src 'sha256-lsf2778LAS+XZVyM5FPb3HKHpJzP4xDpmvFpDbkDJ6s='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1XpuIQl2ZuHgBYSTlQKAOINU+cE6nbBJTA2epRZ0/cQ=' 'sha256-8Q3VJ3ZXX4lDDq+mtTXCK8Y8b6qFDxtT0BX7OyaITdo='; style-src 'sha256-eqJeeAMrFqWrCxFn9PjFR2b25vFeqZXLpxzSI5aUZkA='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -627,6 +627,26 @@ a { color: var(--main); }
 .news-filter-menu .news-selects {
   max-width: 18rem;
   grid-template-columns: minmax(0, 1fr);
+}
+.news-filter-menu .news-search-options { grid-template-columns: minmax(0, 1fr); }
+.news-filter-menu :is(.news-select select, .news-filter) { min-block-size: var(--news-control-height); }
+@media (min-width: 800px) {
+  .news-filter-menu { position: relative; }
+  .news-filter-menu[open] .news-filter-toggle {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+  }
+  .news-filter-panel {
+    margin-block-start: 0;
+    padding-block-start: 0;
+    padding-inline-end: 52px;
+    border-block-start: 0;
+  }
+  .news-filter-menu .news-search-options {
+    grid-template-columns: max-content minmax(0, 18rem) minmax(11rem, 20rem);
+    align-items: center;
+  }
 }
 .watchboard .news-search-field { font-size: var(--type-compact); }
 .watchboard :is(.news-columns, .news-headlines .news-headline-row) {
@@ -3072,7 +3092,8 @@ window.EXPO_DATA = {
         filterSummary.title = "検索・絞り込み";
         filterSummary.appendChild(icon("filter"));
         var filterPanel = el("div", "news-filter-panel");
-        filterPanel.append(options, selects);
+        options.insertBefore(selects, searchField);
+        filterPanel.appendChild(options);
         disclosure.append(filterSummary, filterPanel);
         disclosure.addEventListener("keydown", function (event) {
           if (event.key !== "Escape" || !disclosure.open) return;
