@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p4fUvj/hCVNnfy7x/mMFVPFeR9R48kZIHngb9caYEEs=' 'sha256-OYnWLrYryV3KKj+URnvdvME+7t13tXb7hHKkUWE0kO0='; style-src 'sha256-xjSeRaK8pPu4+rSh2ABI+Ahrzdzp9hJcOIKnNJZn6cI='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p4fUvj/hCVNnfy7x/mMFVPFeR9R48kZIHngb9caYEEs=' 'sha256-RKe9u2gx/tMUnC0TLx/WYyKYXYA03Wts/x67TzSdV7I='; style-src 'sha256-OiQ+bIWs580abF4MZ5O1d34kCtTvR1VFu3shw/vu3HE='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -659,7 +659,7 @@ a { color: var(--main); }
   }
 }
 .news-search-with-filters .news-selects {
-  grid-template-columns: minmax(0, 1fr) 7.25rem;
+  grid-template-columns: minmax(0, 1fr) 3.75rem;
   gap: 6px;
 }
 .news-period-select { position: relative; }
@@ -689,7 +689,6 @@ a { color: var(--main); }
   border-block-end: 1px solid currentColor;
   transform: translateY(-2px) rotate(45deg);
 }
-.news-period-toggle .ui-icon { flex: none; color: var(--sub); }
 .news-period-menu {
   position: absolute;
   z-index: 3;
@@ -3698,7 +3697,9 @@ window.EXPO_DATA = {
 
   function prepareHeadlines(articles) {
     if (!Array.isArray(articles)) throw new TypeError("Invalid news list");
+    var today = dateValue(todayIso());
     return articles.flatMap(function (article) {
+      if (dateValue(article.date) > today) return [];
       var url = safeUrl(article.source_url);
       if (!url) return [];
       var host = new URL(url).hostname;
@@ -3899,7 +3900,9 @@ window.EXPO_DATA = {
     var customRange;
     var field = el("details", "news-period-select");
     var toggle = el("summary", "news-period-toggle");
-    toggle.append(icon("calendar"), el("span", "", "期間指定"));
+    var selectedMarker = el("span");
+    var selectedGlyph = periodGlyph(selectedMarker);
+    toggle.appendChild(selectedGlyph);
     var value = el("input");
     value.type = "hidden";
     var menu = el("div", "news-period-menu");
@@ -3911,10 +3914,7 @@ window.EXPO_DATA = {
       button.type = "button";
       button.title = text;
       button.setAttribute("aria-label", text);
-      var glyph = el("span", "news-period-glyph");
-      glyph.setAttribute("aria-hidden", "true");
-      glyph.append(icon("calendarFrame"), el("span", "", marker));
-      button.appendChild(glyph);
+      button.appendChild(periodGlyph(el("span", "", marker)));
       button.addEventListener("click", function () { apply(key); });
       choices.appendChild(button);
       return [key, button];
@@ -3986,10 +3986,11 @@ window.EXPO_DATA = {
 
     function setPeriod(key) {
       value.value = key;
-      var selected = key === "custom"
-        ? customRange.map(function (day) { return japaneseDate.format(day); }).join("〜")
-        : presets.get(key)[0];
-      toggle.setAttribute("aria-label", "期間指定 " + selected);
+      var [selected, marker] = key === "custom"
+        ? [customRange.map(function (day) { return japaneseDate.format(day); }).join("〜"), "〜"]
+        : presets.get(key);
+      selectedMarker.textContent = marker;
+      toggle.setAttribute("aria-label", "掲載期間 " + selected);
       toggle.title = selected;
       buttons.forEach(function ([period, button]) {
         button.setAttribute("aria-pressed", String(period === key));
@@ -4018,6 +4019,13 @@ window.EXPO_DATA = {
       date.setUTCMonth(date.getUTCMonth() - months);
       var lastDay = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)).getUTCDate();
       return date.setUTCDate(Math.min(day, lastDay));
+    }
+
+    function periodGlyph(marker) {
+      var glyph = el("span", "news-period-glyph");
+      glyph.setAttribute("aria-hidden", "true");
+      glyph.append(icon("calendarFrame"), marker);
+      return glyph;
     }
   }
 
