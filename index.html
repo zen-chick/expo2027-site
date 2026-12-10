@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/ukhaD3yZ7PQhOzYzGyQ8mt5LHXwu5eGO2ItTS2miWY=' 'sha256-vAmyobi1DPjCu60dDpPXZ5pdS0qPB6b0mXvgErz+CIE='; style-src 'sha256-KWNSX2pZUj7s0biWiSNZFb1xNLOHrRBhdPfEAIGVQZ0='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/ukhaD3yZ7PQhOzYzGyQ8mt5LHXwu5eGO2ItTS2miWY=' 'sha256-vng7pWKbXvaMnK0cNjFIofn/mBmqS+fkHN0tveShlSc='; style-src 'sha256-8hb3Y/zjrZC0gHXSuREZZ5Kd1WLN3FvO+88lDioGOp4='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -373,6 +373,7 @@ a { color: var(--main); }
     block-size: 100dvh;
     min-block-size: 0;
     overflow: hidden;
+    overscroll-behavior: none;
   }
   .watchboard > :is(.site-header, .watchboard-navigation) { flex: none; }
   .watchboard .page-content {
@@ -381,6 +382,7 @@ a { color: var(--main); }
     max-inline-size: none;
     min-block-size: 0;
     overflow-y: auto;
+    overscroll-behavior-y: none;
     scrollbar-gutter: stable both-edges;
   }
   .watchboard .page-content:focus-visible { outline-offset: -2px; }
@@ -439,13 +441,14 @@ a { color: var(--main); }
   color: var(--ok);
 }
 .watchboard-schedule { --timeline-date: var(--ok); }
-.schedule-reference {
+.schedule-reference:not([hidden]) {
   position: sticky;
   inset-block-start: 0;
   z-index: 2;
   display: flex;
   align-items: center;
-  margin-bottom: 10px;
+  max-inline-size: 1088px;
+  margin-inline: auto;
   padding: 7px var(--row-inset);
   border-block: 1px solid var(--rule);
   background: var(--surface);
@@ -483,9 +486,8 @@ a { color: var(--main); }
   margin-inline-start: 7px;
 }
 @media (min-width: 800px) {
-  .watchboard-schedule .schedule-reference {
+  .watchboard .schedule-reference {
     min-block-size: var(--toolbar-height);
-    margin-bottom: 6px;
     padding-block: 4px;
   }
   .watchboard-schedule .survey-list {
@@ -2599,7 +2601,9 @@ window.EXPO_DATA = {
     overviewHeading.id = "overview-heading";
     overviewPanel.setAttribute("aria-labelledby", overviewHeading.id);
     overviewPanel.append(overviewHeading, el("div", "section-content"));
-    document.querySelector("main").prepend(overviewPanel);
+    var legend = scheduleReference();
+    legend.hidden = true;
+    document.querySelector("main").prepend(legend, overviewPanel);
 
     var mapPanel = el("section");
     mapPanel.id = "venue-map";
@@ -3051,14 +3055,13 @@ window.EXPO_DATA = {
     Object.entries(SCHEDULE_LABELS).forEach(function ([state, label]) {
       legend.appendChild(el("li", "survey-" + state, label));
     });
-    var scheduleHeader = el("div", "schedule-reference");
+    var scheduleHeader = el("div", "schedule-reference watchboard-schedule");
     scheduleHeader.appendChild(legend);
     return scheduleHeader;
   }
 
   function renderWatchboardSchedule(container, data, today) {
     var dates = el("div", "watchboard-schedule");
-    dates.appendChild(scheduleReference());
     var records = [
       { date: data.openingDate, title: "GREEN×EXPO 2027", action: "開幕", periodEnd: data.closingDate, highlight: true },
       ...data.sections.survey.milestones,
@@ -3086,8 +3089,7 @@ window.EXPO_DATA = {
     if (scheduled.length) renderSurveyList(volunteerContent, scheduled, sections.survey.sources, today, "h4");
     var pending = el("div");
     renderSurveyList(pending, sections.watchboard.volunteerPending, sections.survey.sources, today, "h4");
-    timeline.append(scheduleReference(),
-      el("h3", "volunteer-section-heading", "確定済み情報"), volunteerContent,
+    timeline.append(el("h3", "volunteer-section-heading", "確定済み情報"), volunteerContent,
       el("h3", "volunteer-section-heading", "未確定情報"), pending);
     container.replaceChildren(timeline);
   }
@@ -4014,11 +4016,13 @@ window.EXPO_DATA = {
 
   function setupSections() {
     var mainContent = document.querySelector("main");
+    var scheduleLegend = mainContent.querySelector(".schedule-reference");
     var sections = Array.from(document.querySelectorAll("main > section"));
     var links = Array.from(document.querySelectorAll(".site-nav a, .watchboard-tabs a"));
     var initial = watchboardMode ? "overview" : "calendar";
 
     function select(id) {
+      if (scheduleLegend) scheduleLegend.hidden = id !== "schedule" && id !== "volunteer-board";
       sections.forEach(function (section) {
         section.hidden = section.id !== id;
         if (section.hidden && !wideFilterLayout.matches) {
