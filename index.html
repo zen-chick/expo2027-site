@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9gxfiIy3BQwFkrdU8Ku+S5xj9SoKLB4M+huYeqbJ/zU=' 'sha256-LG2YL3b+VxCcEAUniCz1jGddEl75T0jkFr5jqHn0VFg='; style-src 'sha256-ZR8woxJIeRiQB0IXS0kbFvudrx3PpuFLRGcMUSq/T2c='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9gxfiIy3BQwFkrdU8Ku+S5xj9SoKLB4M+huYeqbJ/zU=' 'sha256-+bn1ItpG1aRGhvbobNvlbkijvQK80cU4KJuQA+eWvGQ='; style-src 'sha256-ZR8woxJIeRiQB0IXS0kbFvudrx3PpuFLRGcMUSq/T2c='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -2738,6 +2738,8 @@ window.EXPO_DATA = {
     var englishName = el("span", "overview-english", overview.englishName);
     englishName.lang = "en";
 
+    var factsHeading = el("h3", "watchboard-subheading", "基本情報");
+    factsHeading.id = "overview-facts-heading";
     var facts = overviewFactList([
       ["名称", overview.name, englishName],
       ["正式略称", overview.shortName],
@@ -2749,6 +2751,7 @@ window.EXPO_DATA = {
       ["クラス", overview.classification],
       ["参加者数", overview.attendance + "（計画）"]
     ]);
+    facts.setAttribute("aria-labelledby", factsHeading.id);
 
     var guide = el("div", "watchboard-visit-guide");
     guide.id = "visit-guide";
@@ -2776,7 +2779,7 @@ window.EXPO_DATA = {
       }
       guide.appendChild(group);
     });
-    container.replaceChildren(facts, guide);
+    container.replaceChildren(factsHeading, facts, guide);
   }
 
   function scheduleReference() {
