@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/ukhaD3yZ7PQhOzYzGyQ8mt5LHXwu5eGO2ItTS2miWY=' 'sha256-S0w34xl8XiDjcd2CDbnTok9vrMZP1F/EKmIQiUHINDQ='; style-src 'sha256-XApW8AFFOpi5k8JNp29vL6U6WJC+NBkSA1OwJmrcj8U='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ck/7BXdrkMXV/HvR5oRi+F5JRONUZFmo4qc0bxOyDyo=' 'sha256-JQ7TM4kjJGq+S2RtBXghcOaaeRxRP0LNp9RV3Hbg7+E='; style-src 'sha256-faTwrqTGTaR8Qjdhbq6WOai62gc8cGY0fVV72PjH7KA='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -1074,6 +1074,11 @@ main > section > h2 {
 }
 .facility-details summary:hover { text-decoration: underline; }
 .facility-facts dt { display: flex; align-items: center; }
+.watchboard .facility-facts {
+  grid-template-columns: clamp(6.25rem, 32%, 9rem) minmax(0, 1fr);
+  font-size: var(--type-meta);
+  overflow-wrap: anywhere;
+}
 .facility-facts .source-link { font-size: 14px; text-underline-offset: 3px; }
 @media (max-width: 480px) {
   #pavilions .card { padding-block: 4px; }
@@ -1963,7 +1968,34 @@ window.EXPO_DATA = {
         "venueArea": "theme",
         "note": "植物を起点に、自然と人のつながりを紹介する展示。",
         "source_url": "https://themedpavilion.expo2027yokohama.or.jp/",
-        "progress": []
+        "progress": [],
+        "details": [
+          {
+            "role": "主催",
+            "name": "GREEN×EXPO協会",
+            "url": "https://themedpavilion.expo2027yokohama.or.jp/news/20260716/"
+          },
+          {
+            "role": "展示ディレクター",
+            "name": "杉山央",
+            "url": "https://expo2027yokohama.or.jp/news/detail/001571.html"
+          },
+          {
+            "role": "施工関与",
+            "name": "大林組",
+            "url": "https://expo2027yokohama.obayashi.co.jp/backstage/003/"
+          },
+          {
+            "role": "建築デザイン監修",
+            "name": "隈研吾建築都市設計事務所",
+            "url": "https://themedpavilion.expo2027yokohama.or.jp/story/kai-araki/"
+          },
+          {
+            "role": "協賛",
+            "name": "日本生命保険相互会社（コンテンツ提供）",
+            "url": "https://www.nissay.co.jp/kaisha/news/20260915.html"
+          }
+        ]
       },
       {
         "title": "園芸文化館「いろはにわ」",
@@ -1971,7 +2003,24 @@ window.EXPO_DATA = {
         "venueArea": "japan",
         "note": "日本の園芸文化を紹介。",
         "source_url": "https://horticulturalpavilion.expo2027yokohama.or.jp/",
-        "progress": []
+        "progress": [],
+        "details": [
+          {
+            "role": "主催",
+            "name": "GREEN×EXPO協会",
+            "url": "https://expo2027yokohama.or.jp/contract/detail/20261111-001663.html"
+          },
+          {
+            "role": "建築デザイン監修",
+            "name": "隈研吾",
+            "url": "https://horticulturalpavilion.expo2027yokohama.or.jp/information/"
+          },
+          {
+            "role": "展示の制作管理",
+            "name": "TOPPAN 横浜営業所",
+            "url": "https://expo2027yokohama.or.jp/assets-wp/uploads/2025/09/01_keiyakukekka%28engeibunka%29.pdf#page=1"
+          }
+        ]
       },
       {
         "title": "屋内出展施設「はなめぐり」",
@@ -1979,7 +2028,34 @@ window.EXPO_DATA = {
         "venueArea": "theme",
         "note": "花と緑の屋内展示施設。",
         "source_url": "https://expo2027yokohama.or.jp/news/detail/001571.html",
-        "progress": []
+        "progress": [],
+        "details": [
+          {
+            "role": "主催",
+            "name": "GREEN×EXPO協会",
+            "url": "https://expo2027yokohama.or.jp/news/detail/001571.html"
+          },
+          {
+            "role": "施工",
+            "name": "TSP太陽（実施設計・設計監理も担当）",
+            "url": "https://www.tsp-taiyo.co.jp/news/p7611/"
+          },
+          {
+            "role": "建築設計",
+            "name": "永山祐子建築設計（基本設計・実施設計）",
+            "url": "https://www.tsp-taiyo.co.jp/news/p7611/"
+          },
+          {
+            "role": "協賛",
+            "name": "アイカ工業（内装用の塗り壁材を提供）",
+            "url": "https://www.aica.co.jp/products/news/detail/post_302.html"
+          },
+          {
+            "role": "運営・管理事務局",
+            "name": "コングレ",
+            "url": "https://expo2027yokohama.or.jp/news/detail/001584.html"
+          }
+        ]
       },
       {
         "title": "日本政府苑",
@@ -1993,6 +2069,38 @@ window.EXPO_DATA = {
             "status": "「奇跡の一本松」の後継樹を植樹",
             "source": "2026年12月8日 国土交通省発表"
           }
+        ],
+        "details": [
+          {
+            "role": "出展",
+            "name": "日本政府（国土交通省・農林水産省）",
+            "url": "https://expo2027yokohama.or.jp/sponsorship/governmentexhibit/"
+          },
+          {
+            "role": "展示運営",
+            "name": "GREEN×EXPO協会（日本政府から受託）",
+            "url": "https://expo2027yokohama.or.jp/sponsorship/governmentexhibit/"
+          },
+          {
+            "role": "建築基本設計",
+            "name": "日本工営都市空間・昭和設計 設計共同体",
+            "url": "https://www.ktr.mlit.go.jp/ktr_content/content/000888689.pdf"
+          },
+          {
+            "role": "施工",
+            "name": "コーナン建設（展示施設の新築工事）",
+            "url": "https://www.ktr.mlit.go.jp/kisha/kisha_03182.pdf#page=8"
+          },
+          {
+            "role": "屋外工事",
+            "name": "箱根植木（政府出展屋外工事）",
+            "url": "https://expo2027yokohama.or.jp/assets-wp/uploads/2025/09/seifu_nyusatus_keiyakukekka_1.pdf"
+          },
+          {
+            "role": "協力",
+            "name": "住友林業（「奇跡の一本松」の後継樹を寄贈）",
+            "url": "https://sfc.jp/information/news/2026/2026-12-08.html"
+          }
         ]
       },
       {
@@ -2001,7 +2109,19 @@ window.EXPO_DATA = {
         "venueArea": "satoyama",
         "source_url": "https://expo2027.digitalnatureandarts.or.jp/",
         "grade": "B",
-        "progress": []
+        "progress": [],
+        "details": [
+          {
+            "role": "プロデューサー",
+            "name": "落合陽一",
+            "url": "https://expo2027.digitalnatureandarts.or.jp/"
+          },
+          {
+            "role": "協賛（掲載例）",
+            "name": "JR西日本、松浪硝子工業、ダイケンエンジニアリングほか",
+            "url": "https://expo2027.digitalnatureandarts.or.jp/sponsors/"
+          }
+        ]
       },
       {
         "title": "UR GREEN TABLE",
@@ -2009,7 +2129,14 @@ window.EXPO_DATA = {
         "venueArea": "satoyama",
         "source_url": "https://www.ur-net.go.jp/greenexpo2027/",
         "grade": "B",
-        "progress": []
+        "progress": [],
+        "details": [
+          {
+            "role": "出展",
+            "name": "UR都市機構",
+            "url": "https://www.ur-net.go.jp/greenexpo2027/"
+          }
+        ]
       },
       {
         "title": "つなぐ横浜館",
@@ -2017,7 +2144,29 @@ window.EXPO_DATA = {
         "venueArea": "west-gx",
         "source_url": "https://yokohama-hub.city.yokohama.lg.jp/",
         "grade": "A",
-        "progress": []
+        "progress": [],
+        "details": [
+          {
+            "role": "出展",
+            "name": "横浜市",
+            "url": "https://www.city.yokohama.lg.jp/city-info/seisaku/torikumi/engeihaku/greenexpo-pavilion.html"
+          },
+          {
+            "role": "協賛",
+            "name": "荏原実業、大和リース、ダッドウェイ、キーン・ジャパン、いすゞ自動車、JVCケンウッド、WILLTEX（物品・役務）",
+            "url": "https://www.city.yokohama.lg.jp/city-info/koho-kocho/press/green/2026/1120kyousan1.files/0004_20261118.pdf"
+          },
+          {
+            "role": "展示協賛",
+            "name": "サカタのタネ グリーンサービスを代表とする企業グループ",
+            "url": "https://www.city.yokohama.lg.jp/city-info/koho-kocho/press/green/2026/1102kyousan2.files/0003_20261030.pdf"
+          },
+          {
+            "role": "展示協賛",
+            "name": "大林組（宇宙技術に関する展示物の貸与）",
+            "url": "https://www.city.yokohama.lg.jp/city-info/koho-kocho/press/green/2026/1020kyousan1.html"
+          }
+        ]
       },
       {
         "title": "KAWASAKI NATURE LOOP",
@@ -2025,7 +2174,14 @@ window.EXPO_DATA = {
         "venueArea": "kids",
         "source_url": "https://green-for-all-kawasaki.jp/green-expo/",
         "grade": "A",
-        "progress": []
+        "progress": [],
+        "details": [
+          {
+            "role": "出展",
+            "name": "川崎市",
+            "url": "https://www.city.kawasaki.jp/templates/prs/530/0000191298.html"
+          }
+        ]
       },
       {
         "title": "旅するタネと私",
@@ -2033,7 +2189,14 @@ window.EXPO_DATA = {
         "venueArea": "farm",
         "source_url": "https://corporate.sakataseed.co.jp/greenexpo2027/index.html",
         "grade": "B",
-        "progress": []
+        "progress": [],
+        "details": [
+          {
+            "role": "出展",
+            "name": "サカタのタネ",
+            "url": "https://corporate.sakataseed.co.jp/news/2026/20260915_01.html?channel=main"
+          }
+        ]
       },
       {
         "title": "とうきゅうグループ館",
@@ -2041,7 +2204,19 @@ window.EXPO_DATA = {
         "venueArea": "west-gx",
         "source_url": "https://tokyugroup-greenexpo2027.jp/",
         "grade": "B",
-        "progress": []
+        "progress": [],
+        "details": [
+          {
+            "role": "出展",
+            "name": "東急グループ",
+            "url": "https://www.tokyu.co.jp/company/news/detail/62641.html"
+          },
+          {
+            "role": "展示の映像制作",
+            "name": "WOW",
+            "url": "https://www.tokyu.co.jp/company/news/detail/62641.html"
+          }
+        ]
       },
       {
         "title": "KT GROUP Mobi+",
@@ -2049,7 +2224,14 @@ window.EXPO_DATA = {
         "venueArea": "west-gx",
         "source_url": "https://greenexpo2027ktgroup.jp/",
         "grade": "B",
-        "progress": []
+        "progress": [],
+        "details": [
+          {
+            "role": "出展",
+            "name": "KTグループ",
+            "url": "https://greenexpo2027ktgroup.jp/"
+          }
+        ]
       },
       {
         "title": "NTT EAST館「well」",
@@ -2057,7 +2239,19 @@ window.EXPO_DATA = {
         "venueArea": "west-gx",
         "source_url": "https://www.ntt-east.co.jp/greenexpo2027/",
         "grade": "B",
-        "progress": []
+        "progress": [],
+        "details": [
+          {
+            "role": "出展・施主",
+            "name": "NTT東日本",
+            "url": "https://www.ntt-east.co.jp/greenexpo2027/"
+          },
+          {
+            "role": "施工",
+            "name": "NTTアド・TSP太陽（設計も担当）",
+            "url": "https://www.ntt-east.co.jp/release/detail/20260408_01.html"
+          }
+        ]
       },
       {
         "title": "三菱みんなの未来館",
@@ -2065,7 +2259,24 @@ window.EXPO_DATA = {
         "venueArea": "west-gx",
         "source_url": "https://www.mitsubishi.com/ja/greenexpo2027/",
         "grade": "B",
-        "progress": []
+        "progress": [],
+        "details": [
+          {
+            "role": "出展",
+            "name": "三菱グループ",
+            "url": "https://www.mitsubishi.com/ja/greenexpo2027/"
+          },
+          {
+            "role": "建築設計",
+            "name": "三菱地所設計",
+            "url": "https://www.mitsubishi.com/ja/greenexpo2027/"
+          },
+          {
+            "role": "建物方式",
+            "name": "協会が用意するGX Houseを利用（公式サイト記載の提供先は大和リース）",
+            "url": "https://www.mitsubishi.com/ja/greenexpo2027/"
+          }
+        ]
       },
       {
         "title": "KAJIMA TREE",
@@ -2080,7 +2291,24 @@ window.EXPO_DATA = {
             "source": "鹿島建設発表"
           }
         ],
-        "grade": "B"
+        "grade": "B",
+        "details": [
+          {
+            "role": "出展",
+            "name": "鹿島建設",
+            "url": "https://www.kajima.co.jp/expo2027yokohama/"
+          },
+          {
+            "role": "施工",
+            "name": "鹿島建設 横浜支店",
+            "url": "https://www.kajima.co.jp/news/info/20261102.html"
+          },
+          {
+            "role": "設計",
+            "name": "鹿島建設 建築設計本部",
+            "url": "https://www.kajima.co.jp/news/info/20261102.html"
+          }
+        ]
       },
       {
         "title": "大和ハウスグループ エンドレスハートパーク",
@@ -2088,7 +2316,29 @@ window.EXPO_DATA = {
         "venueArea": "east-gx",
         "source_url": "https://www.daiwahouse.co.jp/greenexpo2027/index.html",
         "grade": "B",
-        "progress": []
+        "progress": [],
+        "details": [
+          {
+            "role": "出展",
+            "name": "大和ハウスグループ（代表構成員は大和ハウス工業）",
+            "url": "https://www.daiwahouse.co.jp/about/release/house/20261126105931.html"
+          },
+          {
+            "role": "プロデューサー（企画）",
+            "name": "杉山央",
+            "url": "https://www.daiwahouse.co.jp/about/release/house/20261126105931.html"
+          },
+          {
+            "role": "建築の設計・施工",
+            "name": "フジタ・Tom Architects",
+            "url": "https://www.daiwahouse.co.jp/about/release/house/20261126105931.html"
+          },
+          {
+            "role": "外構の設計・施工",
+            "name": "大和リース・戸村英子設計事務所",
+            "url": "https://www.daiwahouse.co.jp/about/release/house/20261126105931.html"
+          }
+        ]
       },
       {
         "title": "やさしくなりたい。STUDIO",
@@ -2096,7 +2346,29 @@ window.EXPO_DATA = {
         "venueArea": "east-gx",
         "source_url": "https://yasashikunaritai.studio/",
         "grade": "B",
-        "progress": []
+        "progress": [],
+        "details": [
+          {
+            "role": "出展",
+            "name": "東邦レオ",
+            "url": "https://yasashikunaritai.studio/"
+          },
+          {
+            "role": "設計",
+            "name": "永山祐子",
+            "url": "https://yasashikunaritai.studio/"
+          },
+          {
+            "role": "ドーム施工",
+            "name": "セライフ",
+            "url": "https://prtimes.jp/main/html/rd/p/000000087.000003706.html"
+          },
+          {
+            "role": "緑化技術",
+            "name": "東邦レオ",
+            "url": "https://yasashikunaritai.studio/"
+          }
+        ]
       },
       {
         "title": "竹中グループ くるくるく",
@@ -2104,7 +2376,19 @@ window.EXPO_DATA = {
         "venueArea": "craft",
         "source_url": "https://www.takenaka.co.jp/greenexpo2027/",
         "grade": "B",
-        "progress": []
+        "progress": [],
+        "details": [
+          {
+            "role": "出展",
+            "name": "竹中グループ7社",
+            "url": "https://www.takenaka.co.jp/greenexpo2027/column/01.html"
+          },
+          {
+            "role": "企画・設計調整",
+            "name": "竹中グループの出展プロジェクトチーム",
+            "url": "https://www.takenaka.co.jp/greenexpo2027/column/01.html"
+          }
+        ]
       },
       {
         "title": "SOTETSU PARK",
@@ -2112,7 +2396,14 @@ window.EXPO_DATA = {
         "venueArea": "kids",
         "source_url": "https://sotetsu-expo2027.com/",
         "grade": "B",
-        "progress": []
+        "progress": [],
+        "details": [
+          {
+            "role": "出展",
+            "name": "相鉄グループ",
+            "url": "https://www.sotetsu.co.jp/pressrelease/other/r26-134/"
+          }
+        ]
       },
       {
         "title": "シミズ 森のまち",
@@ -2127,7 +2418,24 @@ window.EXPO_DATA = {
             "source": "清水建設発表"
           }
         ],
-        "grade": "B"
+        "grade": "B",
+        "details": [
+          {
+            "role": "出展",
+            "name": "清水建設",
+            "url": "https://www.shimz.co.jp/special/greenexpo2027/"
+          },
+          {
+            "role": "施工",
+            "name": "清水建設 横浜支店 建築第一部",
+            "url": "https://note.com/shimz_expo2027/n/n77c1a89643a9"
+          },
+          {
+            "role": "設計",
+            "name": "清水建設 設計本部",
+            "url": "https://note.com/shimz_expo2027/n/n5c227cecddf3"
+          }
+        ]
       },
       {
         "title": "HONEY HARMONY GARDEN",
@@ -2135,7 +2443,19 @@ window.EXPO_DATA = {
         "venueArea": "farm",
         "source_url": "https://honeyharmonygarden.jp/",
         "grade": "B",
-        "progress": []
+        "progress": [],
+        "details": [
+          {
+            "role": "出店",
+            "name": "株式会社丸兆",
+            "url": "https://prtimes.jp/main/html/rd/p/000000005.000164903.html"
+          },
+          {
+            "role": "統括プロデューサー",
+            "name": "川島宏介",
+            "url": "https://prtimes.jp/main/html/rd/p/000000005.000164903.html"
+          }
+        ]
       },
       {
         "title": "ORAGA VILLAGE 未来のふるさと",
@@ -2143,7 +2463,14 @@ window.EXPO_DATA = {
         "venueArea": "farm",
         "source_url": "https://www.meiji.com/sustainability/greenexpo2027/",
         "grade": "B",
-        "progress": []
+        "progress": [],
+        "details": [
+          {
+            "role": "出店",
+            "name": "明治グループ",
+            "url": "https://www.meiji.com/sustainability/greenexpo2027/"
+          }
+        ]
       },
       {
         "title": "ヤマザキ「明日の明るい食卓」館",
@@ -2151,7 +2478,14 @@ window.EXPO_DATA = {
         "venueArea": "farm",
         "source_url": "https://www.yamazakipan.co.jp/greenexpo2027/",
         "grade": "B",
-        "progress": []
+        "progress": [],
+        "details": [
+          {
+            "role": "出店",
+            "name": "ヤマザキパングループ",
+            "url": "https://expo2027yokohama.or.jp/assets/docs/news/exhibits_facilities_list_20261127r3.pdf"
+          }
+        ]
       }
     ],
     "volunteer": [
@@ -2922,6 +3256,8 @@ window.EXPO_DATA = {
     progress.append(el("dt", "", "観覧方法"), viewingValue);
     card.appendChild(progress);
 
+    if (publicView) renderFacilityFacts(card, entry, viewing);
+
     var articles = articlesForFacility(pavilionNews, entry);
     if (publicView || articles.length || !viewing.reviewedOnly) {
       var news = el("div", "facility-news");
@@ -2937,6 +3273,10 @@ window.EXPO_DATA = {
       card.appendChild(news);
     }
 
+    if (!publicView) renderFacilityFacts(card, entry, viewing);
+  }
+
+  function renderFacilityFacts(card, entry, viewing) {
     var details = [...(entry.details || [])];
     (viewing.reviewedOnly ? [] : ["施工", "協賛"]).forEach(function (role) {
       if (!details.some(function (detail) { return detail.role === role; })) details.push({ role: role, name: "未確認" });
@@ -2950,6 +3290,7 @@ window.EXPO_DATA = {
     });
     var disclosure = el("details", "facility-details");
     disclosure.append(el("summary", "", "施設情報"), facts);
+    disclosure.open = watchboardMode;
     if (details.length) card.appendChild(disclosure);
   }
 
