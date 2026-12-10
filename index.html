@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9gxfiIy3BQwFkrdU8Ku+S5xj9SoKLB4M+huYeqbJ/zU=' 'sha256-rG1sbE3/VU11Ixg7jbBkKQDah7owIA2jabrPBtXLXnE='; style-src 'sha256-yomq1QJ3EkKrnD3Le9eBvI7l/bDoh29RWD4DQtdUAOs='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9gxfiIy3BQwFkrdU8Ku+S5xj9SoKLB4M+huYeqbJ/zU=' 'sha256-F4akFUtRmGakMLGKLBpy+nrF+jcqCND0GTu7o/7vegE='; style-src 'sha256-/XUGfe/cGgwNOy+u+PB+gn5gb208vMKkBiTdy2v4mB4='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -271,6 +271,7 @@ a { color: var(--main); }
   --border: color-mix(in srgb, var(--green) 45%, var(--paper));
   --ok: var(--paper);
   --warn: var(--paper);
+  inline-size: 100%;
   max-width: none;
   padding: 4px max(16px, calc((100% - 1088px) / 2));
   color: var(--text);
@@ -288,18 +289,10 @@ a { color: var(--main); }
   font-weight: 700;
   line-height: 1.45;
 }
-.watchboard .site-today {
-  color: var(--sub);
-  font-size: var(--type-meta);
-  white-space: nowrap;
-}
 .watchboard #event-period { display: none; }
-@media (601px <= width <= 780px) {
-  .watchboard .site-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; }
-  .watchboard .site-labels { grid-column: 1 / -1; }
-}
 @media (max-width: 600px) {
   .watchboard .hero-copy h1 { font-size: var(--type-meta); }
+  .watchboard .countdown { margin-inline-start: 0; font-size: clamp(12px, 3.8vw, 16px); }
 }
 .watchboard-navigation { background: var(--bg); border-bottom: 1px solid var(--rule); }
 .watchboard-navigation .watchboard-tabs { margin-top: 0; gap: 4px; }
@@ -2904,12 +2897,7 @@ window.EXPO_DATA = {
     var selectPavilion;
     var syncNewsScope;
     watchboardMode = Boolean(data?.sections.watchboard);
-    if (watchboardMode) {
-      setupWatchboard(data.sections);
-      var dateToday = el("p", "site-today");
-      dateToday.append("今日 ", dateTime(today));
-      document.querySelector(".site-labels").appendChild(dateToday);
-    }
+    if (watchboardMode) setupWatchboard(data.sections);
     document.querySelectorAll("main > section").forEach(function (section) {
       if (section.id === "watchboard-sources" || section.id === "venue-map") return;
       var container = section.querySelector(".section-content");
