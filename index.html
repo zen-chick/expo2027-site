@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-h7nUwhtWZA4AuPi1yDQ5D06MYoBC1YGlNW0KRg+9X0s=' 'sha256-A5duiy8p1KMXrskx/GkU3o91H5943TpajSNBLJX1JWQ='; style-src 'sha256-MVgJD29bPEUBbd//l+ugIkRsA7DgO8SCH/5OXawG1nY='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1XpuIQl2ZuHgBYSTlQKAOINU+cE6nbBJTA2epRZ0/cQ=' 'sha256-sMjFJUlPj+H+YBrpU0D3dEBnEXQCx7e6h1HjyRxq9D4='; style-src 'sha256-Tm9qY1j1/eDHsUI+09FdFxesT0v2+yejdjtgncY6i48='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -521,18 +521,20 @@ a { color: var(--main); }
   font-weight: 700;
 }
 .survey-period {
+  --opening-accent: light-dark(#7d3b00, #ffd38b);
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 9px;
-  margin-bottom: 5px;
-  padding: 3px 7px;
-  border-inline-start: 2px solid var(--ok);
-  background: var(--section-band);
+  align-items: center;
+  gap: 2px 6px;
+  margin-bottom: 3px;
+  padding: 4px 7px;
+  border-inline-start: 2px solid var(--opening-accent);
+  background: color-mix(in srgb, var(--opening-accent) 13%, var(--surface));
   color: var(--text);
   font-size: 13px;
 }
-.survey-period strong { color: var(--ok); }
+.survey-period :is(strong, .ui-icon) { color: var(--opening-accent); }
+.watchboard-schedule .survey-period time { color: inherit; }
 .watchboard-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
@@ -561,8 +563,29 @@ a { color: var(--main); }
   background: color-mix(in srgb, var(--news-accent, var(--ok)) 12%, var(--bg));
   box-shadow: inset 0 -2px var(--news-accent, var(--ok));
 }
-.watchboard .news-search-with-filters .news-search-field :is(input, .news-search-clear) {
+.watchboard .news-search-with-filters .news-search-field {
+  position: relative;
+}
+.watchboard .news-search-with-filters .news-search-field input {
   min-block-size: var(--news-control-height);
+  padding-inline-end: 44px;
+}
+.watchboard .news-search-with-filters .news-search-clear {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  min-block-size: 0;
+  min-inline-size: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--sub);
+}
+.watchboard .news-search-with-filters .news-search-clear:hover {
+  background: var(--active);
+  color: var(--ok);
+}
+.watchboard .news-search-with-filters input::-webkit-search-cancel-button {
+  appearance: none;
 }
 @media (min-width: 800px) and (pointer: fine) {
   .watchboard .news-search-with-filters {
@@ -1906,11 +1929,25 @@ window.EXPO_DATA = {
         "publisher": "GREEN×EXPO協会"
       },
       {
-        "title": "協会ボランティアの募集",
+        "title": "ボランティアの募集（花・緑ガイド）",
+        "date": "2025-11-17",
+        "endDate": "2026-01-09",
         "action": "募集終了",
         "closed": true,
-        "source_url": "https://expo2027yokohama.or.jp/learn-enjoy/volunteer/",
-        "source_label": "公式ボランティア案内",
+        "source_url": "https://expo2027yokohama.or.jp/news/detail/001158.html",
+        "source_label": "協会のボランティア募集結果・募集期間",
+        "source_date": "2026-06-23",
+        "publisher": "GREEN×EXPO協会"
+      },
+      {
+        "title": "ボランティアの募集（運営・植物管理）",
+        "date": "2026-02-05",
+        "endDate": "2026-04-30",
+        "action": "募集終了",
+        "closed": true,
+        "source_url": "https://expo2027yokohama.or.jp/news/detail/001158.html",
+        "source_label": "協会のボランティア募集結果・募集期間",
+        "source_date": "2026-06-23",
         "publisher": "GREEN×EXPO協会"
       },
       {
@@ -2357,7 +2394,7 @@ window.EXPO_DATA = {
       if (!value || typeof value !== "object") return;
       if (value.source_url) {
         var title = value.publisher ? value.publisher + "「" + value.title + "」" : value.title;
-        addSource(value.source_url, value.source_label || title, value.date);
+        addSource(value.source_url, value.source_label || title, value.source_date || value.date);
       }
       (value.details || []).forEach(function (detail) {
         addSource(detail.url, value.title + "・" + detail.role + "（" + detail.name + "）");
@@ -2977,8 +3014,9 @@ window.EXPO_DATA = {
     var searchField = el("div", "news-search-field");
     var query = el("input");
     query.type = "search";
-    query.placeholder = criteria.length ? "見出し・発信元・施設で検索" : "見出し・発信元で検索";
-    query.setAttribute("aria-label", query.placeholder);
+    var searchLabel = criteria.length ? "見出し・発信元・施設を検索" : "見出し・発信元を検索";
+    query.placeholder = publicView ? "記事を検索" : searchLabel;
+    query.setAttribute("aria-label", searchLabel);
     var publicView = watchboardMode;
     var clear = el("button", "news-search-clear", publicView ? undefined : "解除");
     clear.type = "button";
@@ -3521,16 +3559,15 @@ window.EXPO_DATA = {
         else if (dateValue(entry.date) <= nearThrough) state = "near";
         else state = "upcoming";
         row.classList.add("survey-" + state);
-        if (entry.periodEnd) {
-          var period = el("div", "survey-period");
-          var periodDates = el("span");
-          periodDates.append(...dateRange(entry.date, entry.periodEnd));
-          period.append(el("strong", "", "博覧会の会期"), periodDates);
-          row.appendChild(period);
-        }
       }
       var heading = el("div", "survey-row-heading");
-      if (entry.dateLabel) {
+      if (watchboardMode && entry.periodEnd) {
+        var period = el("div", "survey-period");
+        var periodDates = el("span");
+        periodDates.append(...dateRange(entry.date, entry.periodEnd));
+        period.append(icon("bloom"), el("strong", "", "開幕"), periodDates);
+        heading.appendChild(period);
+      } else if (entry.dateLabel) {
         heading.appendChild(el("span", "survey-date-label", entry.dateLabel));
       } else if (entry.endDate) {
         var range = el("span", "survey-date-range");
@@ -3549,7 +3586,7 @@ window.EXPO_DATA = {
       if (watchboardMode) {
         if (SCHEDULE_LABELS[state]) heading.appendChild(el("span", "schedule-status-text", SCHEDULE_LABELS[state]));
         var subject = el("div", "survey-subject");
-        if (entry.action) subject.appendChild(el("span", "survey-action", entry.action));
+        if (entry.action && !entry.periodEnd) subject.appendChild(el("span", "survey-action", entry.action));
         subject.appendChild(title);
         heading.appendChild(subject);
       } else {
