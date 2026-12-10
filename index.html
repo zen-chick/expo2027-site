@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/ukhaD3yZ7PQhOzYzGyQ8mt5LHXwu5eGO2ItTS2miWY=' 'sha256-6JkFxUDWivhaWVkr+UBJfg44WZH85vXFOyCb8RRH0kE='; style-src 'sha256-lN78WNq1/YEQsL6dIvNfIq3iYSqxU4bZd9ra/UT9QPo='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/ukhaD3yZ7PQhOzYzGyQ8mt5LHXwu5eGO2ItTS2miWY=' 'sha256-DV4pRuW9AJdNzBURGcAxzPwHHbDYWgSzjMyuxQaWxc0='; style-src 'sha256-lN78WNq1/YEQsL6dIvNfIq3iYSqxU4bZd9ra/UT9QPo='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -2679,6 +2679,14 @@ window.EXPO_DATA = {
       status.textContent = "初期順に戻しました";
     });
     cancel.addEventListener("click", function () { dialog.close(); });
+    var pressedBackdrop = false;
+    dialog.addEventListener("pointerdown", function (event) {
+      pressedBackdrop = isBackdrop(event);
+    });
+    dialog.addEventListener("click", function (event) {
+      if (pressedBackdrop && isBackdrop(event)) dialog.close();
+      pressedBackdrop = false;
+    });
     save.addEventListener("click", function () {
       order = [...draft];
       sources.before(...order);
@@ -2687,6 +2695,13 @@ window.EXPO_DATA = {
       } catch (e) { /* Keep the order for this page when storage is unavailable. */ }
       dialog.close();
     });
+
+    function isBackdrop(event) {
+      if (event.target !== dialog) return false;
+      var bounds = dialog.getBoundingClientRect();
+      return event.clientX < bounds.left || event.clientX >= bounds.right
+        || event.clientY < bounds.top || event.clientY >= bounds.bottom;
+    }
 
     function renderOrder() {
       list.replaceChildren(...draft.map(function (link, index) {
