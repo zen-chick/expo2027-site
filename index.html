@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/ukhaD3yZ7PQhOzYzGyQ8mt5LHXwu5eGO2ItTS2miWY=' 'sha256-R0j/CCGybxzma+MlzxsLI7akn0Z8qnftLh4DlGG9l8U='; style-src 'sha256-e7PTnOZI7M4vgnDVacjsSZAhKSHkyFssC/XdgBcpmCU='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/ukhaD3yZ7PQhOzYzGyQ8mt5LHXwu5eGO2ItTS2miWY=' 'sha256-UsPcNAVL6/GASGnMIHx4QYW+LZMapg5T/IbCX0lyyks='; style-src 'sha256-e7PTnOZI7M4vgnDVacjsSZAhKSHkyFssC/XdgBcpmCU='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -3474,7 +3474,7 @@ window.EXPO_DATA = {
     if (!Array.isArray(sections.pavilions) || !Array.isArray(sections.pavilionNews) || !Array.isArray(sections.news)) {
       throw new TypeError("Invalid news data");
     }
-    var expoScope = watchboardMode ? "博覧会公式" : "博覧会全体";
+    var expoScope = watchboardMode ? "GREEN×EXPO" : "博覧会全体";
     var headlines = [...sections.news, ...sections.pavilionNews].map(function (article) {
       var scope = article.kind === "公式" ? expoScope : "博覧会全体";
       return { ...article, scopeLabel: article.facility || scope };
