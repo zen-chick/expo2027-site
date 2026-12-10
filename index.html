@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1XpuIQl2ZuHgBYSTlQKAOINU+cE6nbBJTA2epRZ0/cQ=' 'sha256-Pzed7DVJKo1Ify745vtGJjT40YzrpEk3IuKf+8/ViY0='; style-src 'sha256-Tm9qY1j1/eDHsUI+09FdFxesT0v2+yejdjtgncY6i48='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1XpuIQl2ZuHgBYSTlQKAOINU+cE6nbBJTA2epRZ0/cQ=' 'sha256-Pzed7DVJKo1Ify745vtGJjT40YzrpEk3IuKf+8/ViY0='; style-src 'sha256-JKTd/C0kBYeJJ7KOSgFSz24s9S5hyv2tAO/YcBYUb0I='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -447,10 +447,8 @@ a { color: var(--main); }
   break-inside: avoid;
 }
 .watchboard-schedule .survey-current { --timeline-date: var(--accent-blue); }
-.watchboard-schedule .survey-near {
-  --timeline-date: light-dark(#56655a, #98a69c);
-  --timeline-marker-style: dotted;
-}
+.watchboard-schedule .survey-near { --timeline-marker-style: dotted; }
+.watchboard-schedule .survey-upcoming { --timeline-date: light-dark(#56655a, #98a69c); }
 .watchboard-schedule .survey-elapsed { --timeline-date: var(--accent-amber); }
 .volunteer-timeline .survey-undated { --timeline-date: var(--sub); }
 .watchboard-schedule.volunteer-timeline .survey-undated::before {
