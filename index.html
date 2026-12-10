@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/ukhaD3yZ7PQhOzYzGyQ8mt5LHXwu5eGO2ItTS2miWY=' 'sha256-DV4pRuW9AJdNzBURGcAxzPwHHbDYWgSzjMyuxQaWxc0='; style-src 'sha256-lN78WNq1/YEQsL6dIvNfIq3iYSqxU4bZd9ra/UT9QPo='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/ukhaD3yZ7PQhOzYzGyQ8mt5LHXwu5eGO2ItTS2miWY=' 'sha256-DV4pRuW9AJdNzBURGcAxzPwHHbDYWgSzjMyuxQaWxc0='; style-src 'sha256-eWKJPFN4VTHQSt615E9V9b0+6JUWzlZRW3Yr194FSZI='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -1400,9 +1400,13 @@ main > section > h2 {
   background: var(--ok);
   clip-path: polygon(50% 0, 100% 100%, 50% 72%, 0 100%);
 }
+.watchboard .venue-map { border: 1px solid var(--rule); }
+.watchboard .venue-map > .venue-heading { border-block-end: 1px solid var(--rule); }
 .watchboard .venue-diagram {
   gap: 0;
+  margin-block-start: 0;
   padding: clamp(6px, 1.5vw, 14px);
+  border: 0;
   background: var(--bg);
 }
 .watchboard .venue-diagram::before {
