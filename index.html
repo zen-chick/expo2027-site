@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1XpuIQl2ZuHgBYSTlQKAOINU+cE6nbBJTA2epRZ0/cQ=' 'sha256-8Q3VJ3ZXX4lDDq+mtTXCK8Y8b6qFDxtT0BX7OyaITdo='; style-src 'sha256-eqJeeAMrFqWrCxFn9PjFR2b25vFeqZXLpxzSI5aUZkA='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1XpuIQl2ZuHgBYSTlQKAOINU+cE6nbBJTA2epRZ0/cQ=' 'sha256-cks4e86OcD9sf7BBX0XwvhCobqQmnZNRgygrfGYOXrY='; style-src 'sha256-3z1rUfgJbXEU74sN+gAKTjhlVqDOpzScXd+2OVkXnbA='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -631,16 +631,10 @@ a { color: var(--main); }
 .news-filter-menu .news-search-options { grid-template-columns: minmax(0, 1fr); }
 .news-filter-menu :is(.news-select select, .news-filter) { min-block-size: var(--news-control-height); }
 @media (min-width: 800px) {
-  .news-filter-menu { position: relative; }
-  .news-filter-menu[open] .news-filter-toggle {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-end: 0;
-  }
+  .news-filter-menu .news-filter-toggle { display: none; }
   .news-filter-panel {
     margin-block-start: 0;
     padding-block-start: 0;
-    padding-inline-end: 52px;
     border-block-start: 0;
   }
   .news-filter-menu .news-search-options {
@@ -3095,8 +3089,13 @@ window.EXPO_DATA = {
         options.insertBefore(selects, searchField);
         filterPanel.appendChild(options);
         disclosure.append(filterSummary, filterPanel);
+        var wideLayout = window.matchMedia("(min-width: 800px)");
+        disclosure.open = wideLayout.matches;
+        wideLayout.addEventListener("change", function (event) {
+          disclosure.open = event.matches;
+        });
         disclosure.addEventListener("keydown", function (event) {
-          if (event.key !== "Escape" || !disclosure.open) return;
+          if (wideLayout.matches || event.key !== "Escape" || !disclosure.open) return;
           event.preventDefault();
           disclosure.open = false;
           filterSummary.focus();
