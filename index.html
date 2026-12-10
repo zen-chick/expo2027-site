@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9gxfiIy3BQwFkrdU8Ku+S5xj9SoKLB4M+huYeqbJ/zU=' 'sha256-F4akFUtRmGakMLGKLBpy+nrF+jcqCND0GTu7o/7vegE='; style-src 'sha256-/XUGfe/cGgwNOy+u+PB+gn5gb208vMKkBiTdy2v4mB4='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9gxfiIy3BQwFkrdU8Ku+S5xj9SoKLB4M+huYeqbJ/zU=' 'sha256-RIQ98ah4qtVpz/GCjbV4BAwy2f0eqTN6kbIpwsMS7mI='; style-src 'sha256-Q78xtULjRUUBrW5vCFLL9L+3fqmXyOqy09SHyDBRk9Q='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -787,8 +787,22 @@ a { color: var(--main); }
 }
 .venue-filter-tabs legend { padding: 0 0 3px; color: var(--sub); font-size: var(--type-meta); font-weight: 700; }
 .venue-filter-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.75rem, 1fr)); gap: 4px; }
-.venue-filter-tabs:has([name="pavilion-category"]) .venue-filter-options {
-  grid-template-columns: repeat(auto-fit, minmax(5.4rem, 1fr));
+.venue-category-filter .venue-filter-options {
+  display: flex;
+  flex-wrap: wrap;
+}
+.venue-category-selected { margin-inline-start: 8px; color: var(--text); }
+.venue-category-filter .venue-filter-tab { inline-size: 44px; }
+.venue-category-filter .ui-icon { inline-size: 20px; block-size: 20px; }
+@media (min-width: 960px) {
+  .watchboard .venue-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px 20px;
+  }
+  .venue-filter-options { display: flex; flex-wrap: wrap; }
+  .venue-filter-options .venue-filter-tab { padding-inline: 10px; }
 }
 .venue-filter-tab {
   position: relative;
@@ -804,7 +818,6 @@ a { color: var(--main); }
   cursor: pointer;
 }
 .venue-filter-tab .viewing-badge { color: inherit; }
-.venue-filter-tab:has([name="pavilion-category"]) { padding-inline: 0; }
 .venue-filter-tab input {
   position: absolute;
   inline-size: 1px;
@@ -856,9 +869,6 @@ a { color: var(--main); }
   }
   .watchboard-navigation .watchboard-tabs a:is([href="#schedule"], [href="#volunteer-board"]) { grid-column: span 4; }
   .watchboard-navigation .watchboard-tabs a[href="#watchboard-sources"] { grid-column: 10 / -1; justify-content: end; }
-  .venue-filter-tabs:has([name="pavilion-category"]) .venue-filter-options {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
   .watchboard .news-filter-menu .news-filter { padding-inline: 3px; font-size: 12px; white-space: nowrap; }
 }
 
@@ -2360,6 +2370,9 @@ window.EXPO_DATA = {
     search: "M16 16l5 5 M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0",
     clear: "M6 6l12 12 M18 6L6 18",
     grid: "M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z",
+    flag: "M5 21V4m0 1h13l-3 4 3 4H5",
+    village: "M2 12l5-4 5 4m-8-1v8h6v-8m2 1 5-5 5 5m-8-2v9h6v-9",
+    storefront: "M5 11v9h14v-9M3 10l2-6h14l2 6v1a3 3 0 0 1-4.5 2 3 3 0 0 1-4.5 0 3 3 0 0 1-4.5 0A3 3 0 0 1 3 11Zm7 10v-4h4v4",
     booking: "M5 5h14v15H5z M8 3v4m8-4v4M5 9h14 M9 14l2 2 4-4",
     bookingPlus: "M5 5h14v15H5z M8 3v4m8-4v4M5 9h14 M9 15h6m-3-3v6",
     ticket: "M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z M15 7v2m0 2v2m0 2v2",
@@ -3348,10 +3361,18 @@ window.EXPO_DATA = {
       categoryByEntry = new Map(groups.flatMap(function ([label, groupEntries]) {
         return groupEntries.map(function (entry) { return [entry, label]; });
       }));
-      var categories = [["", "全分類"], ...groups.map(function ([label]) { return [label, label]; })];
+      var categoryIcons = {
+        "主催者展示": "flag",
+        "自治体・花と緑": "sprout",
+        "Village出展": "village",
+        "テーマ出店": "storefront"
+      };
+      var categories = [["", icon("grid"), "全分類"], ...groups.map(function ([label]) {
+        return [label, icon(categoryIcons[label] || "flag"), label];
+      })];
       directoryFilters.appendChild(filterTabs("分類", "pavilion-category", categories, function (value) {
         activeCategory = value;
-      }));
+      }, true));
     }
     var methods = Array.from(viewingLabels.keys()).filter(function (method) {
       return !viewing.reviewedOnly || !method || entries.some(function (entry) {
@@ -3411,12 +3432,21 @@ window.EXPO_DATA = {
       results.append(facilityList, empty);
     }
 
-    function filterTabs(title, name, choices, onChange) {
+    function filterTabs(title, name, choices, onChange, iconOnly = false) {
       var group = el("fieldset", "venue-filter-tabs");
       var options = el("div", "venue-filter-options");
-      group.append(el("legend", "", title), options);
+      var legend = el("legend", "", title);
+      var selected;
+      if (iconOnly) {
+        group.classList.add("venue-category-filter");
+        selected = el("span", "venue-category-selected", choices[0][2]);
+        selected.setAttribute("aria-hidden", "true");
+        legend.appendChild(selected);
+      }
+      group.append(legend, options);
       choices.forEach(function ([value, content, accessibleLabel]) {
         var label = el("label", "venue-filter-tab");
+        if (iconOnly) label.title = accessibleLabel;
         if (content.dataset?.viewing) label.dataset.viewing = content.dataset.viewing;
         var radio = el("input");
         radio.type = "radio";
@@ -3427,6 +3457,7 @@ window.EXPO_DATA = {
         if (accessibleLabel) radio.setAttribute("aria-label", accessibleLabel);
         radio.addEventListener("change", function () {
           onChange(radio.value);
+          if (selected) selected.textContent = accessibleLabel;
           filter();
         });
         label.append(radio, content);
