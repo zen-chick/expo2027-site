@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1XpuIQl2ZuHgBYSTlQKAOINU+cE6nbBJTA2epRZ0/cQ=' 'sha256-OWxxt5D+r9+RuCuJesd7MguLFvqoLjxZEN+rNVBE3gI='; style-src 'sha256-FB1Ih++CiawtCJJHFVfDBb3jSGoY/SB/eckfFQObTBE='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1XpuIQl2ZuHgBYSTlQKAOINU+cE6nbBJTA2epRZ0/cQ=' 'sha256-P/IMLqCPwnRnHofzo5QbK4tzD0G+BQX8ttPETz/iJ6M='; style-src 'sha256-ZJadHteeBoFXgMqxn0NHq8Mwito1KDV3T8KnElJyU2Q='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -519,21 +519,21 @@ a { color: var(--main); }
   font-size: var(--type-meta);
   font-weight: 700;
 }
-.survey-period {
-  --opening-accent: light-dark(#7d3b00, #ffd38b);
+.survey-milestone {
+  --milestone-accent: light-dark(#7d3b00, #ffd38b);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 2px 6px;
   margin-bottom: 3px;
   padding: 4px 7px;
-  border-inline-start: 2px solid var(--opening-accent);
-  background: color-mix(in srgb, var(--opening-accent) 13%, var(--surface));
+  border-inline-start: 2px solid var(--milestone-accent);
+  background: color-mix(in srgb, var(--milestone-accent) 13%, var(--surface));
   color: var(--text);
   font-size: 13px;
 }
-.survey-period :is(strong, .ui-icon) { color: var(--opening-accent); }
-.watchboard-schedule .survey-period time { color: inherit; }
+.survey-milestone :is(strong, .ui-icon) { color: var(--milestone-accent); }
+.watchboard-schedule .survey-milestone time { color: inherit; }
 .watchboard-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
@@ -2781,10 +2781,10 @@ window.EXPO_DATA = {
     var dates = el("div", "watchboard-schedule");
     dates.appendChild(scheduleReference());
     var records = [
-      { date: data.openingDate, title: "GREEN×EXPO 2027", action: "開幕", periodEnd: data.closingDate },
+      { date: data.openingDate, title: "GREEN×EXPO 2027", action: "開幕", periodEnd: data.closingDate, highlight: true },
       ...data.sections.survey.milestones,
       ...data.sections.watchboard.schedule,
-      { date: data.closingDate, title: "GREEN×EXPO 2027", action: "閉幕" }
+      { date: data.closingDate, title: "GREEN×EXPO 2027", action: "閉幕", highlight: true }
     ];
     renderSurveyList(dates, records, data.sections.survey.sources, today);
     container.replaceChildren(dates);
@@ -3568,12 +3568,12 @@ window.EXPO_DATA = {
         row.classList.add("survey-" + state);
       }
       var heading = el("div", "survey-row-heading");
-      if (watchboardMode && entry.periodEnd) {
-        var period = el("div", "survey-period");
-        var periodDates = el("span");
-        periodDates.append(...dateRange(entry.date, entry.periodEnd));
-        period.append(icon("bloom"), el("strong", "", "開幕"), periodDates);
-        heading.appendChild(period);
+      if (watchboardMode && entry.highlight) {
+        var milestone = el("div", "survey-milestone");
+        var milestoneDates = el("span");
+        milestoneDates.append(...(entry.periodEnd ? dateRange(entry.date, entry.periodEnd) : [dateTime(entry.date)]));
+        milestone.append(icon("bloom"), el("strong", "", entry.action), milestoneDates);
+        heading.appendChild(milestone);
       } else if (entry.dateLabel) {
         heading.appendChild(el("span", "survey-date-label", entry.dateLabel));
       } else if (entry.endDate) {
@@ -3593,7 +3593,7 @@ window.EXPO_DATA = {
       if (watchboardMode) {
         if (SCHEDULE_LABELS[state]) heading.appendChild(el("span", "schedule-status-text", SCHEDULE_LABELS[state]));
         var subject = el("div", "survey-subject");
-        if (entry.action && !entry.periodEnd) subject.appendChild(el("span", "survey-action", entry.action));
+        if (entry.action && !entry.highlight) subject.appendChild(el("span", "survey-action", entry.action));
         subject.appendChild(title);
         heading.appendChild(subject);
       } else {
