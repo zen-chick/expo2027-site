@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9gxfiIy3BQwFkrdU8Ku+S5xj9SoKLB4M+huYeqbJ/zU=' 'sha256-wCAAyROZIvEPWvTi5tCVqiIUCLPOJUB2gL5EMFCxhdY='; style-src 'sha256-IMblb01eJkwUGxdYU5/dJE0mMadSMaoljyWAaYfRVx0='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9gxfiIy3BQwFkrdU8Ku+S5xj9SoKLB4M+huYeqbJ/zU=' 'sha256-vtggf3FudCjWkxSFuBfLlvYSLuI2xwkSpZh9WTTjLZA='; style-src 'sha256-L8Nq5Jh+GzjAXr586+v5bdI5QK/ytXn/Etk60G+g2Ps='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -684,7 +684,7 @@ a { color: var(--main); }
 }
 .news-filter-menu .news-search-options { grid-template-columns: minmax(0, 1fr); }
 .news-filter-menu :is(.news-select select, .news-filter) { min-block-size: var(--news-control-height); }
-.mobile-filter-done, .venue-filter-summary {
+.venue-filter-summary {
   min-block-size: 44px;
   padding-inline: 10px;
   border: 1px solid var(--border);
@@ -693,9 +693,6 @@ a { color: var(--main); }
   color: var(--text);
   font: inherit;
   cursor: pointer;
-}
-.mobile-filter-done { justify-self: end; }
-.venue-filter-summary {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -711,7 +708,7 @@ a { color: var(--main); }
 }
 .venue-filter-menu[open] .venue-filters { margin-block-start: 8px; }
 @media (min-width: 800px) {
-  .news-filter-menu .news-filter-toggle, .venue-filter-summary, .mobile-filter-done { display: none; }
+  .news-filter-menu .news-filter-toggle, .venue-filter-summary { display: none; }
   .venue-filter-menu[open] .venue-filters { margin-block-start: 0; }
   .news-filter-panel {
     margin-block-start: 0;
@@ -3262,22 +3259,13 @@ window.EXPO_DATA = {
 
   var wideFilterLayout = window.matchMedia("(min-width: 800px)");
 
-  function setupResponsiveFilters(disclosure, summary, panel, onLayoutChange) {
+  function setupResponsiveFilters(disclosure, summary, onLayoutChange) {
     disclosure.classList.add("responsive-filters");
-    var done = el("button", "mobile-filter-done", "結果を見る");
-    done.type = "button";
-    panel.appendChild(done);
-
-    function close() {
-      disclosure.open = false;
-      summary.focus();
-    }
-
-    done.addEventListener("click", close);
     disclosure.addEventListener("keydown", function (event) {
       if (wideFilterLayout.matches || event.key !== "Escape" || !disclosure.open) return;
       event.preventDefault();
-      close();
+      disclosure.open = false;
+      summary.focus();
     });
     function updateLayout(event) {
       disclosure.open = event.matches;
@@ -3353,7 +3341,7 @@ window.EXPO_DATA = {
         filterPanel.appendChild(options);
         disclosure.append(filterSummary, filterPanel);
         controls.appendChild(disclosure);
-        setupResponsiveFilters(disclosure, filterSummary, filterPanel, function (wide) {
+        setupResponsiveFilters(disclosure, filterSummary, function (wide) {
           if (wide) options.appendChild(searchField);
           else controls.prepend(searchField);
         });
@@ -3712,7 +3700,7 @@ window.EXPO_DATA = {
       filterToggle = el("summary", "venue-filter-summary");
       filterToggle.append(icon("filter"), el("span", "", "絞り込み"));
       filterMenu.append(filterToggle, directoryFilters);
-      setupResponsiveFilters(filterMenu, filterToggle, directoryFilters);
+      setupResponsiveFilters(filterMenu, filterToggle);
       var panes = el("div", "venue-panes");
       panes.append(results, detail);
       directory.append(directoryHeader, filterMenu, areaReset, panes);
