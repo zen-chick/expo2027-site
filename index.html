@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9gxfiIy3BQwFkrdU8Ku+S5xj9SoKLB4M+huYeqbJ/zU=' 'sha256-NjoXm72qWK8rABEaseAtqD558QW23yPruX78jvGPpSc='; style-src 'sha256-TggjchIrHenFwKkE5WjKn7rMRdBqBy30sTOSuMk9TLA='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/ukhaD3yZ7PQhOzYzGyQ8mt5LHXwu5eGO2ItTS2miWY=' 'sha256-X92/sRZUMD9mH8hj9HpTRNdtiSohzK/6ROAvn/+r5iw='; style-src 'sha256-7aRzZlXGCL0Ut/lvy8A5/Mb2P9WsRXKxnB0BRcWPiNM='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -1166,7 +1166,7 @@ main > section > h2 {
 }
 .news-publisher { color: var(--text); }
 .news-scope { flex-basis: 100%; color: var(--sub); }
-.news-headlines :is(.source-link, .news-headline-row) {
+.news-headlines li > :is(.source-link, .news-headline-row) {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
@@ -1179,6 +1179,7 @@ main > section > h2 {
 }
 .news-headlines .source-link:hover { background: var(--active); }
 .news-headline-row .news-title { text-decoration: none; }
+.news-title > .source-link { min-height: 24px; color: inherit; text-underline-offset: 3px; }
 .news-title {
   flex: 0 0 100%;
   min-width: 0;
@@ -1188,7 +1189,7 @@ main > section > h2 {
 }
 @media (min-width: 760px) {
   .news-search-options { grid-template-columns: minmax(max-content, 1fr) minmax(0, 20rem); align-items: start; }
-  .news-columns, .news-headlines :is(.source-link, .news-headline-row) {
+  .news-columns, .news-headlines li > :is(.source-link, .news-headline-row) {
     display: grid;
     grid-template-columns: 8rem minmax(8rem, 22%) minmax(0, 1fr);
     gap: 12px;
@@ -2434,7 +2435,41 @@ window.EXPO_DATA = {
           }
         }
       ]
-    }
+    },
+    "pavilionSourceNews": [
+      {
+        "facility": "テーマ館「ねっこ」",
+        "title": "運営スタッフの採用内定者向け説明会を開催",
+        "date": "2026-12-10",
+        "source_url": "https://themedpavilion.expo2027yokohama.or.jp/news/20261210/",
+        "publisher": "テーマ館「ねっこ」",
+        "kind": "公式"
+      },
+      {
+        "facility": "テーマ館「ねっこ」",
+        "title": "植物が環境を感じ取る仕組みを三村徹郎さんに聞く",
+        "date": "2026-12-02",
+        "source_url": "https://themedpavilion.expo2027yokohama.or.jp/story/tetsuro-mimura/",
+        "publisher": "テーマ館「ねっこ」",
+        "kind": "公式"
+      },
+      {
+        "facility": "テーマ館「ねっこ」",
+        "title": "植物の多様性と保全を國府方吾郎さんに聞く",
+        "date": "2026-11-10",
+        "source_url": "https://themedpavilion.expo2027yokohama.or.jp/story/goro-kokubugata/",
+        "publisher": "テーマ館「ねっこ」",
+        "kind": "公式"
+      },
+      {
+        "facility": "園芸文化館「いろはにわ」",
+        "title": "朝顔の品種と遺伝の研究を仁田坂英二さんに聞く",
+        "date": "2026-11-26",
+        "source_url": "https://horticulturalpavilion.expo2027yokohama.or.jp/news/370/",
+        "publisher": "園芸文化館「いろはにわ」",
+        "kind": "公式"
+      }
+    ]
   }
 };
 </script>
@@ -2814,7 +2849,7 @@ window.EXPO_DATA = {
       var headlines = el("div");
       news.append(el("h4", "facility-subheading", "新着情報"), headlines);
       if (publicView) {
-        renderHeadlines(headlines, prepareHeadlines(articles), noPavilionNews, true);
+        renderHeadlines(headlines, prepareHeadlines(articles), noPavilionNews, { facility: true });
       } else if (articles.length) {
         setupNewsSearch(headlines, entry.title + "の新着情報を検索", noPavilionNews)(articles);
       } else {
@@ -3246,8 +3281,8 @@ window.EXPO_DATA = {
     }).sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); });
   }
 
-  function renderHeadlines(container, entries, emptyMessage, keepColumns = false) {
-    if (!entries.length && !keepColumns) return showEmpty(container, emptyMessage);
+  function renderHeadlines(container, entries, emptyMessage, { facility = false } = {}) {
+    if (!entries.length && !facility) return showEmpty(container, emptyMessage);
     var columns = el("div", "news-columns");
     columns.setAttribute("aria-hidden", "true");
     columns.append(el("span", "", "公開日"), el("span", "", "区分・発信元"), el("span", "", "見出し"));
@@ -3266,7 +3301,10 @@ window.EXPO_DATA = {
       if (entry.kind) meta.appendChild(newsBadge(entry.kind));
       if (entry.publisher) meta.appendChild(el("span", "news-publisher", entry.publisher));
       if (entry.scopeLabel) meta.appendChild(el("span", "news-scope", entry.scopeLabel));
-      row.replaceChildren(date, meta, el("span", "news-title", entry.title));
+      var title = el("span", "news-title");
+      if (facility) title.appendChild(sourceLink(entry.source_url, entry.title));
+      else title.textContent = entry.title;
+      row.replaceChildren(date, meta, title);
       item.appendChild(row);
       newsList.appendChild(item);
     });
@@ -3757,6 +3795,7 @@ window.EXPO_DATA = {
     back.type = "button";
     detail.append(back, results);
     var viewing = { ...sections.viewing, source: sections.survey.sources.viewing };
+    var facilityNews = [...sections.pavilionNews, ...(sections.pavilionSourceNews || [])];
     var current, lastTrigger, facilities;
     var splitLayout = window.matchMedia("(min-width: 800px)");
     var mapContainer = document.querySelector("#venue-map .section-content");
@@ -3818,7 +3857,7 @@ window.EXPO_DATA = {
 
     function showFacility(entry, trigger) {
       if (current !== entry) {
-        renderEntries(results, [entry], sections.pavilionNews, viewing);
+        renderEntries(results, [entry], facilityNews, viewing);
         var heading = results.querySelector("h3");
         heading.id = "pavilion-detail-heading";
         heading.tabIndex = -1;
