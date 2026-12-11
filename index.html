@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1GdWBLWZ8i0r1eiV39tK2AA/5c2gcvT1TNK10CdA4YM=' 'sha256-p7W97d8jUOZ/r8U85a0aM02bJEE3dF6RfU8BrKDZ6JE='; style-src 'sha256-MdqSRZZBdTcdo2bOAYTa24wMEnlJsjhSZ1suHox+8HA='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1GdWBLWZ8i0r1eiV39tK2AA/5c2gcvT1TNK10CdA4YM=' 'sha256-eSyEKUby3Ne76D3phVjG6PffkutN/PzFCvEngkxXmOE='; style-src 'sha256-imWgHJno5SrTlQrt1TKQ5uzvAt2MtpEV707P+kA45/M='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -1963,7 +1963,7 @@ button.retry {
   background: light-dark(#1c211a, #f6f2e7);
   color: light-dark(#f6f2e7, #1c211a);
   font-size: .58rem;
-  opacity: .82;
+  opacity: .95;
   pointer-events: none;
 }
 .venue-coordinate-plane .venue-coordinate-landmark[data-point="festival-stage"] {
@@ -2079,7 +2079,7 @@ button.retry {
 }
 @media (max-width: 860px) {
   .venue-coordinate-scroll:not([data-expanded]) .venue-coordinate-landmark {
-    inline-size: 14px; block-size: 14px; font-size: .55rem;
+    inline-size: 15px; block-size: 15px; font-size: .58rem;
   }
   .venue-zone-label {
     padding: 1px 6px;
@@ -2125,6 +2125,20 @@ button.retry {
 .venue-routes .terrain-route {
   stroke: var(--vm-route); stroke-width: 3.2;
   stroke-dasharray: .1 6.4; opacity: .42;
+}
+/* 目印のリーダーライン：文字チップを空いた場所へ置き、地点と線で結ぶ。
+   名前は地図に書かず、下の凡例（.venue-coordinate-key）で読む */
+.venue-leaders {
+  position: absolute; inset: 0; z-index: 4;
+  inline-size: 100%; block-size: 100%;
+  pointer-events: none;
+}
+.venue-leaders line { stroke-linecap: round; }
+.venue-leaders .leader-halo { stroke: var(--vm-edge); stroke-width: 3.4; opacity: .55; }
+.venue-leaders .leader-line { stroke: var(--vm-map-label); stroke-width: 1.2; opacity: .5; }
+.venue-leaders .leader-dot {
+  fill: var(--surface); stroke: var(--vm-map-label);
+  stroke-width: 1.4; opacity: .9;
 }
 /* L5 施設名ラベル：最前面、常時表示で地図上で直接読める */
 .venue-pin-name {
@@ -5495,7 +5509,6 @@ window.EXPO_DATA = {
       });
       plane.appendChild(routeLayer);
       var zoneLabels = [
-        ["entrance", "メイン\nゲート", "ゲート"],
         ["west-gx", "西GXビレッジ", "西GX"],
         ["east-gx", "東GXビレッジ", "東GX"],
         ["kids", "キッズ\nビレッジ", "キッズ"],
@@ -5520,14 +5533,63 @@ window.EXPO_DATA = {
         "main-hall": "D", "taisei-green-terrace": "E", "world-plaza": "F",
         "global-commons": "G", "tech-messe": "H", "festival-stage": "I"
       };
+      // 目印の地点（%座標、CSSの[data-point]と対）と、文字チップの置き場所。
+      // チップは施設名ラベルや区画名と被らない空きへ寄せ、線で地点と結ぶ
+      var landmarkPoints = {
+        "main-gate": [13.5, 13], "entrance-plaza": [16, 20],
+        "event-plaza": [30, 45], "main-hall": [79, 37.8],
+        "taisei-green-terrace": [88, 11], "world-plaza": [93, 26.5],
+        "global-commons": [90, 32.5], "tech-messe": [39.5, 64.5],
+        "festival-stage": [48.8, 71.6]
+      };
+      var landmarkChips = {
+        "main-gate": [6.5, 6], "entrance-plaza": [6, 26],
+        "event-plaza": [20, 52], "main-hall": [70.5, 41.5],
+        "taisei-green-terrace": [83, 4.5], "world-plaza": [96.3, 19.5],
+        "global-commons": [96.3, 34.5], "tech-messe": [29, 72],
+        "festival-stage": [42, 80.5]
+      };
+      var leaderLayer = document.createElementNS(svgNS, "svg");
+      leaderLayer.setAttribute("class", "venue-leaders");
+      leaderLayer.setAttribute("viewBox", "0 0 1000 740");
+      leaderLayer.setAttribute("preserveAspectRatio", "none");
+      leaderLayer.setAttribute("aria-hidden", "true");
+      plane.appendChild(leaderLayer);
+      function leaderShape(tag, attrs) {
+        var node = document.createElementNS(svgNS, tag);
+        Object.entries(attrs).forEach(function ([name, value]) {
+          node.setAttribute(name, value);
+        });
+        node.setAttribute("vector-effect", "non-scaling-stroke");
+        leaderLayer.appendChild(node);
+        return node;
+      }
       [...coordinates.landmarks].sort(function (a, b) {
         return landmarkLetters[a.id].localeCompare(landmarkLetters[b.id]);
       }).forEach(function (point) {
         var letter = landmarkLetters[point.id];
+        var at = landmarkPoints[point.id];
+        var chip = landmarkChips[point.id];
+        if (at && chip) {
+          ["leader-halo", "leader-line"].forEach(function (className) {
+            leaderShape("line", {
+              "class": className,
+              x1: at[0] * 10, y1: at[1] * 7.4,
+              x2: chip[0] * 10, y2: chip[1] * 7.4
+            });
+          });
+          leaderShape("circle", {
+            "class": "leader-dot", cx: at[0] * 10, cy: at[1] * 7.4, r: 4.5
+          });
+        }
         var marker = el("span", "venue-coordinate-landmark", letter);
         marker.dataset.point = point.id;
         marker.title = point.name;
         marker.setAttribute("aria-hidden", "true");
+        if (chip) {
+          marker.style.left = chip[0] + "%";
+          marker.style.top = chip[1] + "%";
+        }
         plane.appendChild(marker);
         var item = el("li");
         item.append(el("span", "", letter), point.name);
