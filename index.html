@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1GdWBLWZ8i0r1eiV39tK2AA/5c2gcvT1TNK10CdA4YM=' 'sha256-p7W97d8jUOZ/r8U85a0aM02bJEE3dF6RfU8BrKDZ6JE='; style-src 'sha256-z0Pmo+sMXHo3SMcLw8dd/ZeW5lMQk8FujgMHhD6oPmA='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1GdWBLWZ8i0r1eiV39tK2AA/5c2gcvT1TNK10CdA4YM=' 'sha256-p7W97d8jUOZ/r8U85a0aM02bJEE3dF6RfU8BrKDZ6JE='; style-src 'sha256-MdqSRZZBdTcdo2bOAYTa24wMEnlJsjhSZ1suHox+8HA='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -2054,7 +2054,7 @@ button.retry {
 }
 .venue-pin-key li { display: inline-flex; align-items: center; gap: 5px; }
 .venue-pin-key .venue-pin-dot {
-  inline-size: 20px; block-size: 20px; border-radius: 50%;
+  inline-size: 15px; block-size: 15px; border-radius: 50%;
   border: 2px solid var(--surface);
   box-shadow: 0 0 0 1px var(--rule);
   background: var(--vm-pin);
@@ -2169,28 +2169,28 @@ button.retry {
   }
 }
 /* 施設名ラベルの縦ずらし：密集地帯の被り回避（幾何チェック済み） */
-.venue-pin-name[data-point="pavilion-01"] { --label-dy: -6px; }
-.venue-pin-name[data-point="pavilion-02"] { --label-dy: 2px; }
-.venue-pin-name[data-point="pavilion-03"] { --label-dy: 11px; }
+.venue-pin-name[data-point="pavilion-01"] { --label-dy: -12px; }
+.venue-pin-name[data-point="pavilion-02"] { --label-dy: 0px; }
+.venue-pin-name[data-point="pavilion-03"] { --label-dy: 8px; }
 .venue-pin-name[data-point="pavilion-04"] { --label-dy: 6px; }
-.venue-pin-name[data-point="pavilion-05"] { --label-dy: -8px; }
-.venue-pin-name[data-point="pavilion-06"] { --label-dy: -6px; }
+.venue-pin-name[data-point="pavilion-05"] { --label-dy: -5px; }
+.venue-pin-name[data-point="pavilion-06"] { --label-dy: -3px; }
 .venue-pin-name[data-point="pavilion-07"] { --label-dy: -2px; }
 .venue-pin-name[data-point="pavilion-08"] { --label-dy: 6px; }
-.venue-pin-name[data-point="pavilion-09"] { --label-dy: 7px; }
+.venue-pin-name[data-point="pavilion-09"] { --label-dy: 15px; }
 .venue-pin-name[data-point="pavilion-10"] { --label-dy: -5px; }
-.venue-pin-name[data-point="pavilion-11"] { --label-dy: 8px; }
-.venue-pin-name[data-point="pavilion-12"] { --label-dy: -3px; }
-.venue-pin-name[data-point="pavilion-13"] { --label-dy: 7px; }
+.venue-pin-name[data-point="pavilion-11"] { --label-dy: 11px; }
+.venue-pin-name[data-point="pavilion-12"] { --label-dy: 4px; }
+.venue-pin-name[data-point="pavilion-13"] { --label-dy: -4px; }
 .venue-pin-name[data-point="pavilion-14"] { --label-dy: -15px; }
-.venue-pin-name[data-point="pavilion-15"] { --label-dy: 5px; }
-.venue-pin-name[data-point="pavilion-16"] { --label-dy: 16px; }
-.venue-pin-name[data-point="pavilion-17"] { --label-dy: 18px; }
+.venue-pin-name[data-point="pavilion-15"] { --label-dy: -6px; }
+.venue-pin-name[data-point="pavilion-16"] { --label-dy: 12px; }
+.venue-pin-name[data-point="pavilion-17"] { --label-dy: 10px; }
 .venue-pin-name[data-point="pavilion-18"] { --label-dy: -6px; }
 .venue-pin-name[data-point="pavilion-19"] { --label-dy: -11px; }
-.venue-pin-name[data-point="pavilion-20"] { --label-dy: 1px; }
-.venue-pin-name[data-point="pavilion-21"] { --label-dy: -8px; }
-.venue-pin-name[data-point="pavilion-22"] { --label-dy: 7px; }
+.venue-pin-name[data-point="pavilion-20"] { --label-dy: -4px; }
+.venue-pin-name[data-point="pavilion-21"] { --label-dy: -10px; }
+.venue-pin-name[data-point="pavilion-22"] { --label-dy: -2px; }
 /* 印刷（A4想定）：施設名を必ず出し、操作部品は隠す */
 @media print {
   .venue-coordinate-diagram .venue-coordinate-zoom,
