@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1GdWBLWZ8i0r1eiV39tK2AA/5c2gcvT1TNK10CdA4YM=' 'sha256-TywxYiQa/WJHPXQNysrZxzcX3M+OHflBpe6C5nLxgWk='; style-src 'sha256-2isRclR/iDqz+tS/5LB5AiC9impnyMpFKiovje9OSZw='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1GdWBLWZ8i0r1eiV39tK2AA/5c2gcvT1TNK10CdA4YM=' 'sha256-4qVbZ4nLhI/ap2K4HD8yPoy7ba+aXjWrg3/5ROlh/Uo='; style-src 'sha256-YZtKHa4uaeTOg9uykQLSHhd/oMMdFE/ZzvQJmhK8DGI='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -1694,11 +1694,6 @@ body:not(.watchboard) .venue-diagram::before {
 }
 .venue-coordinate-plane .venue-pin { inline-size: 28px; block-size: 28px; }
 .venue-coordinate-plane .venue-pin:is(:hover, :focus-visible) { z-index: 1; }
-.venue-coordinate-plane .venue-number {
-  inline-size: 22px;
-  block-size: 22px;
-  font-size: 12px;
-}
 .venue-coordinate-landmark, .venue-coordinate-key li span {
   display: inline-grid;
   place-items: center;
@@ -1741,8 +1736,9 @@ body:not(.watchboard) .venue-diagram::before {
 @media (max-width: 960px) {
   .watchboard .venue-coordinate-diagram .venue-coordinate-zoom { display: inline-flex; }
   .venue-coordinate-scroll[data-expanded] .venue-coordinate-plane { min-inline-size: 880px; }
-  .venue-coordinate-scroll:not([data-expanded]) .venue-pin { inline-size: 18px; block-size: 18px; }
-  .venue-coordinate-scroll:not([data-expanded]) .venue-number { inline-size: 13px; block-size: 13px; font-size: 8px; }
+  .venue-coordinate-scroll:not([data-expanded]) .venue-pin { inline-size: 24px; block-size: 24px; min-height: 24px; }
+  .venue-coordinate-scroll:not([data-expanded]) .venue-pin::before { inline-size: 12px; block-size: 12px; border-width: 1.5px; }
+  .venue-coordinate-scroll:not([data-expanded]) .venue-pin[data-selected]::before { inline-size: 14px; block-size: 14px; }
   .venue-coordinate-scroll:not([data-expanded]) .venue-coordinate-landmark {
     inline-size: 13px;
     block-size: 13px;
@@ -1814,7 +1810,7 @@ button.retry {
   font: inherit;
   cursor: pointer;
 }
-/* 試作A案の%座標（SVG 1000x740 と対）。ピン番号は施設一覧の番号。 */
+/* 試作A案の%座標（SVG 1000x740 と対）。 */
 .venue-coordinate-plane [data-point="pavilion-01"] { left: 58%; top: 65.8%; }
 .venue-coordinate-plane [data-point="pavilion-02"] { left: 72%; top: 79.7%; }
 .venue-coordinate-plane [data-point="pavilion-03"] { left: 66%; top: 66.5%; }
@@ -1979,39 +1975,42 @@ button.retry {
   inline-size: 28px;
   block-size: 28px;
   min-height: 28px;
-  border: 2.5px solid var(--vm-edge);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+.venue-coordinate-plane .venue-pin::before {
+  content: "";
+  inline-size: 15px;
+  block-size: 15px;
+  border: 2px solid var(--vm-edge);
   border-radius: 50%;
   background: var(--vm-pin);
-  color: #fff;
   box-shadow: 0 1px 3px rgb(20 25 18 / 35%);
 }
-.venue-coordinate-plane .venue-pin:hover { filter: brightness(1.15); }
+.venue-coordinate-plane .venue-pin:hover::before { filter: brightness(1.15); }
 .venue-coordinate-plane .venue-pin:focus-visible {
   outline: 3px solid var(--vm-amber);
-  outline-offset: 2px;
+  outline-offset: -3px;
 }
-.venue-coordinate-plane .venue-pin .venue-number {
-  inline-size: auto;
-  block-size: auto;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: inherit;
-  font-size: .72rem;
-}
-.venue-coordinate-plane .venue-pin:hover .venue-number,
-.venue-coordinate-plane .venue-pin:focus-visible .venue-number {
-  background: transparent;
-  color: inherit;
-}
-.venue-coordinate-plane .venue-pin[data-viewing="booking"] { background: var(--vm-pin-full); }
-.venue-coordinate-plane .venue-pin[data-viewing="bookingPlus"] { background: var(--vm-pin-mix); }
-.venue-coordinate-plane .venue-pin[data-viewing="openDoor"] { background: var(--vm-pin-free); }
-.venue-coordinate-plane .venue-pin[data-viewing="ticket"],
-.venue-coordinate-plane .venue-pin[data-viewing="calendar"] { background: var(--vm-pin-other); }
-.venue-coordinate-plane .venue-pin[data-viewing="unpublished"] {
+.venue-coordinate-plane .venue-pin[data-viewing="booking"]::before { background: var(--vm-pin-full); }
+.venue-coordinate-plane .venue-pin[data-viewing="bookingPlus"]::before { background: var(--vm-pin-mix); }
+.venue-coordinate-plane .venue-pin[data-viewing="openDoor"]::before { background: var(--vm-pin-free); }
+.venue-coordinate-plane .venue-pin[data-viewing="ticket"]::before,
+.venue-coordinate-plane .venue-pin[data-viewing="calendar"]::before { background: var(--vm-pin-other); }
+.venue-coordinate-plane .venue-pin[data-viewing="unpublished"]::before {
   border-style: dashed;
   background: var(--vm-pin-unknown);
+}
+/* 選択中のピンと名前（一覧の番号との対応はaria-labelと強調で示す） */
+.venue-coordinate-plane .venue-pin[data-selected] { z-index: 6; }
+.venue-coordinate-plane .venue-pin[data-selected]::before {
+  inline-size: 17px;
+  block-size: 17px;
+  box-shadow: 0 0 0 3px var(--vm-amber), 0 1px 3px rgb(20 25 18 / 35%);
+}
+.venue-coordinate-plane .venue-pin-name[data-selected] {
+  background: color-mix(in srgb, var(--vm-amber) 32%, var(--surface));
 }
 .venue-coordinate-plane .venue-map-north {
   z-index: 8;
@@ -2123,7 +2122,6 @@ button.retry {
   inline-size: 100%; block-size: 100%;
   pointer-events: none;
 }
-.venue-coordinate-plane:not([data-routes]) .venue-routes { display: none; }
 .venue-routes .terrain-route-halo, .venue-routes .terrain-route {
   fill: none; stroke-linecap: round; stroke-linejoin: round;
 }
@@ -2132,18 +2130,7 @@ button.retry {
   stroke: var(--vm-route); stroke-width: 3.2;
   stroke-dasharray: .1 6.4; opacity: .42;
 }
-.venue-layer-toggles {
-  display: flex; flex-wrap: wrap; gap: 6px;
-  padding-block: 6px;
-}
-.watchboard .venue-coordinate-diagram .venue-layer-toggle {
-  inline-size: auto; padding-inline: 10px;
-  border-color: var(--rule); background: var(--surface);
-}
-.watchboard .venue-coordinate-diagram .venue-layer-toggle[aria-pressed="true"] {
-  border-color: var(--ok); background: var(--active);
-}
-/* L5 施設名ラベル：最前面、番号だけに頼らず地図上で直接読める */
+/* L5 施設名ラベル：最前面、常時表示で地図上で直接読める */
 .venue-pin-name {
   position: absolute; z-index: 9;
   inline-size: max-content; max-inline-size: 11em;
@@ -2154,10 +2141,9 @@ button.retry {
   font-size: .68rem; font-weight: 700; line-height: 1.3;
   letter-spacing: .02em; white-space: nowrap;
   text-shadow: 0 0 3px var(--vm-map-label-halo);
-  transform: translate(16px, -50%);
+  transform: translate(12px, -50%);
   pointer-events: none;
 }
-.venue-coordinate-plane:not([data-names]) .venue-pin-name { display: none; }
 .venue-pin-name:is([data-point="pavilion-03"], [data-point="pavilion-05"],
   [data-point="pavilion-06"], [data-point="pavilion-08"],
   [data-point="pavilion-09"], [data-point="pavilion-11"],
@@ -2165,12 +2151,13 @@ button.retry {
   [data-point="pavilion-16"], [data-point="pavilion-18"],
   [data-point="pavilion-19"], [data-point="pavilion-20"],
   [data-point="pavilion-22"]) {
-  transform: translate(calc(-100% - 16px), -50%);
+  transform: translate(calc(-100% - 12px), -50%);
 }
 @media (max-width: 860px) {
   .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name {
-    padding: 0 4px; font-size: .58rem;
-    transform: translate(12px, -50%);
+    padding: 1px 5px; font-size: .62rem;
+    background: color-mix(in srgb, var(--surface) 86%, transparent);
+    transform: translate(10px, -50%);
   }
   .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name:is(
     [data-point="pavilion-03"], [data-point="pavilion-05"],
@@ -2180,13 +2167,12 @@ button.retry {
     [data-point="pavilion-16"], [data-point="pavilion-18"],
     [data-point="pavilion-19"], [data-point="pavilion-20"],
     [data-point="pavilion-22"]) {
-    transform: translate(calc(-100% - 12px), -50%);
+    transform: translate(calc(-100% - 10px), -50%);
   }
 }
 /* 印刷（A4想定）：施設名を必ず出し、操作部品は隠す */
 @media print {
   .venue-coordinate-diagram .venue-coordinate-zoom,
-  .venue-layer-toggles,
   .venue-coordinate-zones { display: none !important; }
   .venue-coordinate-scroll { overflow: visible; }
   .venue-coordinate-plane {
@@ -5351,7 +5337,7 @@ window.EXPO_DATA = {
       return button;
     }
 
-    function renderPin(facility) {
+    function renderPin(facility, showNumber) {
       var pin = el("button", "venue-pin");
       pin.type = "button";
       var glyph = (viewingLabels.get(facility.method) || [])[1];
@@ -5361,7 +5347,7 @@ window.EXPO_DATA = {
       pin.title = facility.entry.title;
       pin.setAttribute("aria-label", facility.number + " " + facility.entry.title);
       if (watchboardMode) pin.setAttribute("aria-controls", "pavilion-detail");
-      pin.appendChild(el("span", "venue-number", facility.number));
+      if (showNumber !== false) pin.appendChild(el("span", "venue-number", facility.number));
       pin.addEventListener("click", facility.open);
       return pin;
     }
@@ -5383,29 +5369,7 @@ window.EXPO_DATA = {
       });
       var plane = el("div", "venue-coordinate-plane");
       viewport.appendChild(plane);
-      // レイヤー表示切り替え：L5施設名ラベル / L3接続点線
-      var layerToggles = el("div", "venue-layer-toggles");
-      layerToggles.setAttribute("role", "group");
-      layerToggles.setAttribute("aria-label", "地図レイヤーの表示切り替え");
-      function layerToggle(label, apply, initial) {
-        var button = el("button", "venue-zone venue-layer-toggle", label);
-        button.type = "button";
-        button.setAttribute("aria-pressed", String(initial));
-        apply(initial);
-        button.addEventListener("click", function () {
-          var on = button.getAttribute("aria-pressed") !== "true";
-          button.setAttribute("aria-pressed", String(on));
-          apply(on);
-        });
-        layerToggles.appendChild(button);
-        return button;
-      }
-      layerToggle("施設名", function (on) {
-        plane.toggleAttribute("data-names", on);
-      }, window.matchMedia("(min-width: 861px)").matches);
-      layerToggle("つながり", function (on) {
-        plane.toggleAttribute("data-routes", on);
-      }, true);
+      // 接続点線（L3）と施設名ラベル（L5）は常時表示。切り替えボタンは置かない。
       var compass = diagram.querySelector(".venue-map-north");
       if (compass) {
         compass.textContent = "北";
@@ -5494,7 +5458,7 @@ window.EXPO_DATA = {
       terrainPath(pathFrom(OUTLINE.map(function (name) { return [name]; }), true), "terrain-outline-halo");
       terrainPath(pathFrom(OUTLINE.map(function (name) { return [name]; }), true), "terrain-outline");
       plane.appendChild(terrain);
-      // L3 接続レイヤー（区画・ピンの下、表示切り替え可能）
+      // L3 接続レイヤー（区画・ピンの下、常時表示）
       var routeLayer = document.createElementNS(svgNS, "svg");
       routeLayer.setAttribute("class", "venue-routes");
       routeLayer.setAttribute("viewBox", "0 0 1000 740");
@@ -5558,10 +5522,10 @@ window.EXPO_DATA = {
           link.addEventListener("click", facility.open);
           unlocated.appendChild(link);
         } else {
-          var pin = renderPin(facility);
+          var pin = renderPin(facility, false);
           pin.dataset.point = point.id;
           plane.appendChild(pin);
-          // L5 施設名ラベル（最前面。番号だけに頼らず地図上で直接読める）
+          // L5 施設名ラベル（最前面、常時表示で地図上で直接読める）
           var shortNames = {
             "pavilion-01": "ねっこ", "pavilion-02": "いろはにわ",
             "pavilion-03": "はなめぐり", "pavilion-04": "日本政府苑",
@@ -5579,6 +5543,13 @@ window.EXPO_DATA = {
           nameLabel.dataset.point = point.id;
           nameLabel.setAttribute("aria-hidden", "true");
           plane.appendChild(nameLabel);
+          pin.addEventListener("click", function () {
+            plane.querySelectorAll("[data-selected]").forEach(function (node) {
+              node.removeAttribute("data-selected");
+            });
+            pin.setAttribute("data-selected", "");
+            nameLabel.setAttribute("data-selected", "");
+          });
         }
       });
       var zoneButtons = el("div", "venue-coordinate-zones");
@@ -5611,7 +5582,7 @@ window.EXPO_DATA = {
       termsLink.href = "https://expo2027yokohama.or.jp/terms/";
       credit.append(officialLink, "をご覧ください。クラフト館は所属未確認のため目印から外しています（",
         termsLink, "）。背景は生成画像の地形質感です。");
-      diagram.append(zoom, layerToggles, viewport, key, pinKey, zoneButtons, credit);
+      diagram.append(zoom, viewport, key, pinKey, zoneButtons, credit);
       if (unlocated.childElementCount) {
         unlocated.prepend(el("span", "venue-note", "位置未確認"));
         diagram.appendChild(unlocated);
@@ -5656,7 +5627,7 @@ window.EXPO_DATA = {
       panes.append(results, detail);
       directory.append(directoryHeader, filterMenu, areaReset, panes);
     } else {
-      map.appendChild(el("p", "venue-note", "エリア名で絞り込み。番号を選択すると施設詳細を表示。"));
+      map.appendChild(el("p", "venue-note", "エリア名で絞り込み。ピンを選択すると施設詳細を表示。"));
       var viewingCount = entries.filter(function (entry) { return Object.hasOwn(viewing.facilities, entry.title); }).length;
       var scope = el("p", "venue-note venue-scope");
       if (viewing.reviewedOnly) {
