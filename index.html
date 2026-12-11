@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1GdWBLWZ8i0r1eiV39tK2AA/5c2gcvT1TNK10CdA4YM=' 'sha256-4qVbZ4nLhI/ap2K4HD8yPoy7ba+aXjWrg3/5ROlh/Uo='; style-src 'sha256-YZtKHa4uaeTOg9uykQLSHhd/oMMdFE/ZzvQJmhK8DGI='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1GdWBLWZ8i0r1eiV39tK2AA/5c2gcvT1TNK10CdA4YM=' 'sha256-p7W97d8jUOZ/r8U85a0aM02bJEE3dF6RfU8BrKDZ6JE='; style-src 'sha256-z0Pmo+sMXHo3SMcLw8dd/ZeW5lMQk8FujgMHhD6oPmA='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -2078,10 +2078,6 @@ button.retry {
   font-size: var(--type-meta); color: var(--sub); line-height: 1.6;
 }
 @media (max-width: 860px) {
-  .venue-coordinate-scroll:not([data-expanded]) .venue-pin {
-    inline-size: 20px; block-size: 20px; min-height: 20px; border-width: 1.5px;
-  }
-  .venue-coordinate-scroll:not([data-expanded]) .venue-pin .venue-number { font-size: .6rem; }
   .venue-coordinate-scroll:not([data-expanded]) .venue-coordinate-landmark {
     inline-size: 14px; block-size: 14px; font-size: .55rem;
   }
@@ -2141,35 +2137,60 @@ button.retry {
   font-size: .68rem; font-weight: 700; line-height: 1.3;
   letter-spacing: .02em; white-space: nowrap;
   text-shadow: 0 0 3px var(--vm-map-label-halo);
-  transform: translate(12px, -50%);
+  transform: translate(12px, calc(-50% + var(--label-dy, 0px)));
   pointer-events: none;
 }
-.venue-pin-name:is([data-point="pavilion-03"], [data-point="pavilion-05"],
-  [data-point="pavilion-06"], [data-point="pavilion-08"],
-  [data-point="pavilion-09"], [data-point="pavilion-11"],
-  [data-point="pavilion-12"], [data-point="pavilion-15"],
-  [data-point="pavilion-16"], [data-point="pavilion-18"],
+.venue-pin-name:is([data-point="pavilion-02"], [data-point="pavilion-03"],
+  [data-point="pavilion-05"], [data-point="pavilion-06"],
+  [data-point="pavilion-08"], [data-point="pavilion-09"],
+  [data-point="pavilion-11"], [data-point="pavilion-12"],
+  [data-point="pavilion-15"], [data-point="pavilion-16"],
+  [data-point="pavilion-17"], [data-point="pavilion-18"],
   [data-point="pavilion-19"], [data-point="pavilion-20"],
   [data-point="pavilion-22"]) {
-  transform: translate(calc(-100% - 12px), -50%);
+  transform: translate(calc(-100% - 12px), calc(-50% + var(--label-dy, 0px)));
 }
 @media (max-width: 860px) {
   .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name {
     padding: 1px 5px; font-size: .62rem;
     background: color-mix(in srgb, var(--surface) 86%, transparent);
-    transform: translate(10px, -50%);
+    transform: translate(10px, calc(-50% + var(--label-dy, 0px)));
   }
   .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name:is(
-    [data-point="pavilion-03"], [data-point="pavilion-05"],
-    [data-point="pavilion-06"], [data-point="pavilion-08"],
-    [data-point="pavilion-09"], [data-point="pavilion-11"],
-    [data-point="pavilion-12"], [data-point="pavilion-15"],
-    [data-point="pavilion-16"], [data-point="pavilion-18"],
+    [data-point="pavilion-02"], [data-point="pavilion-03"],
+    [data-point="pavilion-05"], [data-point="pavilion-06"],
+    [data-point="pavilion-08"], [data-point="pavilion-09"],
+    [data-point="pavilion-11"], [data-point="pavilion-12"],
+    [data-point="pavilion-15"], [data-point="pavilion-16"],
+    [data-point="pavilion-17"], [data-point="pavilion-18"],
     [data-point="pavilion-19"], [data-point="pavilion-20"],
     [data-point="pavilion-22"]) {
-    transform: translate(calc(-100% - 10px), -50%);
+    transform: translate(calc(-100% - 10px), calc(-50% + var(--label-dy, 0px)));
   }
 }
+/* 施設名ラベルの縦ずらし：密集地帯の被り回避（幾何チェック済み） */
+.venue-pin-name[data-point="pavilion-01"] { --label-dy: -6px; }
+.venue-pin-name[data-point="pavilion-02"] { --label-dy: 2px; }
+.venue-pin-name[data-point="pavilion-03"] { --label-dy: 11px; }
+.venue-pin-name[data-point="pavilion-04"] { --label-dy: 6px; }
+.venue-pin-name[data-point="pavilion-05"] { --label-dy: -8px; }
+.venue-pin-name[data-point="pavilion-06"] { --label-dy: -6px; }
+.venue-pin-name[data-point="pavilion-07"] { --label-dy: -2px; }
+.venue-pin-name[data-point="pavilion-08"] { --label-dy: 6px; }
+.venue-pin-name[data-point="pavilion-09"] { --label-dy: 7px; }
+.venue-pin-name[data-point="pavilion-10"] { --label-dy: -5px; }
+.venue-pin-name[data-point="pavilion-11"] { --label-dy: 8px; }
+.venue-pin-name[data-point="pavilion-12"] { --label-dy: -3px; }
+.venue-pin-name[data-point="pavilion-13"] { --label-dy: 7px; }
+.venue-pin-name[data-point="pavilion-14"] { --label-dy: -15px; }
+.venue-pin-name[data-point="pavilion-15"] { --label-dy: 5px; }
+.venue-pin-name[data-point="pavilion-16"] { --label-dy: 16px; }
+.venue-pin-name[data-point="pavilion-17"] { --label-dy: 18px; }
+.venue-pin-name[data-point="pavilion-18"] { --label-dy: -6px; }
+.venue-pin-name[data-point="pavilion-19"] { --label-dy: -11px; }
+.venue-pin-name[data-point="pavilion-20"] { --label-dy: 1px; }
+.venue-pin-name[data-point="pavilion-21"] { --label-dy: -8px; }
+.venue-pin-name[data-point="pavilion-22"] { --label-dy: 7px; }
 /* 印刷（A4想定）：施設名を必ず出し、操作部品は隠す */
 @media print {
   .venue-coordinate-diagram .venue-coordinate-zoom,
@@ -5529,15 +5550,15 @@ window.EXPO_DATA = {
           var shortNames = {
             "pavilion-01": "ねっこ", "pavilion-02": "いろはにわ",
             "pavilion-03": "はなめぐり", "pavilion-04": "日本政府苑",
-            "pavilion-05": "null\u2074", "pavilion-06": "UR GREEN TABLE",
+            "pavilion-05": "null\u2074", "pavilion-06": "UR GREEN",
             "pavilion-07": "つなぐ横浜館", "pavilion-08": "KAWASAKI",
             "pavilion-09": "旅するタネ", "pavilion-10": "とうきゅう",
             "pavilion-11": "KT Mobi+", "pavilion-12": "NTT EAST",
-            "pavilion-13": "三菱未来館", "pavilion-14": "KAJIMA TREE",
-            "pavilion-15": "大和ハウス", "pavilion-16": "やさしくなりたい",
-            "pavilion-17": "くるくるく", "pavilion-18": "SOTETSU PARK",
-            "pavilion-19": "シミズ森のまち", "pavilion-20": "HONEY HARMONY",
-            "pavilion-21": "ORAGA VILLAGE", "pavilion-22": "ヤマザキ館"
+            "pavilion-13": "三菱未来館", "pavilion-14": "KAJIMA",
+            "pavilion-15": "大和ハウス", "pavilion-16": "やさしく",
+            "pavilion-17": "くるくるく", "pavilion-18": "SOTETSU",
+            "pavilion-19": "シミズ", "pavilion-20": "HONEY",
+            "pavilion-21": "ORAGA", "pavilion-22": "ヤマザキ"
           };
           var nameLabel = el("span", "venue-pin-name", shortNames[point.id] || facility.entry.title);
           nameLabel.dataset.point = point.id;
