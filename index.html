@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1GdWBLWZ8i0r1eiV39tK2AA/5c2gcvT1TNK10CdA4YM=' 'sha256-PBz5+W1RejqnTo1gyZTFpMRNDchNmR75A0XQCSlq0io='; style-src 'sha256-d6/8o3pb6MlzCV1Cj63DKkY3PBPneIYidUfiZif7Q9Y='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1GdWBLWZ8i0r1eiV39tK2AA/5c2gcvT1TNK10CdA4YM=' 'sha256-CxF3n73ORs/BRXYrD1PCu+CJB4Pv5r8A6wVIYmP5e7A='; style-src 'sha256-elyRaH+Ogy6iLG7mxCyB3HiKLLf1jaDoj10ElRPgCD0='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -1811,16 +1811,19 @@ button.retry {
   cursor: pointer;
 }
 /* 座標プロット版の%座標（SVG 1000x740 と対）。
-   外周はOSM緯度経度を投影し、施設・目印は所属区画内の代表点。 */
-.venue-coordinate-plane [data-point="pavilion-01"] { left: 78.5%; top: 74.3%; }
+   外周はOSM緯度経度を投影。施設・目印は公式会場図由来の相対座標
+   （coordinates.facilities / landmarks、0〜1000）を根拠に、区画所属と
+   OSM外周へ合わせる弱い非線形ワープで配置し、区画内の左右・上下順序を保つ。
+   相対座標は絶対緯度経度ではなく、公式図の線・配色・レイアウトは写していない。 */
+.venue-coordinate-plane [data-point="pavilion-01"] { left: 78.5%; top: 72.5%; }
 .venue-coordinate-plane [data-point="pavilion-02"] { left: 67.5%; top: 87.2%; }
-.venue-coordinate-plane [data-point="pavilion-03"] { left: 70%; top: 77.7%; }
+.venue-coordinate-plane [data-point="pavilion-03"] { left: 70%; top: 78.5%; }
 .venue-coordinate-plane [data-point="pavilion-04"] { left: 72.5%; top: 89.9%; }
 .venue-coordinate-plane [data-point="pavilion-05"] { left: 84.5%; top: 87.6%; }
 .venue-coordinate-plane [data-point="pavilion-06"] { left: 82.5%; top: 84.5%; }
-.venue-coordinate-plane [data-point="pavilion-07"] { left: 41%; top: 35.9%; }
-.venue-coordinate-plane [data-point="pavilion-09"] { left: 65%; top: 62.2%; }
-.venue-coordinate-plane [data-point="pavilion-10"] { left: 43%; top: 29.1%; }
+.venue-coordinate-plane [data-point="pavilion-07"] { left: 43%; top: 35.9%; }
+.venue-coordinate-plane [data-point="pavilion-09"] { left: 70.5%; top: 56%; }
+.venue-coordinate-plane [data-point="pavilion-10"] { left: 41%; top: 29.1%; }
 .venue-coordinate-plane [data-point="pavilion-11"] { left: 39%; top: 42.0%; }
 .venue-coordinate-plane [data-point="pavilion-12"] { left: 37%; top: 48.0%; }
 .venue-coordinate-plane [data-point="pavilion-13"] { left: 35%; top: 55.0%; }
@@ -1830,28 +1833,28 @@ button.retry {
 .venue-coordinate-plane [data-point="pavilion-17"] { left: 55%; top: 55.9%; }
 .venue-coordinate-plane [data-point="pavilion-18"] { left: 63.5%; top: 29.1%; }
 .venue-coordinate-plane [data-point="pavilion-19"] { left: 65%; top: 37.2%; }
-.venue-coordinate-plane [data-point="pavilion-20"] { left: 66%; top: 48.0%; }
-.venue-coordinate-plane [data-point="pavilion-21"] { left: 68.5%; top: 56.8%; }
-.venue-coordinate-plane [data-point="pavilion-22"] { left: 72%; top: 53.4%; }
-.venue-coordinate-plane [data-point="main-gate"] { left: 33%; top: 23.6%; }
-.venue-coordinate-plane [data-point="entrance-plaza"] { left: 27.5%; top: 29.7%; }
+.venue-coordinate-plane [data-point="pavilion-20"] { left: 64.5%; top: 46.5%; }
+.venue-coordinate-plane [data-point="pavilion-21"] { left: 67%; top: 59%; }
+.venue-coordinate-plane [data-point="pavilion-22"] { left: 71.5%; top: 52%; }
+.venue-coordinate-plane [data-point="main-gate"] { left: 33%; top: 25.5%; }
+.venue-coordinate-plane [data-point="entrance-plaza"] { left: 29%; top: 24%; }
 .venue-coordinate-plane [data-point="event-plaza"] { left: 18%; top: 53.0%; }
-.venue-coordinate-plane [data-point="main-hall"] { left: 70.5%; top: 44.6%; }
+.venue-coordinate-plane [data-point="main-hall"] { left: 63%; top: 46%; }
 .venue-coordinate-plane [data-point="taisei-green-terrace"] { left: 72.5%; top: 34.5%; }
 .venue-coordinate-plane [data-point="world-plaza"] { left: 79%; top: 48.0%; }
 .venue-coordinate-plane [data-point="global-commons"] { left: 90.5%; top: 65.5%; }
 .venue-coordinate-plane [data-point="tech-messe"] { left: 75.5%; top: 68.9%; }
-.venue-coordinate-plane [data-point="festival-stage"] { left: 78%; top: 79.1%; }
-.venue-coordinate-plane [data-label="entrance"] { left: 23.5%; top: 38.5%; }
+.venue-coordinate-plane [data-point="festival-stage"] { left: 80%; top: 79.1%; }
+.venue-coordinate-plane [data-label="entrance"] { left: 20%; top: 36%; }
 .venue-coordinate-plane [data-label="west-gx"] { left: 43.5%; top: 22.7%; }
 .venue-coordinate-plane [data-label="east-gx"] { left: 55%; top: 22.7%; }
 .venue-coordinate-plane [data-label="kids"] { left: 65%; top: 22.7%; }
-.venue-coordinate-plane [data-label="international"] { left: 73.5%; top: 43.2%; }
-.venue-coordinate-plane [data-label="craft"] { left: 50.5%; top: 59.7%; }
-.venue-coordinate-plane [data-label="farm"] { left: 71.5%; top: 64.6%; }
-.venue-coordinate-plane [data-label="theme"] { left: 61.5%; top: 71.6%; }
-.venue-coordinate-plane [data-label="japan"] { left: 60%; top: 92.6%; }
-.venue-coordinate-plane [data-label="satoyama"] { left: 85%; top: 79.7%; }
+.venue-coordinate-plane [data-label="international"] { left: 79%; top: 39%; }
+.venue-coordinate-plane [data-label="craft"] { left: 48%; top: 62%; }
+.venue-coordinate-plane [data-label="farm"] { left: 73%; top: 65%; }
+.venue-coordinate-plane [data-label="theme"] { left: 57.5%; top: 70%; }
+.venue-coordinate-plane [data-label="japan"] { left: 58%; top: 93%; }
+.venue-coordinate-plane [data-label="satoyama"] { left: 88%; top: 76%; }
 
 /* 会場マップ：座標プロット版をHTML枠へ少しデフォルメ。
    主会場・北側駐車場の外周はOSM緯度経度列を投影し、区画は共有境界の
@@ -1975,11 +1978,15 @@ button.retry {
   z-index: 6;
   inline-size: max-content;
   transform: translate(-50%, -50%);
+  padding: 1px 7px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--surface) 42%, transparent);
   color: var(--vm-map-label);
-  font-size: clamp(.62rem, 1.8vw, .88rem);
+  font-size: clamp(.72rem, 1.45vw, .8rem);
   font-weight: 700;
-  line-height: 1.35;
-  letter-spacing: .08em;
+  line-height: 1.3;
+  letter-spacing: .06em;
+  opacity: .82;
   text-align: center;
   white-space: pre-line;
   text-shadow: 0 0 4px var(--vm-map-label-halo), 0 0 4px var(--vm-map-label-halo),
@@ -1991,13 +1998,13 @@ button.retry {
 .venue-zone-label .venue-label-short { display: none; }
 .venue-coordinate-plane .venue-coordinate-landmark {
   z-index: 7;
-  inline-size: 15px;
-  block-size: 15px;
+  inline-size: 16px;
+  block-size: 16px;
   border: 1.5px solid var(--vm-edge);
   border-radius: 3px;
   background: light-dark(#1c211a, #f6f2e7);
   color: light-dark(#f6f2e7, #1c211a);
-  font-size: .58rem;
+  font-size: .62rem;
   opacity: .95;
   pointer-events: none;
 }
@@ -2113,15 +2120,18 @@ button.retry {
   font-size: var(--type-meta); color: var(--sub); line-height: 1.6;
 }
 @media (max-width: 860px) {
+  /* スマホは縦方向のデフォルメを強め、全体表示でも名前同士の間隔を確保する */
+  .venue-coordinate-plane { aspect-ratio: 1000 / 940; }
   .venue-coordinate-scroll:not([data-expanded]) .venue-coordinate-landmark {
-    inline-size: 15px; block-size: 15px; font-size: .58rem;
+    inline-size: 15px; block-size: 15px; font-size: .6rem;
   }
   .venue-zone-label {
-    padding: 1px 6px;
+    padding: 0 5px;
     border: 1px solid transparent;
     border-radius: 3px;
-    background: color-mix(in srgb, var(--surface) 66%, transparent);
-    font-size: .58rem;
+    background: color-mix(in srgb, var(--surface) 52%, transparent);
+    font-size: .625rem;
+    opacity: .84;
     letter-spacing: .04em;
     white-space: nowrap;
     text-shadow: 0 0 4px var(--vm-map-label-halo), 0 0 4px var(--vm-map-label-halo),
@@ -2129,18 +2139,19 @@ button.retry {
   }
   .venue-zone-label .venue-label-full { display: none; }
   .venue-zone-label .venue-label-short { display: inline; }
-  .venue-coordinate-plane [data-label="entrance"] { left: 21%; top: 33.8%; }
-  .venue-coordinate-plane [data-label="west-gx"] { left: 43.5%; top: 21.4%; }
-  .venue-coordinate-plane [data-label="east-gx"] { left: 54%; top: 21.4%; }
-  .venue-coordinate-plane [data-label="kids"] { left: 66%; top: 21.4%; }
-  .venue-coordinate-plane [data-label="international"] { left: 86%; top: 59.5%; }
-  .venue-coordinate-plane [data-label="craft"] { left: 47%; top: 58.1%; }
+  .venue-coordinate-plane [data-label="entrance"] { left: 14%; top: 42%; }
+  .venue-coordinate-plane [data-label="west-gx"] { left: 41.5%; top: 20.5%; }
+  .venue-coordinate-plane [data-label="east-gx"] { left: 54.5%; top: 20.5%; }
+  .venue-coordinate-plane [data-label="kids"] { left: 67%; top: 20.5%; }
+  .venue-coordinate-plane [data-label="international"] { left: 90%; top: 45%; }
+  .venue-coordinate-plane [data-label="craft"] { left: 43%; top: 63%; }
   .venue-coordinate-plane [data-label="farm"] { left: 71.5%; top: 64.6%; }
-  .venue-coordinate-plane [data-label="theme"] { left: 59%; top: 70.9%; }
-  .venue-coordinate-plane [data-label="japan"] { left: 60%; top: 92.6%; }
+  .venue-coordinate-plane [data-label="theme"] { left: 50%; top: 68%; }
+  .venue-coordinate-plane [data-label="japan"] { left: 45%; top: 94%; }
   .venue-coordinate-plane [data-label="satoyama"] { left: 85%; top: 79.7%; }
-  .venue-context-label { font-size: .5rem; }
-  .venue-context-label[data-context="parking"] { left: 13.5%; }
+  .venue-context-label { font-size: .56rem; opacity: .68; }
+  .venue-context-label:is([data-context="aizawa"], [data-context="izumi"]) { display: none; }
+  .venue-context-label[data-context="parking"] { left: 16%; }
   .venue-context-label[data-context="ring-road"] { left: 3.4%; }
   .venue-coordinate-plane .venue-map-north {
     inset-block-start: 6px; inset-inline-end: 8px; font-size: .65rem;
@@ -2183,13 +2194,14 @@ button.retry {
   position: absolute; z-index: 9;
   inline-size: max-content; max-inline-size: 11em;
   padding: 1px 6px;
+  border: 1px solid color-mix(in srgb, var(--rule) 55%, transparent);
   border-radius: 3px;
-  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
   color: var(--vm-map-label);
-  font-size: .68rem; font-weight: 700; line-height: 1.3;
-  letter-spacing: .02em; white-space: nowrap;
+  font-size: .72rem; font-weight: 700; line-height: 1.3;
+  letter-spacing: .01em; white-space: nowrap;
   text-shadow: 0 0 3px var(--vm-map-label-halo);
-  transform: translate(12px, calc(-50% + var(--label-dy, 0px)));
+  transform: translate(var(--label-dx, 12px), calc(-50% + var(--label-dy, 0px)));
   pointer-events: none;
 }
 .venue-pin-name:is([data-point="pavilion-01"], [data-point="pavilion-03"],
@@ -2197,48 +2209,60 @@ button.retry {
   [data-point="pavilion-06"], [data-point="pavilion-07"],
   [data-point="pavilion-09"], [data-point="pavilion-11"],
   [data-point="pavilion-12"], [data-point="pavilion-13"],
-  [data-point="pavilion-15"],
+  [data-point="pavilion-15"], [data-point="pavilion-17"],
   [data-point="pavilion-22"]) {
-  transform: translate(calc(-100% - 12px), calc(-50% + var(--label-dy, 0px)));
+  transform: translate(calc(-100% - var(--label-dx, 12px)), calc(-50% + var(--label-dy, 0px)));
 }
 @media (max-width: 860px) {
   .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name {
-    padding: 0 3px; font-size: .54rem;
-    background: color-mix(in srgb, var(--surface) 86%, transparent);
-    transform: translate(10px, calc(-50% + var(--label-dy, 0px)));
+    translate: none;
+    padding: 0 4px; font-size: .625rem;
+    background: color-mix(in srgb, var(--surface) 90%, transparent);
+    transform: translate(var(--label-dx, 9px), calc(-50% + var(--label-dy, 0px)));
   }
+  .venue-coordinate-scroll[data-expanded] .venue-pin-name { font-size: .72rem; }
+  .venue-coordinate-scroll[data-expanded] .venue-zone-label { font-size: .69rem; }
   .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name:is(
     [data-point="pavilion-01"], [data-point="pavilion-03"],
     [data-point="pavilion-04"], [data-point="pavilion-05"],
     [data-point="pavilion-06"], [data-point="pavilion-07"],
     [data-point="pavilion-09"], [data-point="pavilion-11"],
     [data-point="pavilion-12"], [data-point="pavilion-13"],
-    [data-point="pavilion-15"],
-    [data-point="pavilion-22"]) {
-    transform: translate(calc(-100% - 10px), calc(-50% + var(--label-dy, 0px)));
+    [data-point="pavilion-14"], [data-point="pavilion-15"],
+    [data-point="pavilion-02"], [data-point="pavilion-16"],
+    [data-point="pavilion-17"], [data-point="pavilion-20"],
+    [data-point="pavilion-21"], [data-point="pavilion-22"]) {
+    transform: translate(calc(-100% - var(--label-dx, 9px)), calc(-50% + var(--label-dy, 0px)));
   }
   /* スマホ全体表示だけ、密集する施設名を上下にずらして重なりを減らす */
-  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-10"] { --label-dy: -6px; }
-  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-14"] { --label-dy: 6px; }
-  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-18"] { --label-dy: -6px; }
-  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-07"] { --label-dy: -6px; }
-  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-15"] { --label-dy: 6px; }
-  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-19"] { --label-dy: 6px; }
-  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-11"] { --label-dy: 6px; }
-  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-12"] { --label-dy: -6px; }
-  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-13"] { --label-dy: 6px; }
-  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-16"] { --label-dy: -6px; }
-  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-17"] { --label-dy: 6px; }
-  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-20"] { --label-dy: -7px; }
-  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-22"] { --label-dy: 7px; }
-  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-21"] { --label-dy: -7px; }
-  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-09"] { --label-dy: 7px; }
-  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-01"] { --label-dy: -7px; }
-  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-03"] { --label-dy: 7px; }
-  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-02"] { --label-dy: -7px; }
-  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-04"] { --label-dy: 7px; }
-  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-06"] { --label-dy: -7px; }
-  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-05"] { --label-dy: 7px; }
+  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-10"] { --label-dy: -8px; }
+  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-14"] { --label-dy: 8px; }
+  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-18"] { --label-dy: -4px; }
+  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-07"] { --label-dy: 6px; }
+  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-15"] { --label-dy: 8px; }
+  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-19"] { --label-dy: -12px; }
+  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-11"] { --label-dy: 4px; }
+  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-12"] { --label-dy: 4px; }
+  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-13"] { --label-dy: 0px; }
+  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-16"] { --label-dx: 2px; --label-dy: -6px; }
+  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-17"] { --label-dy: 0px; }
+  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-20"] { --label-dy: 8px; }
+  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-09"] { --label-dy: 0px; }
+  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-21"] { --label-dy: 8px; }
+  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-01"] { --label-dy: -8px; }
+  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-03"] { --label-dy: -8px; }
+  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-02"] { --label-dy: 0px; }
+  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-04"] { --label-dy: 10px; }
+  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-06"] { --label-dy: -8px; }
+  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-05"] { --label-dy: 6px; }
+  /* 大和ハウスとヤマザキはスマホ全体表示だけ右側へ出し、密集を避ける */
+  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-15"] {
+    transform: translate(9px, calc(-50% + var(--label-dy, 0px)));
+  }
+  .venue-coordinate-scroll:not([data-expanded]) .venue-pin-name[data-point="pavilion-22"] {
+    --label-dy: 0px;
+    transform: translate(9px, -50%);
+  }
 }
 /* 施設名ラベルの縦ずらし：密集地帯の被り回避（幾何チェック済み） */
 .venue-pin-name[data-point="pavilion-01"] { --label-dy: 0px; }
@@ -5476,8 +5500,9 @@ window.EXPO_DATA = {
       //  2) 北・中央の密集部は経度方向へ少し広げ、西の細い部分は圧縮する。
       //  3) 北・中央は縦に広げ、南の余白は圧縮して1000x740枠へ合わせる。
       //  4) 北側駐車場は縦を強く圧縮して北西に置く。
-      // 東西・南北の順序、隣接、所属は変えない。区画境と施設点は
-      // 公表座標がないため配置イメージで、分割面を主会場外周でクリップする。
+      // 東西・南北の順序、隣接、所属は変えない。施設点は公式会場図由来の
+      // 相対座標（順序・近接・大まかな距離比）を根拠に区画内へワープ配置し、
+      // 区画境は配置イメージ。分割面は主会場外周でクリップする。
       var svgNS = "http://www.w3.org/2000/svg";
       var terrain = document.createElementNS(svgNS, "svg");
       terrain.setAttribute("class", "venue-terrain");
@@ -5678,14 +5703,14 @@ window.EXPO_DATA = {
       // 目印の地点（%座標、CSSの[data-point]と対）と、文字チップの置き場所。
       // チップは施設名ラベルや区画名と被らない空きへ寄せ、線で地点と結ぶ
       var landmarkPoints = {
-        "main-gate": [33, 23.6], "entrance-plaza": [27.5, 29.7], "event-plaza": [18, 53.0],
-        "main-hall": [70.5, 44.6], "taisei-green-terrace": [72.5, 34.5], "world-plaza": [79, 48.0],
-        "global-commons": [90.5, 65.5], "tech-messe": [75.5, 68.9], "festival-stage": [78, 79.1]
+        "main-gate": [33, 25.5], "entrance-plaza": [29, 24], "event-plaza": [18, 53.0],
+        "main-hall": [63, 46], "taisei-green-terrace": [72.5, 34.5], "world-plaza": [79, 48.0],
+        "global-commons": [90.5, 65.5], "tech-messe": [75.5, 68.9], "festival-stage": [80, 79.1]
       };
       var landmarkChips = {
-        "main-gate": [31.5, 25.0], "entrance-plaza": [24.5, 26.4], "event-plaza": [15, 48.6],
-        "main-hall": [67.5, 42.6], "taisei-green-terrace": [70, 31.1], "world-plaza": [82.5, 53.4],
-        "global-commons": [83.5, 61.5], "tech-messe": [71.5, 70.9], "festival-stage": [73.5, 79.7]
+        "main-gate": [31.5, 25.0], "entrance-plaza": [24.5, 24.2], "event-plaza": [15, 48.6],
+        "main-hall": [54, 38], "taisei-green-terrace": [82, 34], "world-plaza": [79, 57.5],
+        "global-commons": [85, 63], "tech-messe": [60, 67], "festival-stage": [82, 74]
       };
       var leaderLayer = document.createElementNS(svgNS, "svg");
       leaderLayer.setAttribute("class", "venue-leaders");
@@ -5752,7 +5777,7 @@ window.EXPO_DATA = {
             "pavilion-03": "はなめぐり", "pavilion-04": "日本政府苑",
             "pavilion-05": "null\u2074", "pavilion-06": "UR GREEN",
             "pavilion-07": "つなぐ横浜館", "pavilion-08": "KAWASAKI",
-            "pavilion-09": "旅するタネ", "pavilion-10": "とうきゅう",
+            "pavilion-09": "タネと私", "pavilion-10": "とうきゅう",
             "pavilion-11": "KT Mobi+", "pavilion-12": "NTT EAST",
             "pavilion-13": "三菱未来館", "pavilion-14": "KAJIMA",
             "pavilion-15": "大和ハウス", "pavilion-16": "やさしく",
@@ -5796,7 +5821,7 @@ window.EXPO_DATA = {
       routeKey.append(el("span", "venue-route-sample"), "エリアのつながり（園路ではありません）");
       pinKey.appendChild(routeKey);
       var credit = el("p", "venue-map-credit");
-      credit.append("非公式マップです。施設名・所属・観覧方法と位置関係は公式発表の事実を取り入れ、図の線・配色は独自に描いています。主会場と北側駐車場の外周は公開地理データを緯度経度から投影し、HTML枠に合わせて少しデフォルメしています。区画境・施設点・園路のつながりは配置イメージで、縮尺は正確ではありません。");
+      credit.append("非公式マップです。施設名・所属・観覧方法は公式発表の事実を取り入れ、図の線・配色は独自に描いています。主会場と北側駐車場の外周は公開地理データを緯度経度から投影し、施設点は公式会場図の相対位置を基にHTML枠へ合わせて配置しています。区画境・園路のつながりは配置イメージで、縮尺は正確ではありません。");
       var officialLink = el("a", "", "公式の会場図");
       officialLink.href = venueMap.officialUrl;
       var termsLink = el("a", "", "公式利用規約");
