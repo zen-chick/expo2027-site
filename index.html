@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aby0vg0MoxCije5AVSGoO3gAM6Peg9kZFxecfM+Jfrk=' 'sha256-VlZr+9w1JbUcXTSrlfb+62tB94JrN6Uonry3/hVnmIc='; style-src 'sha256-RIbkC6titAzp4W6uFZ9N9z3Bn8ONnhAVkzti0bnuZzY='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1GdWBLWZ8i0r1eiV39tK2AA/5c2gcvT1TNK10CdA4YM=' 'sha256-bMeBqkdej0nEeTlCXoVuW8kU8CJDGZPvs9oT5Dh7MJw='; style-src 'sha256-/hJ3RUuIkSRnn4fo9D7mhrLamfLtjgLNIanoritwLBQ='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -1839,9 +1839,94 @@ button.retry {
 .venue-coordinate-plane [data-point="entrance-plaza"] { left: 17.5%; top: 6.2%; }
 .venue-coordinate-plane [data-point="event-plaza"] { left: 9.9%; top: 45.5%; }
 .venue-coordinate-plane [data-point="main-hall"] { left: 44.5%; top: 10.5%; }
-.venue-coordinate-plane [data-point="craft-hall"] { left: 40%; top: 45.2%; }
+.venue-coordinate-plane [data-point="taisei-green-terrace"] { left: 76%; top: 12%; }
+.venue-coordinate-plane [data-point="world-plaza"] { left: 84.5%; top: 18.5%; }
+.venue-coordinate-plane [data-point="global-commons"] { left: 90.5%; top: 10.5%; }
 .venue-coordinate-plane [data-point="tech-messe"] { left: 70.6%; top: 32.7%; }
 .venue-coordinate-plane [data-point="festival-stage"] { left: 82.2%; top: 57.9%; }
+
+/* 会場マップ刷新：地形に合わせたベタ塗り区画（暖色基調、寒色は国際ゾーンのみ）。
+   区画の境目は紙色の細線で分け、継ぎ目の隙間・二重線を出さない。 */
+.venue-terrain { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+.venue-terrain .terrain-land { fill: light-dark(#e3ead2, #24352a); }
+.venue-terrain .terrain-zone {
+  stroke: light-dark(#f5f8ed, #0e1912);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  cursor: pointer;
+}
+.venue-terrain .terrain-zone:hover { filter: brightness(1.05); }
+.venue-terrain .terrain-entrance { fill: light-dark(#f0ecd9, #33392c); }
+.venue-terrain [data-zone="west-gx"] { fill: light-dark(#cfe0b8, #3d5a3a); }
+.venue-terrain [data-zone="east-gx"] { fill: light-dark(#bcd8a8, #46684a); }
+.venue-terrain [data-zone="kids"] { fill: light-dark(#f2d5a7, #6b5636); }
+.venue-terrain [data-zone="international"] { fill: light-dark(#a9cfc4, #2f5f58); }
+.venue-terrain [data-zone="craft"] { fill: light-dark(#dfc09a, #66503a); }
+.venue-terrain [data-zone="farm"] { fill: light-dark(#e8df9e, #5f5c33); }
+.venue-terrain [data-zone="theme"] { fill: light-dark(#eec25e, #8a6a24); }
+.venue-terrain [data-zone="japan"] { fill: light-dark(#9fc48f, #35573d); }
+.venue-terrain [data-zone="satoyama"] { fill: light-dark(#93bd7a, #2e5238); }
+.venue-terrain .terrain-route {
+  fill: none;
+  stroke: light-dark(rgb(24 83 52 / 45%), rgb(123 211 154 / 45%));
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1 10;
+  pointer-events: none;
+}
+.venue-terrain .terrain-label {
+  fill: light-dark(#24351f, #f5f8ed);
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: light-dark(rgb(245 248 237 / 75%), rgb(14 25 18 / 75%));
+  stroke-width: 5;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.venue-terrain .terrain-label-small { font-size: 21px; font-weight: 650; }
+.venue-coordinate-plane .venue-pin[data-viewing="booking"] .venue-number {
+  background: light-dark(#155c78, #83cfe6); border-color: transparent; color: light-dark(#fff, #0e1912);
+}
+.venue-coordinate-plane .venue-pin[data-viewing="bookingPlus"] .venue-number {
+  background: light-dark(#136059, #6adcc7); border-color: transparent; color: light-dark(#fff, #0e1912);
+}
+.venue-coordinate-plane .venue-pin[data-viewing="ticket"] .venue-number {
+  background: light-dark(#85460b, #f0b269); border-color: transparent; color: light-dark(#fff, #0e1912);
+}
+.venue-coordinate-plane .venue-pin[data-viewing="openDoor"] .venue-number {
+  background: var(--ok); border-color: transparent; color: var(--on-ok);
+}
+.venue-coordinate-plane .venue-pin[data-viewing="calendar"] .venue-number {
+  background: light-dark(#634085, #d6b1f3); border-color: transparent; color: light-dark(#fff, #0e1912);
+}
+.venue-coordinate-plane .venue-pin[data-viewing="unpublished"] .venue-number {
+  background: var(--sub); border-color: transparent; color: var(--bg);
+}
+.venue-pin-key {
+  display: flex; flex-wrap: wrap; align-items: center;
+  column-gap: 12px; row-gap: 4px;
+  list-style: none; margin: 0; padding: 6px 0;
+  border-block-start: 1px solid var(--rule);
+  font-size: var(--type-meta); color: var(--sub);
+}
+.venue-pin-key li { display: inline-flex; align-items: center; gap: 5px; }
+.venue-pin-key .venue-pin-dot {
+  inline-size: 11px; block-size: 11px; border-radius: 50%;
+}
+.venue-pin-key [data-viewing="booking"] .venue-pin-dot { background: light-dark(#155c78, #83cfe6); }
+.venue-pin-key [data-viewing="bookingPlus"] .venue-pin-dot { background: light-dark(#136059, #6adcc7); }
+.venue-pin-key [data-viewing="ticket"] .venue-pin-dot { background: light-dark(#85460b, #f0b269); }
+.venue-pin-key [data-viewing="openDoor"] .venue-pin-dot { background: var(--ok); }
+.venue-pin-key [data-viewing="calendar"] .venue-pin-dot { background: light-dark(#634085, #d6b1f3); }
+.venue-pin-key [data-viewing="unpublished"] .venue-pin-dot { background: var(--sub); }
+.venue-map-credit {
+  margin: 0; padding-block: 6px;
+  border-block-start: 1px solid var(--rule);
+  font-size: var(--type-meta); color: var(--sub); line-height: 1.6;
+}
 </style>
 </head>
 <body class="watchboard">
@@ -2098,9 +2183,6 @@ window.EXPO_DATA = {
         ],
         "west-gx": [
           "イベントプラザ"
-        ],
-        "craft": [
-          "クラフト館"
         ]
       },
       "bands": [
@@ -2381,12 +2463,6 @@ window.EXPO_DATA = {
             "y": 105
           },
           {
-            "id": "craft-hall",
-            "name": "クラフト館",
-            "x": 400,
-            "y": 452
-          },
-          {
             "id": "tech-messe",
             "name": "マクニカ グリーンテック メッセ",
             "x": 706,
@@ -2397,6 +2473,27 @@ window.EXPO_DATA = {
             "name": "フェスティバルステージ",
             "x": 822,
             "y": 579
+          },
+          {
+            "id": "taisei-green-terrace",
+            "name": "TAISEI GREEN TERRACE",
+            "x": 760,
+            "y": 120,
+            "status": "配置イメージ"
+          },
+          {
+            "id": "world-plaza",
+            "name": "ワールドプラザ",
+            "x": 845,
+            "y": 185,
+            "status": "配置イメージ"
+          },
+          {
+            "id": "global-commons",
+            "name": "グローバスコモンズ",
+            "x": 905,
+            "y": 105,
+            "status": "配置イメージ"
           }
         ]
       }
@@ -4987,6 +5084,10 @@ window.EXPO_DATA = {
     function renderPin(facility) {
       var pin = el("button", "venue-pin");
       pin.type = "button";
+      var glyph = (viewingLabels.get(facility.method) || [])[1];
+      if (glyph && facility.method) {
+        pin.dataset.viewing = facility.method === viewingUnpublished ? "unpublished" : glyph;
+      }
       pin.title = facility.entry.title;
       pin.setAttribute("aria-label", facility.number + " " + facility.entry.title);
       if (watchboardMode) pin.setAttribute("aria-controls", "pavilion-detail");
@@ -5014,12 +5115,53 @@ window.EXPO_DATA = {
       viewport.appendChild(plane);
       var compass = diagram.querySelector(".venue-map-north");
       if (compass) plane.appendChild(compass);
-      venueMap.bands.forEach(function (band) {
-        var ground = el("div", "venue-band");
-        ground.dataset.band = band.id;
-        ground.appendChild(el("h4", "", band.label));
-        plane.appendChild(ground);
+      // 地形に合わせたベタ塗り区画。公式図の輪郭は写さず、
+      // 位置関係と区画の所属という事実だけを模式図として描く。
+      var svgNS = "http://www.w3.org/2000/svg";
+      var terrain = document.createElementNS(svgNS, "svg");
+      terrain.setAttribute("class", "venue-terrain");
+      terrain.setAttribute("viewBox", "0 0 1000 1000");
+      terrain.setAttribute("preserveAspectRatio", "none");
+      terrain.setAttribute("aria-hidden", "true");
+      function terrainPath(d, className, zone) {
+        var path = document.createElementNS(svgNS, "path");
+        path.setAttribute("d", d);
+        path.setAttribute("class", className);
+        if (zone) path.dataset.zone = zone;
+        terrain.appendChild(path);
+        return path;
+      }
+      terrainPath("M60,120 C60,40 180,20 340,30 C560,15 820,20 930,60 C980,120 960,240 920,320 C950,430 930,560 960,700 C985,830 950,960 850,975 C760,985 700,940 660,860 C630,760 640,660 600,580 C520,620 380,610 260,590 C140,575 60,520 45,420 C35,300 45,200 60,120 Z", "terrain-land");
+      var zoneShapes = [
+        ["west-gx", "西GXビレッジ", 162, 222, "M70,210 C120,175 230,175 275,200 C285,300 280,430 255,540 C190,575 100,560 65,500 C45,400 50,280 70,210 Z"],
+        ["east-gx", "東GXビレッジ", 355, 222, "M275,200 C330,175 405,180 435,215 C445,300 430,370 405,410 C360,430 300,425 282,400 C275,320 272,255 275,200 Z"],
+        ["craft", "クラフトビレッジ", 362, 528, "M282,400 C330,425 380,425 405,410 C450,430 475,500 460,565 C400,595 310,590 255,540 C265,480 272,435 282,400 Z"],
+        ["kids", "キッズビレッジ", 535, 388, "M460,360 C520,340 585,350 610,390 C620,470 605,545 565,580 C520,600 485,590 460,565 C450,500 450,420 460,360 Z"],
+        ["farm", "農と食ビレッジ", 548, 78, "M435,215 C470,120 560,55 675,45 C700,130 695,250 660,330 C620,365 540,370 480,355 C450,315 438,265 435,215 Z"],
+        ["international", "国際ゾーン", 802, 292, "M675,45 C790,30 905,45 945,95 C965,180 945,260 900,305 C830,330 730,335 660,330 C695,250 700,130 675,45 Z"],
+        ["theme", "テーマゾーン", 762, 362, "M605,400 C640,340 700,312 770,315 C850,318 905,350 920,400 C935,480 915,555 865,595 C780,628 675,622 612,582 C592,520 590,455 605,400 Z"],
+        ["japan", "日本ゾーン", 722, 688, "M640,640 C710,610 810,612 855,650 C875,720 860,800 810,835 C740,855 665,840 635,785 C620,730 622,675 640,640 Z"],
+        ["satoyama", "里山ビレッジ", 908, 722, "M855,650 C915,640 965,680 975,760 C982,860 945,950 865,968 C800,975 845,900 810,835 C860,800 875,720 855,650 Z"]
+      ];
+      zoneShapes.forEach(function ([zone, label, labelX, labelY, d]) {
+        terrainPath(d, "terrain-zone", zone);
+        var text = document.createElementNS(svgNS, "text");
+        text.setAttribute("class", "terrain-label");
+        text.setAttribute("x", labelX);
+        text.setAttribute("y", labelY);
+        text.textContent = label;
+        terrain.appendChild(text);
       });
+      terrainPath("M90,150 C90,60 200,35 300,45 C330,90 320,150 280,175 C200,195 110,190 90,150 Z", "terrain-zone terrain-entrance");
+      var entranceLabel = document.createElementNS(svgNS, "text");
+      entranceLabel.setAttribute("class", "terrain-label terrain-label-small");
+      entranceLabel.setAttribute("x", 195);
+      entranceLabel.setAttribute("y", 168);
+      entranceLabel.textContent = "メインゲート";
+      terrain.appendChild(entranceLabel);
+      terrainPath("M212,128 C260,270 350,390 485,455 C605,512 705,565 792,685", "terrain-route");
+      terrainPath("M212,128 C400,88 620,118 802,182", "terrain-route");
+      plane.appendChild(terrain);
       var key = el("ul", "venue-coordinate-key");
       key.setAttribute("aria-label", "会場の目印");
       coordinates.landmarks.forEach(function (point, index) {
@@ -5052,7 +5194,27 @@ window.EXPO_DATA = {
       zoneButtons.setAttribute("role", "group");
       zoneButtons.setAttribute("aria-label", "エリアで施設を絞り込む");
       areas.forEach(function (label, area) { zoneButtons.appendChild(areaButton(area, label)); });
-      diagram.append(zoom, viewport, key, zoneButtons);
+      terrain.querySelectorAll(".terrain-zone[data-zone]").forEach(function (path) {
+        path.addEventListener("click", function () {
+          var button = controls.get(path.dataset.zone);
+          if (button) button.click();
+        });
+      });
+      var pinKey = el("ul", "venue-pin-key");
+      pinKey.setAttribute("aria-label", "ピンの色は観覧方法");
+      methods.filter(Boolean).forEach(function (method) {
+        var [label, glyph] = viewingLabels.get(method) || [method];
+        var item = el("li");
+        item.dataset.viewing = method === viewingUnpublished ? "unpublished" : glyph;
+        item.append(el("span", "venue-pin-dot"), label);
+        pinKey.appendChild(item);
+      });
+      var credit = el("p", "venue-map-credit");
+      credit.append("位置関係は公式会場図（2026年10月9日更新）を参照した模式図です。縮尺は正確ではありません。ピンの位置は配置イメージです。");
+      var officialLink = el("a", "", "公式の会場図");
+      officialLink.href = venueMap.officialUrl;
+      credit.append(officialLink, "をご覧ください。");
+      diagram.append(zoom, viewport, key, pinKey, zoneButtons, credit);
       if (unlocated.childElementCount) {
         unlocated.prepend(el("span", "venue-note", "位置未確認"));
         diagram.appendChild(unlocated);
