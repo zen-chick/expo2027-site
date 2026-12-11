@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1GdWBLWZ8i0r1eiV39tK2AA/5c2gcvT1TNK10CdA4YM=' 'sha256-CxF3n73ORs/BRXYrD1PCu+CJB4Pv5r8A6wVIYmP5e7A='; style-src 'sha256-elyRaH+Ogy6iLG7mxCyB3HiKLLf1jaDoj10ElRPgCD0='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j4awrVlg6hkD371gMHM+/aYlOos0aF1126F3epUKslc=' 'sha256-DthYt5bl6vZQpJDIQdbF252byGcJ1XaD1sOdZ4NzR3I='; style-src 'sha256-ID1IDBVEwrKV7hFVVUhF1W+O9egEAkwlLJBlg6jM/U8='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -425,6 +425,28 @@ a { color: var(--main); }
 .overview-fact dt { font-weight: 700; }
 .overview-fact dd { margin: 0; }
 .overview-fact time { white-space: nowrap; }
+.ticket-prices {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--type-body);
+  font-variant-numeric: tabular-nums;
+}
+.ticket-prices :is(th, td) {
+  padding: 5px var(--row-inset);
+  border-block-end: 1px solid var(--rule);
+}
+.ticket-prices th { text-align: start; }
+.ticket-prices th:not(:first-child), .ticket-prices td { inline-size: 19%; text-align: end; white-space: nowrap; }
+.ticket-prices thead { border-block-start: 1px solid var(--rule); background: var(--surface); }
+.ticket-pricing-notes { margin-block-end: 8px; }
+.ticket-pricing-notes p { margin-inline: var(--row-inset); }
+.ticket-pricing-notes p:first-of-type { margin-block-start: 6px; }
+.ticket-school-rate { display: inline-block; max-inline-size: 100%; padding-inline-end: 12px; box-sizing: border-box; }
+.ticket-amount { white-space: nowrap; }
+@media (max-width: 480px) {
+  .ticket-prices :is(th, td) { padding-inline: 4px; }
+  .ticket-prices { font-size: var(--type-compact); }
+}
 .watchboard :is(.overview-fact, #pavilion-detail .card) { font-size: var(--type-body); line-height: 1.55; }
 .overview-english { display: block; color: var(--sub); font-size: var(--type-compact); }
 .watchboard :is(.watchboard-visit-guide, .watchboard-guide-group, .watchboard-sources li, .venue-detail) {
@@ -3556,6 +3578,7 @@ window.EXPO_DATA = {
     "tickets": [
       {
         "title": "1日券・夜間券・特別割引券",
+        "inPriceTable": true,
         "note": "1日券は早割・通常価格。夜間券は17時以降の入場が対象。",
         "source_url": "https://expo2027yokohama.or.jp/tickets-index/",
         "source_label": "協会のチケット案内",
@@ -3563,6 +3586,7 @@ window.EXPO_DATA = {
       },
       {
         "title": "通期パス・夏パス",
+        "inPriceTable": true,
         "note": "通期パスは会期中、夏パスは2027年7月1日〜8月31日に繰り返し入場可。",
         "source_url": "https://expo2027yokohama.or.jp/tickets-index/",
         "source_label": "協会のチケット案内",
@@ -3570,6 +3594,7 @@ window.EXPO_DATA = {
       },
       {
         "title": "団体割引券",
+        "inPriceTable": true,
         "note": "一般団体割引券・学校団体割引券",
         "source_url": "https://groupticket.expo2027yokohama.or.jp/",
         "source_label": "公式の団体予約案内",
@@ -3591,6 +3616,68 @@ window.EXPO_DATA = {
       }
     ],
     "watchboard": {
+      "ticketPricing": {
+        "rates": [
+          [
+            "1日券（早割）",
+            4900,
+            3000,
+            1400
+          ],
+          [
+            "1日券（通常）",
+            5500,
+            3300,
+            1500
+          ],
+          [
+            "夜間券",
+            3500,
+            1900,
+            900
+          ],
+          [
+            "特別割引券",
+            2800,
+            1700,
+            800
+          ],
+          [
+            "通期パス",
+            28000,
+            16000,
+            6500
+          ],
+          [
+            "夏パス",
+            12000,
+            7000,
+            3000
+          ],
+          [
+            "一般団体割引券",
+            5200,
+            3100,
+            1400
+          ]
+        ],
+        "schoolRates": [
+          [
+            "高校生",
+            1700
+          ],
+          [
+            "中学生・小学生・園児",
+            900
+          ]
+        ],
+        "notes": [
+          "税込。大人18歳以上、中人12〜17歳、小人4〜11歳。3歳以下は無料。",
+          "年齢は2027年4月1日時点。2027年3月の入場は2026年4月1日時点。",
+          "早割は2027年3月18日まで。通常の1日券・夜間券は3月19日から販売。夜間券は17時以降入場可。",
+          "通期パスは会期中、夏パスは2027年7月1日〜8月31日に繰り返し入場可。"
+        ]
+      },
       "overview": {
         "source_url": "https://expo2027yokohama.or.jp/about/overview/",
         "source_label": "協会の開催概要",
@@ -4574,6 +4661,38 @@ window.EXPO_DATA = {
     return facts;
   }
 
+  function ticketPriceTable(pricing) {
+    var formatAmount = new Intl.NumberFormat("ja-JP");
+    var amount = function (price) { return formatAmount.format(price) + "円"; };
+    var table = el("table", "ticket-prices");
+    table.setAttribute("aria-label", "入場チケットの税込料金");
+    var header = el("tr");
+    ["券種", "大人", "中人", "小人"].forEach(function (label) {
+      var cell = el("th", "", label);
+      cell.scope = "col";
+      header.appendChild(cell);
+    });
+    table.createTHead().appendChild(header);
+    var body = table.createTBody();
+    pricing.rates.forEach(function ([label, ...prices]) {
+      var row = el("tr");
+      var type = el("th", "", label);
+      type.scope = "row";
+      row.append(type, ...prices.map(function (price) { return el("td", "", amount(price)); }));
+      body.appendChild(row);
+    });
+    var notes = el("div", "ticket-pricing-notes");
+    notes.appendChild(overviewFactList([["学校団体割引券", ...pricing.schoolRates.map(function ([label, price]) {
+      var rate = el("span", "ticket-school-rate", label + " ");
+      rate.appendChild(el("span", "ticket-amount", amount(price)));
+      return rate;
+    })]]));
+    pricing.notes.forEach(function (note) { notes.appendChild(el("p", "venue-note", note)); });
+    var prices = document.createDocumentFragment();
+    prices.append(table, notes);
+    return prices;
+  }
+
   function renderWatchboardOverview(container, data) {
     var sections = data.sections;
     var overview = sections.watchboard.overview;
@@ -4615,6 +4734,10 @@ window.EXPO_DATA = {
         renderEntries(cards, entries, undefined, undefined, "h4");
         group.appendChild(cards);
       } else {
+        if (id === "tickets" && sections.watchboard.ticketPricing) {
+          group.appendChild(ticketPriceTable(sections.watchboard.ticketPricing));
+          entries = entries.filter(function (entry) { return !entry.inPriceTable; });
+        }
         group.appendChild(overviewFactList(entries.map(function (entry) {
           return [entry.title, entry.note || ""];
         })));
