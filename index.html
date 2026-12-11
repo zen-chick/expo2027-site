@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j4awrVlg6hkD371gMHM+/aYlOos0aF1126F3epUKslc=' 'sha256-5RLK32b2R0WWrUEHfKwq06vCG+aJGLBvpSaLH64+uQs='; style-src 'sha256-B0fLxzJU6B06uxNfUv/zK05scuFJF7eh02n8Q3Rvpmk='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-T+odllF70bQDaRaMHdqTjT78bEONSPdw3rGJ4aVcRUE=' 'sha256-lBKiyhpM1NYNNWJQEkSzhhQLPFRUIfIyrqKCMe96QJ0='; style-src 'sha256-B0fLxzJU6B06uxNfUv/zK05scuFJF7eh02n8Q3Rvpmk='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -3513,42 +3513,56 @@ window.EXPO_DATA = {
         "date": "2026-12-10",
         "source_url": "https://www.townnews.co.jp/0115/2026/12/10/865607.html",
         "publisher": "タウンニュース",
-        "kind": "NEWS"
+        "kind": "NEWS",
+        "scope": "expo"
       },
       {
         "title": "相鉄・東急や建設各社の展示を出展者発表会で取材",
         "date": "2026-12-09",
         "source_url": "https://www.re-port.net/article/topics/0000083485/",
         "publisher": "R.E.port",
-        "kind": "NEWS"
+        "kind": "NEWS",
+        "facilities": [
+          "SOTETSU PARK",
+          "とうきゅうグループ館",
+          "シミズ 森のまち",
+          "KAJIMA TREE"
+        ]
       },
       {
         "title": "テーマ館や日本政府苑など4施設を報道陣に公開",
         "date": "2026-11-26",
         "source_url": "https://www.fnn.jp/articles/-/1159964",
         "publisher": "FNNプライムオンライン",
-        "kind": "NEWS"
+        "kind": "NEWS",
+        "facilities": [
+          "テーマ館「ねっこ」",
+          "日本政府苑"
+        ]
       },
       {
         "title": "会期中のイベントカレンダーを公開",
         "date": "2026-11-30",
         "source_url": "https://expo2027yokohama.or.jp/news/detail/001714.html",
         "publisher": "GREEN×EXPO協会",
-        "kind": "公式"
+        "kind": "公式",
+        "scope": "expo"
       },
       {
         "title": "出展施設・展示の観覧方法を案内",
         "date": "2026-11-27",
         "source_url": "https://expo2027yokohama.or.jp/news/detail/001706.html",
         "publisher": "GREEN×EXPO協会",
-        "kind": "公式"
+        "kind": "公式",
+        "scope": "expo"
       },
       {
         "title": "コンビニで来場日時予約付き入場券を販売",
         "date": "2026-09-02",
         "source_url": "https://expo2027yokohama.or.jp/assets/docs/news/press_20260902_3.pdf#page=2",
         "publisher": "GREEN×EXPO協会",
-        "kind": "公式"
+        "kind": "公式",
+        "scope": "expo"
       }
     ],
     "access": [
@@ -4378,8 +4392,12 @@ window.EXPO_DATA = {
     return description;
   }
 
+  function articleFacilities(article) {
+    return article.facilities || (article.facility ? [article.facility] : []);
+  }
+
   function articlesForFacility(articles, facility) {
-    return articles.filter(function (article) { return article.facility === facility.title; });
+    return articles.filter(function (article) { return articleFacilities(article).includes(facility.title); });
   }
 
   function renderFacility(card, entry, pavilionNews, viewing) {
@@ -5078,7 +5096,7 @@ window.EXPO_DATA = {
       var search = searchableText(query.value);
       var words = search ? search.split(/\s+/u) : [];
       var filtered = entries.filter(function (entry) {
-        var content = searchableText([entry.title, entry.publisher, entry.scopeLabel].join(" "));
+        var content = searchableText([entry.title, entry.publisher, entry.scopeLabel, ...articleFacilities(entry)].join(" "));
         return (!activeKind || entry.kind === activeKind) &&
           criteria.every(function (criterion) { return !criterion.input.value || criterion.matches(entry); }) &&
           words.every(function (word) { return content.includes(word); });
@@ -5293,20 +5311,23 @@ window.EXPO_DATA = {
     if (!Array.isArray(sections.pavilions) || !Array.isArray(sections.pavilionNews) || !Array.isArray(sections.news)) {
       throw new TypeError("Invalid news data");
     }
-    var expoScope = watchboardMode ? "協会" : "博覧会全体";
+    var expoScope = "博覧会全体";
+    var multipleScope = "複数施設";
     var headlines = [...sections.news, ...sections.pavilionNews].map(function (article) {
-      var scope = article.kind === "公式" ? expoScope : "博覧会全体";
-      return { ...article, scopeLabel: article.facility || scope };
+      var facilities = articleFacilities(article);
+      var label = facilities.length > 1 ? multipleScope : facilities[0];
+      return { ...article, scopeLabel: label || (article.scope === "expo" ? expoScope : "") };
     });
     var facilityOptions = sections.pavilions.map(function (entry) { return [entry.title, entry.title]; });
     var scopeLabel = watchboardMode ? "博覧会・パビリオンで絞り込む" : "掲載範囲";
     var allScopes = watchboardMode ? "全記事" : "すべての記事";
-    var [scopeField, scope] = newsSelect(scopeLabel, [["", allScopes], ["expo", expoScope], ...facilityOptions], !watchboardMode);
+    var [scopeField, scope] = newsSelect(scopeLabel, [["", allScopes], ["expo", expoScope], ["multiple", multipleScope], ...facilityOptions], !watchboardMode);
     var criteria = [
       { field: scopeField, input: scope, matches: function (article) {
-        return scope.value === "expo"
-          ? !article.facility && (!watchboardMode || article.kind === "公式")
-          : article.facility === scope.value;
+        var facilities = articleFacilities(article);
+        if (scope.value === "expo") return article.scope === "expo";
+        if (scope.value === "multiple") return facilities.length > 1;
+        return facilities.includes(scope.value);
       } }
     ];
     if (watchboardMode) {
@@ -5331,7 +5352,7 @@ window.EXPO_DATA = {
       if (facility && selectPavilion) selectPavilion(facility);
     });
     return function (entry) {
-      if (scope.value && scope.value !== "expo" && scope.value !== entry.title) {
+      if (facilityOptions.some(function ([value]) { return value === scope.value; }) && scope.value !== entry.title) {
         scope.value = entry.title;
         updateHeadlines(headlines);
       }
@@ -6013,7 +6034,7 @@ window.EXPO_DATA = {
     back.type = "button";
     detail.append(back, results);
     var viewing = { ...sections.viewing, source: sections.survey.sources.viewing };
-    var facilityNews = [...sections.pavilionNews, ...(sections.pavilionSourceNews || []), ...(sections.pavilionXNews || [])];
+    var facilityNews = [...sections.pavilionNews, ...sections.news, ...(sections.pavilionSourceNews || []), ...(sections.pavilionXNews || [])];
     var current, lastTrigger, facilities;
     var splitLayout = window.matchMedia("(min-width: 800px)");
     var mapContainer = document.querySelector("#venue-map .section-content");
@@ -6166,7 +6187,7 @@ window.EXPO_DATA = {
           selectItems[index] = renderItemTabs(panel, panel.id, group[1], pavilionSection ? function (itemIndex) {
             activeItems[index] = itemIndex;
             if (activeGroup === index) onPavilionChange(group[1][itemIndex]);
-          } : undefined, pavilionSection ? sections.pavilionNews : undefined, viewing);
+          } : undefined, pavilionSection ? [...sections.pavilionNews, ...sections.news] : undefined, viewing);
         }
       } catch (e) {
         showError(panel, "情報の取得に失敗");
