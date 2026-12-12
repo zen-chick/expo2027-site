@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-T+odllF70bQDaRaMHdqTjT78bEONSPdw3rGJ4aVcRUE=' 'sha256-lBKiyhpM1NYNNWJQEkSzhhQLPFRUIfIyrqKCMe96QJ0='; style-src 'sha256-B0fLxzJU6B06uxNfUv/zK05scuFJF7eh02n8Q3Rvpmk='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ioS/w1t5lc9SDk7FJzd+f2idgh8bF1TjmCwSh54KZf8=' 'sha256-mjYIWpTF1QKqqMwGBSsnET3OHywJGDcDTAnBheaSANY='; style-src 'sha256-WKWOEzcYlWhoojKWd8nij0001WOPDGauZsNrs4SGAow='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -2312,6 +2312,28 @@ button.retry {
   .venue-coordinate-plane .venue-pin-name { display: block !important; font-size: .62rem; }
   .venue-zone-label .venue-label-full { display: inline !important; }
   .venue-zone-label .venue-label-short { display: none !important; }
+}
+
+.venue-coordinate-plane.venue-new-plane {
+  aspect-ratio: 1000 / 986;
+  max-inline-size: min(820px, 100%);
+  background: #d5dfc0;
+}
+.venue-new-map { display: block; inline-size: 100%; block-size: auto; }
+.venue-new-map text { font-family: inherit; }
+.venue-new-map .pin-hit { cursor: pointer; outline: none; }
+.venue-new-map .pin-hit:focus .focus-ring { opacity: 1 !important; }
+.venue-new-north {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 10px;
+  inline-size: 18px;
+  block-size: 23px;
+  pointer-events: none;
+}
+.venue-new-north svg { display: block; inline-size: 100%; block-size: 100%; }
+@media (max-width: 560px) {
+  .venue-new-north { inline-size: 16px; block-size: 20px; }
 }
 </style>
 </head>
@@ -5591,6 +5613,8 @@ window.EXPO_DATA = {
 
     if (coordinates) {
       diagram.classList.add("venue-coordinate-diagram");
+      var oldCompass = diagram.querySelector(".venue-map-north");
+      if (oldCompass) oldCompass.remove();
       var viewport = el("div", "venue-coordinate-scroll");
       viewport.setAttribute("role", "region");
       viewport.setAttribute("aria-label", "会場エリア図");
@@ -5604,359 +5628,724 @@ window.EXPO_DATA = {
         zoom.textContent = expanded ? "全体を表示" : "地図を拡大";
         if (!expanded) viewport.scrollLeft = 0;
       });
-      var plane = el("div", "venue-coordinate-plane");
+      var plane = el("div", "venue-coordinate-plane venue-new-plane");
       viewport.appendChild(plane);
-      // 接続点線（L3）と施設名ラベル（L5）は常時表示。切り替えボタンは置かない。
-      var compass = diagram.querySelector(".venue-map-north");
-      if (compass) {
-        compass.textContent = "北";
-        plane.appendChild(compass);
-      }
-      plane.appendChild(el("span", "venue-schematic", "外周は座標投影・少しデフォルメ"));
-      // 座標プロット＋少しデフォルメ。
-      // 主会場外周はOSM way 1370945861、北側駐車場はway 1395642559の
-      // 簡略化した緯度経度列（小数5桁）。公式図の線はなぞっていない。
-      // デフォルメ規則:
-      //  1) 等距円筒近似で投影し、北を上に固定する。
-      //  2) 北・中央の密集部は経度方向へ少し広げ、西の細い部分は圧縮する。
-      //  3) 北・中央は縦に広げ、南の余白は圧縮して1000x740枠へ合わせる。
-      //  4) 北側駐車場は縦を強く圧縮して北西に置く。
-      // 東西・南北の順序、隣接、所属は変えない。施設点は公式会場図由来の
-      // 相対座標（順序・近接・大まかな距離比）を根拠に区画内へワープ配置し、
-      // 区画境は配置イメージ。分割面は主会場外周でクリップする。
-      var svgNS = "http://www.w3.org/2000/svg";
-      var terrain = document.createElementNS(svgNS, "svg");
-      terrain.setAttribute("class", "venue-terrain");
-      terrain.setAttribute("viewBox", "0 0 1000 740");
-      terrain.setAttribute("preserveAspectRatio", "none");
-      terrain.setAttribute("aria-hidden", "true");
-      var MAIN_GEO = [
-        [35.48588,139.48050],[35.48472,139.48053],[35.48463,139.48403],
-        [35.48436,139.48470],[35.48430,139.48644],[35.48401,139.49106],
-        [35.48323,139.49106],[35.48269,139.49062],[35.48082,139.49074],
-        [35.48024,139.49125],[35.48054,139.49343],[35.48080,139.49503],
-        [35.48088,139.49606],[35.48169,139.49735],[35.48289,139.49807],
-        [35.48395,139.49786],[35.48453,139.49769],[35.48319,139.49593],
-        [35.48467,139.49352],[35.48562,139.49353],[35.48563,139.49507],
-        [35.48587,139.49515],[35.48607,139.49492],[35.48684,139.49401],
-        [35.48735,139.49337],[35.48791,139.49279],[35.48837,139.49242],
-        [35.48959,139.49182],[35.48946,139.49169],[35.48929,139.49088],
-        [35.48925,139.48541],[35.48887,139.48482],[35.48614,139.48318],
-        [35.48612,139.48179],[35.48598,139.48100],[35.48598,139.48065]
-      ];
-      var PARKING_GEO = [
-        [35.48925,139.48541],[35.49289,139.48528],[35.49472,139.48443],
-        [35.49471,139.48033],[35.49254,139.48059],[35.48997,139.48085],
-        [35.48882,139.48097],[35.48846,139.48096],[35.48798,139.48087],
-        [35.48769,139.48079],[35.48720,139.48056],[35.48680,139.48047],
-        [35.48588,139.48050],[35.48598,139.48065],[35.48598,139.48100],
-        [35.48612,139.48179],[35.48614,139.48318],[35.48887,139.48482],
-        [35.48887,139.48522],[35.48925,139.48520]
-      ];
-      function smoothStep(a, b, x) {
-        var t = Math.max(0, Math.min(1, (x - a) / (b - a)));
-        return t * t * (3 - 2 * t);
-      }
-      function projectMain(lat, lon) {
-        var u = (lon - 139.4803) / (139.4982 - 139.4803);
-        var v = (lat - 35.4801) / (35.4897 - 35.4801);
-        var fu = u + 0.28 * v * v * smoothStep(0.15, 0.70, u) * (1 - u)
-          - 0.02 * (1 - smoothStep(0.02, 0.22, u)) * u;
-        var fv = v + 0.12 * smoothStep(0.30, 0.85, v) * (1 - v);
-        return [42 + 916 * fu, 706 - 574 * fv];
-      }
-      function projectParking(lat, lon) {
-        var u = (lon - 139.4803) / (139.4982 - 139.4803);
-        var v = (lat - 35.4858) / (35.4948 - 35.4858);
-        return [42 + 430 * u, 116 - 82 * Math.pow(Math.max(0, v), 0.82)];
-      }
-      function smoothClosedPath(points) {
-        var n = points.length;
-        var d = "";
-        for (var i = 0; i < n; i++) {
-          var p0 = points[(i + n - 1) % n], p1 = points[i];
-          var p2 = points[(i + 1) % n], p3 = points[(i + 2) % n];
-          var c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
-          var c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-          if (!i) d += "M" + p1[0].toFixed(1) + "," + p1[1].toFixed(1) + " ";
-          d += "C" + c1[0].toFixed(1) + "," + c1[1].toFixed(1) + " " +
-            c2[0].toFixed(1) + "," + c2[1].toFixed(1) + " " +
-            p2[0].toFixed(1) + "," + p2[1].toFixed(1) + " ";
-        }
-        return d + "Z";
-      }
-      function polygonPath(points) {
-        return "M" + points.map(function (point) {
-          return point[0] + "," + point[1];
-        }).join(" L") + " Z";
-      }
-      function terrainPath(d, className, zone, parent) {
-        var path = document.createElementNS(svgNS, "path");
-        path.setAttribute("d", d);
-        path.setAttribute("class", className);
-        if (zone) path.dataset.zone = zone;
-        (parent || terrain).appendChild(path);
-        return path;
-      }
-      var mainOutline = smoothClosedPath(MAIN_GEO.map(function (point) {
-        return projectMain(point[0], point[1]);
+      var facilitiesByName = new Map(facilities.map(function (facility) {
+        return [facility.entry.title, facility];
       }));
-      // 周辺の参考線（正確な線形は主張しない弱い線）と北側駐車場
-      [
-        ["terrain-reference terrain-road", "M48,20 C46,180 48,360 58,520"],
-        ["terrain-reference terrain-road", "M20,24 C260,18 560,22 860,34"],
-        ["terrain-reference terrain-river", "M188,118 C205,230 225,340 270,455 C300,530 330,610 355,700"],
-        ["terrain-reference terrain-river", "M930,390 C905,500 875,610 850,720"]
-      ].forEach(function ([className, d]) { terrainPath(d, className); });
-      terrainPath(smoothClosedPath(PARKING_GEO.map(function (point) {
-        return projectParking(point[0], point[1]);
-      })), "terrain-parking");
-      // 9区画＋入口広場: 共有境界の分割面。主会場外周でクリップして
-      // 区画が外周の外へ出ないようにし、継ぎ目をなくす。
-      // 区画トポロジー（公式区分の順序を保つ配置イメージ）:
-      // 北エリア=入口広場(北西)・西GX(北西〜中央西、西尾部南側含む)・
-      // 東GX(北中央)・キッズ(北東中央)・国際(北東〜東)・
-      // クラフト(中央)・農と食(中央東、キッズ/国際の南)。
-      // テーマは北と南をつなぐ連続した中央帯、南エリア=日本・里山(南東)。
-      var ZONE_POLYGONS = [
-        ["entrance", [[0,120],[365,120],[350,285],[230,330],[0,360]]],
-        ["west-gx", [[365,120],[500,120],[490,360],[430,455],[0,455],[0,360],[230,330],[350,285]]],
-        ["east-gx", [[500,120],[615,120],[605,345],[490,360]]],
-        ["kids", [[615,120],[700,120],[700,300],[605,345]]],
-        ["international", [[700,120],[1000,120],[1000,520],[850,520],[820,455],[760,360],[700,300]]],
-        ["craft", [[490,360],[605,345],[650,430],[620,500],[560,500],[455,500],[430,455]]],
-        ["farm", [[605,345],[700,300],[760,360],[820,455],[760,500],[620,500],[650,430]]],
-        ["theme", [[560,500],[620,500],[760,500],[820,455],[850,520],[1000,520],[790,600],[650,625],[560,560]]],
-        ["japan", [[560,560],[650,625],[790,600],[760,740],[560,740]]],
-        ["satoyama", [[790,600],[1000,520],[1000,740],[760,740]]]
-      ];
-      var defs = document.createElementNS(svgNS, "defs");
-      var clip = document.createElementNS(svgNS, "clipPath");
-      clip.id = "venue-main-clip";
-      var clipPath = document.createElementNS(svgNS, "path");
-      clipPath.setAttribute("d", mainOutline);
-      clip.appendChild(clipPath);
-      defs.appendChild(clip);
-      terrain.appendChild(defs);
-      var zoneLayer = document.createElementNS(svgNS, "g");
-      zoneLayer.setAttribute("clip-path", "url(#venue-main-clip)");
-      terrain.appendChild(zoneLayer);
-      ZONE_POLYGONS.forEach(function ([zone, points]) {
-        terrainPath(polygonPath(points), "terrain-zone", zone, zoneLayer);
-      });
-      var plaza = document.createElementNS(svgNS, "ellipse");
-      plaza.setAttribute("class", "terrain-entrance-plaza");
-      plaza.setAttribute("cx", "282"); plaza.setAttribute("cy", "232");
-      plaza.setAttribute("rx", "44"); plaza.setAttribute("ry", "60");
-      plaza.setAttribute("transform", "rotate(-10 282 232)");
-      zoneLayer.appendChild(plaza);
-      // 共有境界の紙色細線
-      [
-        [[365,120],[350,285]], [[350,285],[230,330]], [[230,330],[0,360]],
-        [[500,120],[490,360]], [[490,360],[430,455]], [[615,120],[605,345]],
-        [[700,120],[700,300]], [[605,345],[700,300]], [[700,300],[760,360]],
-        [[760,360],[820,455]], [[820,455],[850,520]], [[850,520],[1000,520]], [[490,360],[605,345]],
-        [[605,345],[650,430]], [[650,430],[620,500]], [[620,500],[760,500]],
-        [[760,500],[820,455]], [[430,455],[455,500]], [[455,500],[560,500]],
-        [[560,500],[560,560]], [[560,560],[650,625]], [[650,625],[790,600]], [[790,600],[1000,520]], [[790,600],[760,740]]
-      ].forEach(function (points) {
-        terrainPath("M" + points.map(function (point) {
-          return point[0] + "," + point[1];
-        }).join(" L"), "terrain-edges", null, zoneLayer);
-      });
-      terrainPath(mainOutline, "terrain-outline-halo");
-      terrainPath(mainOutline, "terrain-outline");
-      plane.appendChild(terrain);
-      [["parking", "北側駐車場（予定地）"], ["ring-road", "環状4号線"],
-       ["hachioji", "八王子街道"], ["aizawa", "相沢川"], ["izumi", "和泉川"]
-      ].forEach(function ([id, label]) {
-        var contextLabel = el("span", "venue-context-label", label);
-        contextLabel.dataset.context = id;
-        contextLabel.setAttribute("aria-hidden", "true");
-        plane.appendChild(contextLabel);
-      });
-      // L3 接続レイヤー（区画・ピンの下、常時表示）。名前主役に園路の
-      // 読みやすさを少し混ぜる弱い点線で、実園路ではない。
-      var ROUTES = [
-        "M330,180 C420,230 520,260 620,285 C680,330 705,390 720,455 C735,525 720,595 700,650",
-        "M180,392 C330,410 470,420 580,430 C680,425 770,390 835,350 C860,430 855,545 845,630"
-      ];
-      var routeLayer = document.createElementNS(svgNS, "svg");
-      routeLayer.setAttribute("class", "venue-routes");
-      routeLayer.setAttribute("viewBox", "0 0 1000 740");
-      routeLayer.setAttribute("preserveAspectRatio", "none");
-      routeLayer.setAttribute("aria-hidden", "true");
-      ROUTES.forEach(function (d) {
-        ["terrain-route-halo", "terrain-route"].forEach(function (className) {
-          var path = document.createElementNS(svgNS, "path");
-          path.setAttribute("d", d);
-          path.setAttribute("class", className);
-          routeLayer.appendChild(path);
-        });
-      });
-      plane.appendChild(routeLayer);
-      var zoneLabels = [
-        ["entrance", "入口広場", "入口"],
-        ["west-gx", "西GXビレッジ", "西GX"],
-        ["east-gx", "東GXビレッジ", "東GX"],
-        ["kids", "キッズ\nビレッジ", "キッズ"],
-        ["international", "国際\nゾーン", "国際"],
-        ["craft", "クラフトビレッジ", "クラフト"],
-        ["farm", "農と食ビレッジ", "農と食"],
-        ["theme", "テーマゾーン", "テーマ"],
-        ["japan", "日本ゾーン", "日本"],
-        ["satoyama", "里山\nビレッジ", "里山"]
-      ];
-      zoneLabels.forEach(function ([zone, full, short]) {
-        var label = el("span", "venue-zone-label");
-        label.dataset.label = zone;
-        label.setAttribute("aria-hidden", "true");
-        label.append(el("span", "venue-label-full", full), el("span", "venue-label-short", short));
-        plane.appendChild(label);
-      });
+      (function renderVenueMapDrawing() {
+        var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("class", "venue-new-map");
+        svg.setAttribute("viewBox", "0 16 1000 986");
+        svg.setAttribute("role", "img");
+        svg.setAttribute("aria-label", "GREEN×EXPO 2027 会場マップ。北が上。会場枠・9区画・白く抜いた通路・目印AからI・施設の番号ピンを表示しています。エリア名は会場枠の外側に置き、細い線で対応する区画を示しています。");
+        plane.appendChild(svg);
+        var north = el("div", "venue-new-north");
+        north.setAttribute("role", "img");
+        north.setAttribute("aria-label", "北矢印。北が上");
+        north.innerHTML = '<svg viewBox="0 12 24 30" aria-hidden="true"><g fill="none" stroke-linecap="square"><path d="M14 14 L5.5 26.5 M5.5 26.5 L19 26.5 M14 14 L14 40 M2.5 33.5 L21.5 33.5" stroke="#fdfcf2" stroke-width="5.2"/><path d="M14 14 L5.5 26.5 M5.5 26.5 L19 26.5 M14 14 L14 40 M2.5 33.5 L21.5 33.5" stroke="#2f4030" stroke-width="2.4"/></g></svg>';
+        plane.appendChild(north);
+var DATA = {"view":{"lonMin":139.4797,"lonMax":139.4987,"latMin":35.4796,"latMax":35.4954},"venue":[[35.48459,139.48289],[35.48462,139.48403],[35.48436,139.4847],[35.484,139.49106],[35.48323,139.49106],[35.48269,139.49063],[35.48082,139.49074],[35.48024,139.49125],[35.48089,139.49606],[35.48169,139.49735],[35.48289,139.49807],[35.48453,139.49769],[35.48318,139.49593],[35.48467,139.49351],[35.48562,139.49353],[35.4856,139.4949],[35.48594,139.49513],[35.48684,139.49401],[35.48791,139.49279],[35.48838,139.49243],[35.48959,139.49182],[35.48929,139.49087],[35.48924,139.48542],[35.48887,139.48483],[35.48855,139.48447],[35.48821,139.48411],[35.4874,139.48344],[35.48659,139.48304],[35.48571,139.48284]],"parking":[[35.49472,139.48443],[35.4947,139.48033],[35.48997,139.48086],[35.48935,139.4805],[35.48879,139.48004],[35.48459,139.48004],[35.48459,139.48114],[35.48879,139.48114],[35.48879,139.48422],[35.48855,139.48447],[35.48887,139.48483],[35.48924,139.48542],[35.49289,139.48529]],"bus":[[35.48879,139.48114],[35.48879,139.48422],[35.48855,139.48447],[35.48821,139.48411],[35.4874,139.48344],[35.48659,139.48304],[35.48571,139.48284],[35.48459,139.48289],[35.48459,139.48114]],"park":[[35.4849,139.4842],[35.4845,139.49],[35.48349,139.49101],[35.481,139.49131],[35.4807,139.49349],[35.4812,139.4968],[35.483,139.4976],[35.48441,139.49729],[35.4834,139.49579],[35.48479,139.4934],[35.48569,139.4934],[35.48659,139.49401],[35.4876,139.4926],[35.4883,139.4923],[35.4892,139.49159],[35.4891,139.48561],[35.48859,139.48491],[35.48749,139.48371],[35.486,139.48331]],"target":[[35.49472,139.48443],[35.4947,139.48033],[35.48997,139.48086],[35.48935,139.4805],[35.48879,139.48004],[35.48459,139.48004],[35.48459,139.48289],[35.48462,139.48403],[35.48436,139.4847],[35.484,139.49106],[35.48323,139.49106],[35.48269,139.49063],[35.48082,139.49074],[35.48024,139.49125],[35.48089,139.49606],[35.48169,139.49735],[35.48289,139.49807],[35.48453,139.49769],[35.48318,139.49593],[35.48467,139.49351],[35.48562,139.49353],[35.4856,139.4949],[35.48594,139.49513],[35.48684,139.49401],[35.48791,139.49279],[35.48838,139.49243],[35.48959,139.49182],[35.48929,139.49087],[35.48924,139.48542],[35.49289,139.48529]],"zones":[{"id":"zone-west","name":"西GXビレッジ","coords":[[35.48609,139.4831],[35.48735,139.48404],[35.48807,139.48481],[35.48798,139.48526],[35.48663,139.4857],[35.48581,139.48559],[35.48464,139.4847],[35.48477,139.483]],"color":"#b3ccd2","label":[35.48631,139.48525],"lines":["西GX","ビレッジ"]},{"id":"zone-east","name":"東GXビレッジ","coords":[[35.48798,139.48526],[35.48862,139.48779],[35.48862,139.48923],[35.48699,139.48934],[35.48599,139.48945],[35.48581,139.48559],[35.48663,139.4857]],"color":"#84aabe","label":[35.48718,139.48684],"lines":["東GX","ビレッジ"]},{"id":"zone-agri","name":"農と食ビレッジ","coords":[[35.48907,139.49132],[35.48835,139.49226],[35.4874,139.49325],[35.48645,139.49425],[35.48581,139.4948],[35.48581,139.49193],[35.48627,139.49182],[35.48771,139.49165]],"color":"#e5bcb4","label":[35.48868,139.49182],"lines":["農と食","ビレッジ"]},{"id":"zone-intl","name":"国際ゾーン","coords":[[35.48862,139.48923],[35.48911,139.49044],[35.48907,139.49132],[35.48771,139.49165],[35.48627,139.49182],[35.48599,139.48945],[35.48699,139.48934]],"color":"#87b7a4","label":[35.48675,139.4903],"lines":["国際","ゾーン"]},{"id":"zone-craft","name":"クラフトビレッジ","coords":[[35.48581,139.48559],[35.48599,139.48945],[35.48446,139.48967],[35.48423,139.4879],[35.48464,139.4847]],"color":"#dfb088","label":[35.48566,139.48711],"lines":["クラフト","ビレッジ"]},{"id":"zone-kids","name":"キッズビレッジ","coords":[[35.48599,139.48945],[35.48627,139.49182],[35.48581,139.49193],[35.48428,139.49188],[35.48446,139.48967]],"color":"#e6d18c","label":[35.48566,139.49163],"lines":["キッズ","ビレッジ"]},{"id":"zone-theme","name":"テーマゾーン","coords":[[35.48581,139.49193],[35.48581,139.4948],[35.48572,139.49491],[35.48565,139.49348],[35.48482,139.49331],[35.48419,139.49414],[35.48337,139.49491],[35.48324,139.49364],[35.48428,139.49188]],"color":"#a9c67f","label":[35.48479,139.4927],"lines":["テーマ","ゾーン"]},{"id":"zone-japan","name":"日本ゾーン","coords":[[35.48428,139.49188],[35.48324,139.49364],[35.48265,139.4943],[35.48084,139.49375],[35.48057,139.49154],[35.48229,139.49094],[35.48355,139.49127]],"color":"#cbbede","label":[35.48262,139.49296],"lines":["日本","ゾーン"]},{"id":"zone-satoyama","name":"里山ビレッジ","coords":[[35.48324,139.49364],[35.48337,139.49491],[35.48292,139.49717],[35.48183,139.49706],[35.48102,139.49519],[35.48084,139.49375],[35.48265,139.4943]],"color":"#92b58a","label":[35.48306,139.49536],"lines":["里山","ビレッジ"]}],"landmarks":[{"id":"lm-a","letter":"A","name":"メインゲート","zone":null,"lat":35.4888,"lon":139.48509,"chip":[35.4888,139.48509]},{"id":"lm-b","letter":"B","name":"エントランス広場","zone":null,"lat":35.48835,"lon":139.48625,"chip":[35.48835,139.48625]},{"id":"lm-c","letter":"C","name":"イベントプラザ","zone":"西GXビレッジ","lat":35.48486,"lon":139.4836,"chip":[35.48486,139.4836]},{"id":"lm-d","letter":"D","name":"メインホール","zone":"農と食ビレッジ","lat":35.48751,"lon":139.49221,"chip":[35.48751,139.49221]},{"id":"lm-e","letter":"E","name":"マクニカ グリーンテック メッセ","zone":"テーマゾーン","lat":35.48414,"lon":139.49309,"chip":[35.48414,139.49309]},{"id":"lm-f","letter":"F","name":"フェスティバルステージ","zone":"テーマゾーン","lat":35.4836,"lon":139.49452,"chip":[35.48334,139.49414]},{"id":"lm-g","letter":"G","name":"TAISEI GREEN TERRACE","zone":"国際ゾーン","lat":35.48817,"lon":139.48989,"chip":[35.48817,139.48989]},{"id":"lm-h","letter":"H","name":"ワールドプラザ","zone":"国際ゾーン","lat":35.48726,"lon":139.49072,"chip":[35.4874,139.49026]},{"id":"lm-i","letter":"I","name":"グローバルコモンズ","zone":"国際ゾーン","lat":35.48649,"lon":139.49138,"chip":[35.48649,139.49138]}],"facilities":[{"id":"fac-01","no":1,"name":"テーマ館「ねっこ」","zone":"テーマゾーン","lat":35.48532,"lon":139.4927,"method":"予約＋並び列","cat":"both","short":"ねっこ","lines":null,"anchor":"start","dx":14,"dy":-14},{"id":"fac-02","no":2,"name":"屋内出展施設「はなめぐり」","zone":"テーマゾーン","lat":35.4841,"lon":139.49403,"method":"予約＋並び列","cat":"both","short":"はなめぐり","lines":null,"anchor":"start","dx":14,"dy":0},{"id":"fac-03","no":3,"name":"園芸文化館「いろはにわ」","zone":"日本ゾーン","lat":35.48265,"lon":139.4921,"method":"予約＋並び列","cat":"both","short":"いろはにわ","lines":null,"anchor":"end","dx":-14,"dy":0},{"id":"fac-04","no":4,"name":"日本政府苑","zone":"日本ゾーン","lat":35.48165,"lon":139.4932,"method":"日により異なる","cat":"daily","short":"日本政府苑","lines":null,"anchor":"end","dx":-14,"dy":0},{"id":"fac-05","no":5,"name":"null⁴（テトラヌル）","zone":"里山ビレッジ","lat":35.48238,"lon":139.4953,"method":"予約＋並び列","cat":"both","short":"null⁴","lines":null,"anchor":"start","dx":14,"dy":0},{"id":"fac-06","no":6,"name":"UR GREEN TABLE","zone":"里山ビレッジ","lat":35.48193,"lon":139.49651,"method":"予約＋並び列（屋内は原則予約制）","cat":"both","short":"UR TABLE","lines":null,"anchor":"start","dx":14,"dy":0},{"id":"fac-07","no":7,"name":"つなぐ横浜フィールド","zone":"里山ビレッジ","lat":35.48129,"lon":139.49496,"method":"未発表","cat":"unknown","short":"横浜フィールド","lines":null,"anchor":"start","dx":14,"dy":0},{"id":"fac-08","no":8,"name":"Vibrant INOCHI Forest かながわ館","zone":"農と食ビレッジ","lat":35.48788,"lon":139.49199,"method":"未発表","cat":"unknown","short":"かながわ館","lines":null,"anchor":"middle","dx":64,"dy":-33},{"id":"fac-09","no":9,"name":"つなぐ横浜館","zone":"西GXビレッジ","lat":35.48744,"lon":139.48448,"method":"予約＋並び列","cat":"both","short":"つなぐ横浜館","lines":null,"anchor":"end","dx":-14,"dy":-14},{"id":"fac-10","no":10,"name":"とうきゅうグループ館","zone":"西GXビレッジ","lat":35.48722,"lon":139.48526,"method":"予約＋並び列","cat":"both","short":"とうきゅう館","lines":null,"anchor":"middle","dx":22,"dy":-42},{"id":"fac-11","no":11,"name":"KT GROUP Mobi+","zone":"西GXビレッジ","lat":35.48645,"lon":139.48404,"method":"完全予約制","cat":"reserve","short":"KT Mobi+","lines":null,"anchor":"end","dx":-14,"dy":0},{"id":"fac-12","no":12,"name":"NTT EAST館「well」","zone":"西GXビレッジ","lat":35.48622,"lon":139.48504,"method":"予約＋並び列","cat":"both","short":"NTT EAST","lines":null,"anchor":"middle","dx":-42,"dy":-52},{"id":"fac-13","no":13,"name":"大林組 モリソラミライ","zone":"西GXビレッジ","lat":35.4855,"lon":139.48355,"method":"未発表","cat":"unknown","short":"モリソラミライ","lines":null,"anchor":"end","dx":-14,"dy":0},{"id":"fac-14","no":14,"name":"三菱みんなの未来館","zone":"西GXビレッジ","lat":35.48527,"lon":139.48448,"method":"予約＋並び列","cat":"both","short":"三菱未来館","lines":null,"anchor":"middle","dx":22,"dy":-25},{"id":"fac-15","no":15,"name":"KAJIMA TREE","zone":"東GXビレッジ","lat":35.48771,"lon":139.48702,"method":"予約不要","cat":"free","short":"KAJIMA TREE","lines":null,"anchor":"start","dx":14,"dy":-14},{"id":"fac-16","no":16,"name":"大和ハウスグループ エンドレスハートパーク","zone":"東GXビレッジ","lat":35.48694,"lon":139.48823,"method":"予約不要","cat":"free","short":"大和ハウス","lines":null,"anchor":"middle","dx":42,"dy":-33},{"id":"fac-17","no":17,"name":"やさしくなりたい。STUDIO","zone":"東GXビレッジ","lat":35.48627,"lon":139.48735,"method":"予約不要","cat":"free","short":"やさしくなりたい。STUDIO","lines":["やさしく","STUDIO"],"anchor":"start","dx":14,"dy":0},{"id":"fac-18","no":18,"name":"竹中グループ くるくるく","zone":"クラフトビレッジ","lat":35.48514,"lon":139.48669,"method":"予約＋並び列","cat":"both","short":"くるくるく","lines":null,"anchor":"end","dx":-14,"dy":14},{"id":"fac-19","no":19,"name":"住友林業館「ひゃくの森」","zone":"クラフトビレッジ","lat":35.48505,"lon":139.48846,"method":"未発表","cat":"unknown","short":"ひゃくの森","lines":null,"anchor":"middle","dx":-22,"dy":25},{"id":"fac-20","no":20,"name":"SOTETSU PARK","zone":"キッズビレッジ","lat":35.48532,"lon":139.4905,"method":"予約不要（一部区画は整理券・並び列）","cat":"free","short":"SOTETSU PARK","lines":null,"anchor":"middle","dx":0,"dy":33},{"id":"fac-21","no":21,"name":"シミズ 森のまち","zone":"キッズビレッジ","lat":35.48514,"lon":139.49143,"method":"予約＋並び列","cat":"both","short":"シミズ森のまち","lines":null,"anchor":"middle","dx":-42,"dy":52},{"id":"fac-22","no":22,"name":"KAWASAKI NATURE LOOP","zone":"キッズビレッジ","lat":null,"lon":null,"method":"予約＋整理券（一部展示）","cat":"ticket","short":"KAWASAKI NATURE LOOP","lines":["KAWASAKI","NATURE LOOP"],"anchor":"middle","dx":0,"dy":30},{"id":"fac-23","no":23,"name":"旅するタネと私","zone":"農と食ビレッジ","lat":35.48807,"lon":139.49226,"method":"完全予約制","cat":"reserve","short":"旅するタネと私","lines":null,"anchor":"middle","dx":64,"dy":-52},{"id":"fac-24","no":24,"name":"JAグループ 「いただきます」を生むチカラ","zone":"農と食ビレッジ","lat":35.48713,"lon":139.49221,"method":"未発表","cat":"unknown","short":"JAグループ","lines":null,"anchor":"middle","dx":64,"dy":-52},{"id":"fac-25","no":25,"name":"HONEY HARMONY GARDEN","zone":"農と食ビレッジ","lat":35.48703,"lon":139.49331,"method":"予約不要（混雑時に整理券・入場制限あり）","cat":"free","short":"HONEY HARMONY","lines":["HONEY","HARMONY"],"anchor":"start","dx":14,"dy":-14},{"id":"fac-26","no":26,"name":"明治グループ「ORAGA VILLAGE 未来のふるさと」","zone":"農と食ビレッジ","lat":35.48636,"lon":139.49237,"method":"完全予約制（変更の可能性あり）","cat":"reserve","short":"ORAGA VILLAGE","lines":null,"anchor":"start","dx":14,"dy":-14},{"id":"fac-27","no":27,"name":"ヤマザキ「明日の明るい食卓」館","zone":"農と食ビレッジ","lat":35.48618,"lon":139.49364,"method":"完全予約制","cat":"reserve","short":"ヤマザキ館","lines":null,"anchor":"start","dx":13,"dy":6}]};
+var W = 1000, H = 1019;
+var V = DATA.view;
+function X(lon){ return (lon - V.lonMin) / (V.lonMax - V.lonMin) * W; }
+function Y(lat){ return (V.latMax - lat) / (V.latMax - V.latMin) * H; }
+var CAT = {
+  reserve:{label:'完全予約制', color:'#466da6', ink:'#3b5f92'},
+  both:{label:'予約＋並び列', color:'#359084', ink:'#2b7a6e'},
+  ticket:{label:'予約＋整理券', color:'#bd8438', ink:'#a06f2c'},
+  free:{label:'予約不要', color:'#639a5c', ink:'#52854c'},
+  daily:{label:'日により異なる', color:'#8f7ab5', ink:'#7763a0'},
+  unknown:{label:'未発表', color:'#8d9486', ink:'#70776a'}
+};
+
+var NS = 'http://www.w3.org/2000/svg';
+function el(name, attrs, parent){
+  var e = document.createElementNS(NS, name);
+  for (var k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+/* ---- 線の性格 ----
+   直線であるべき辺は直線のまま、角だけを丸める。
+   角の丸みは半径16の円弧（一定の曲率）で、浅い曲がり（150度以上）が
+   続く所は切り取りを長く取った二次曲線で滑らかにつなぐ。
+   丸め方は前後の頂点だけで決まるので、同じ頂点列を共有する
+   隣同士（駐車場／バス／会場／全体枠）は逆向きにたどっても
+   まったく同じ曲線になり、接合部に隙間も重なりも出ない。
+   頂点は必要最小限にし、短い辺と鋭角はデータ側で除いてある。 */
+function fmt(n){ return n.toFixed(1); }
+var CORNER_R = 16;
+/* 3つの面（駐車場・バスターミナル・会場）が接する頂点では角を丸めない。
+   丸め方は前後の頂点で決まるため、接合点で丸めると面ごとに曲線がずれ、
+   共有辺の間に隙間と二重線が出て面が重なって見える。接合点を尖らせれば
+   共有辺はどの面から描いても同じ曲線になり、塗りは隙間なく接する。 */
+var SHARP_VERTICES = {
+  '35.48459,139.48114':1, /* 駐車場・バス・外側の接合点 */
+  '35.48459,139.48289':1, /* バス・会場・外側の接合点 */
+  '35.48855,139.48447':1, /* 駐車場・バス・会場の接合点 */
+  '35.48924,139.48542':1  /* 駐車場・会場・外側の接合点 */
+};
+/* 角の丸めの計算はここだけ。pIn/pOutは頂点の前後で直線が終わる点、
+   segはその間をつなぐ曲線。背景の面が全体枠の一部を辺として使うときも
+   同じ計算を逆向きにたどるので、枠と塗りの範囲がずれない。 */
+function cornerData(pts, sharp){
+  var n = pts.length, pIn = [], pOut = [], seg = [];
+  for (var i = 0; i < n; i++){
+    var prev = pts[(i + n - 1) % n], v = pts[i], next = pts[(i + 1) % n];
+    var v1 = [prev[0] - v[0], prev[1] - v[1]], v2 = [next[0] - v[0], next[1] - v[1]];
+    var l1 = Math.hypot(v1[0], v1[1]) || 1, l2 = Math.hypot(v2[0], v2[1]) || 1;
+    var cos = Math.max(-1, Math.min(1, (v1[0] * v2[0] + v1[1] * v2[1]) / (l1 * l2)));
+    var angle = Math.acos(cos) * 180 / Math.PI;
+    var d, arc = angle < 150;
+    if (sharp && sharp[i]){ d = 0; arc = false; }
+    else if (arc) d = CORNER_R / Math.tan(angle * Math.PI / 360);
+    else d = 18 + (angle - 150) * 0.5;
+    d = Math.min(d, l1 * 0.45, l2 * 0.45);
+    pIn.push([v[0] + v1[0] / l1 * d, v[1] + v1[1] / l1 * d]);
+    pOut.push([v[0] + v2[0] / l2 * d, v[1] + v2[1] / l2 * d]);
+    var cross = (-v1[0] / l1) * (v2[1] / l2) - (-v1[1] / l1) * (v2[0] / l2);
+    seg.push(d === 0 ? {type:'L'}
+      : arc
+      ? {type:'A', r:d * Math.tan(angle * Math.PI / 360), sweep:(cross > 0 ? 1 : 0)}
+      : {type:'Q', cx:v[0], cy:v[1]});
+  }
+  return {pIn:pIn, pOut:pOut, seg:seg};
+}
+function segCmd(s, to, reverse){
+  if (s.type === 'A')
+    return 'A' + fmt(s.r) + ' ' + fmt(s.r) + ' 0 0 ' +
+      (reverse ? 1 - s.sweep : s.sweep) + ' ' + fmt(to[0]) + ' ' + fmt(to[1]);
+  if (s.type === 'Q')
+    return 'Q' + fmt(s.cx) + ' ' + fmt(s.cy) + ' ' + fmt(to[0]) + ' ' + fmt(to[1]);
+  return 'L' + fmt(to[0]) + ' ' + fmt(to[1]);
+}
+function smoothPath(pts, sharp){
+  var c = cornerData(pts, sharp), n = pts.length;
+  var d = 'M' + fmt(c.pOut[0][0]) + ' ' + fmt(c.pOut[0][1]);
+  for (var j = 1; j <= n; j++){
+    var k = j % n;
+    d += 'L' + fmt(c.pIn[k][0]) + ' ' + fmt(c.pIn[k][1]);
+    d += segCmd(c.seg[k], c.pOut[k], false);
+  }
+  return d + ' Z';
+}
+var pathCache = new WeakMap();
+function polyPath(coords){
+  var cached = pathCache.get(coords);
+  if (cached) return cached;
+  var pts = coords.map(function(c){ return [X(c[1]), Y(c[0])]; });
+  var sharp = coords.map(function(c){ return !!SHARP_VERTICES[c[0] + ',' + c[1]]; });
+  var d = smoothPath(pts, sharp);
+  pathCache.set(coords, d);
+  return d;
+}
+function areaPath(parent, coords, attrs){
+  attrs.d = polyPath(coords);
+  attrs['stroke-linejoin'] = 'round';
+  return el('path', attrs, parent);
+}
+/* 注記ラベル（駐車場・バス）：区画名＞目印＞注記の階層で一番小さく */
+function areaLabel(parent, lines, lat, lon, color, minor){
+  var x = X(lon), y = Y(lat);
+  lines.forEach(function(s, i){
+    var t = el('text', {x:x, y:y + (i - (lines.length - 1) / 2) * 15 + 4.2,
+      'class': minor ? 'minor-label' : '',
+      'text-anchor':'middle', 'font-size':12.5, 'font-weight':700, fill:color}, parent);
+    t.textContent = s;
+  });
+}
+
+
+var defs = el('defs', {}, svg);
+function makeClip(id, coords){
+  var cp = el('clipPath', {id:id}, defs);
+  el('path', {d:polyPath(coords)}, cp);
+}
+makeClip('clip-venue', DATA.venue);
+makeClip('clip-parking', DATA.parking);
+makeClip('clip-bus', DATA.bus);
+makeClip('clip-park', DATA.park);
+
+/* ---- アニメ塗りの順番で組み立てる ----
+   1. 全体枠：対象事業実施区域・会場・駐車場・バスの外形を決める
+   2. 線：区画境を共有辺ごとに1本だけ引く（ケーシングの二重線なし）
+   3. 塗り：線で囲まれた面をベタ塗りで隙間なく埋める（質感・影なし）
+   4. 区画名・番号ピン・目印を最後に置く
+   重ね順（z）はアニメのセルと同じで、塗りが下・線と枠が上。
+   枠線は境界の中心に1本だけ引くので、隣と接する辺では
+   後から描く側の線が残り、常に見える線は1本になる。
+   対象事業実施区域と公園整備の破線は、外周・区画境と重なるため
+   初期は消しておき、切替で出したときだけ意味のある破線として見せる。 */
+
+var baseRect = el('rect', {x:0, y:0, width:W, height:H, fill:'#d5dfc0'}, svg);
+/* 背景と周り：3パターンをタブで切り替える。本命は1 公式寄りで初期表示。
+   組み立ては地図本体と同じアニメ塗りの順番で、
+   1. 全体枠：対象事業実施区域の外形（駐車場・バス・会場を合わせた枠）
+   2. 線：全体枠の辺から画面の縁へ引く地割りの線を決める
+   3. 塗り：線で囲まれた面を淡いべた塗りで隙間なく埋め、周辺を弱く落とす
+   線は組み立ての考え方だけで、背景自体に線は描かない
+   （地割りの境・木立や花の輪郭・川や道路の縁取りなし）。
+   線として見えるのは地図本体の会場枠・区画境・通路輪郭だけ。
+   ぼかし・グラデーション・半透明の重ねも使わない。会場感は質感ではなく、
+   色温度と明度の階層（場外の面は区画より淡い灰緑）で出す。
+   3パターンとも同じ全体枠と同じ地割りの上に描くので、
+   切り替えても地の骨格は変わらず、差だけを比べられる。
+   公式図・つじさんのマップの画像・配色・記号・レイアウトは写さず、
+   事実（位置関係・接続・場所の性格）だけを取り入れた独自の描画。
+   背景の面はすべて区画塗り・枠・通路・ピンの下に置く。
+   木立と花の面の形は固定の疑似乱数で毎回同じになる。 */
+var gBg = el('g', {}, svg);
+var seed = 20271009;
+function rnd(){ seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+function clearG(g){ while (g.firstChild) g.removeChild(g.firstChild); }
+var BG_BASE = '#d5dfc0';   /* 全体枠の内側で区画・駐車場・バスのどれでもない所（入口付近）の地 */
+/* 1. 全体枠。背景の面はこの外形を辺として共有する。
+   角の丸めは枠線・塗りと同じ cornerData を逆向きにたどるので、
+   面と枠の間に隙間も重なりも出ない。 */
+var targetPts = DATA.target.map(function(c){ return [X(c[1]), Y(c[0])]; });
+var targetCorners = cornerData(targetPts,
+  DATA.target.map(function(c){ return !!SHARP_VERTICES[c[0] + ',' + c[1]]; }));
+/* 2. 地割りの線。全体枠の辺の途中（角の丸めの外）から画面の縁まで。
+   隣り合う面は同じ線を逆向きに共有するので、境に隙間は出ない。
+   線そのものは描かず、面の明度差だけで境が分かる。
+   edgeは全体枠の辺番号、tはその辺の上の位置、outerは縁までの折れ点。 */
+var BG_DIVISIONS = [
+  {edge:0,  t:0.15, outer:[[285,16],[365,0]]},       /* 駐車場の北辺→上端 */
+  {edge:5,  t:0.30, outer:[[30,735],[0,775]]},       /* 駐車場・バスの南辺→左端 */
+  {edge:11, t:0.25, outer:[[535,940],[505,1019]]},   /* 会場の南西辺→下端 */
+  {edge:16, t:0.45, outer:[[985,790],[1000,830]]},   /* 会場の東端→右端 */
+  {edge:23, t:0.50, outer:[[865,465],[1000,435]]},   /* 農と食の東辺→右端 */
+  {edge:26, t:0.45, outer:[[632,190],[642,0]]}       /* 会場の北東辺→上端 */
+];
+function divisionAnchor(div){
+  var a = targetPts[div.edge], b = targetPts[(div.edge + 1) % targetPts.length];
+  return [a[0] + (b[0] - a[0]) * div.t, a[1] + (b[1] - a[1]) * div.t];
+}
+/* 全体枠を anchorFrom から anchorTo へ逆向きにたどる部分パス */
+function outlineBack(fromDiv, toDiv){
+  var n = targetPts.length, d = '', v = fromDiv.edge;
+  var stop = (toDiv.edge + 1) % n;
+  for (;;){
+    d += 'L' + fmt(targetCorners.pOut[v][0]) + ' ' + fmt(targetCorners.pOut[v][1]);
+    d += segCmd(targetCorners.seg[v], targetCorners.pIn[v], true);
+    if (v === stop) break;
+    v = (v + n - 1) % n;
+  }
+  var a = divisionAnchor(toDiv);
+  return d + 'L' + fmt(a[0]) + ' ' + fmt(a[1]);
+}
+/* 画面の縁を from から to へ、全体枠の回り方と同じ向きにたどる部分パス */
+function borderBack(from, to){
+  function s(p){
+    if (p[1] === 0) return p[0];
+    if (p[0] === W) return W + p[1];
+    if (p[1] === H) return W + H + (W - p[0]);
+    return 2 * W + H + (H - p[1]);
+  }
+  var corners = [[0,0],[0,H],[W,H],[W,0]];   /* 縁を逆向きにたどる順 */
+  var total = 2 * (W + H), d = '', cur = s(from), end = s(to);
+  var guard = 0;
+  while (guard++ < 8){
+    var nextS = -1, nextC = null;
+    corners.forEach(function(c){
+      var cs = s(c), dist = (cur - cs + total) % total;
+      if (dist > 0 && (nextS < 0 || dist < nextS)){ nextS = dist; nextC = c; }
+    });
+    var endDist = (cur - end + total) % total;
+    if (endDist <= nextS) break;
+    d += 'L' + nextC[0] + ' ' + nextC[1];
+    cur = s(nextC);
+  }
+  return d + 'L' + to[0] + ' ' + to[1];
+}
+/* 3. 塗り。地割りの線と全体枠と画面の縁で囲まれた6つの面を
+   べた塗りで埋める。面の順は西・南西・南・東・北東・北。 */
+function drawBackground(tones){
+  baseRect.setAttribute('fill', BG_BASE);
+  BG_DIVISIONS.forEach(function(div, i){
+    var next = BG_DIVISIONS[(i + 1) % BG_DIVISIONS.length];
+    var anchor = divisionAnchor(div), nextAnchor = divisionAnchor(next);
+    var d = 'M' + fmt(anchor[0]) + ' ' + fmt(anchor[1]);
+    div.outer.forEach(function(p){ d += 'L' + p[0] + ' ' + p[1]; });
+    d += borderBack(div.outer[div.outer.length - 1],
+                    next.outer[next.outer.length - 1]);
+    next.outer.slice(0, -1).reverse().forEach(function(p){
+      d += 'L' + p[0] + ' ' + p[1];
+    });
+    d += 'L' + fmt(nextAnchor[0]) + ' ' + fmt(nextAnchor[1]);
+    d += outlineBack(next, div);
+    el('path', {d:d + ' Z', fill:tones[i % tones.length], stroke:'none'}, gBg);
+  });
+}
+/* 木立・花・芝の面：輪郭のはっきりした1つの面として描く。
+   円を重ねて内部に線を出さず、面の中は一段明るいべた塗りだけ。 */
+function blobPath(cx, cy, rx, ry){
+  var pts = [], n = 14;
+  for (var i = 0; i < n; i++){
+    var a = i / n * Math.PI * 2, f = 0.8 + rnd() * 0.32;
+    pts.push([cx + Math.cos(a) * rx * f, cy + Math.sin(a) * ry * f]);
+  }
+  var d = 'M' + fmt((pts[0][0] + pts[n-1][0]) / 2) + ' ' + fmt((pts[0][1] + pts[n-1][1]) / 2);
+  for (var j = 0; j < n; j++){
+    var q = pts[j], r = pts[(j + 1) % n];
+    d += 'Q' + fmt(q[0]) + ' ' + fmt(q[1]) + ' ' +
+         fmt((q[0] + r[0]) / 2) + ' ' + fmt((q[1] + r[1]) / 2);
+  }
+  return d + ' Z';
+}
+/* 木立は樹冠の円の集まり。輪郭は付けず、べた塗りの面だけで描く。 */
+function canopy(parent, cx, cy, rx, ry){
+  var crowns = [], base = Math.min(rx, ry);
+  crowns.push([cx, cy, base * 0.72]);
+  for (var i = 0; i < 7; i++){
+    var a = i / 7 * Math.PI * 2 + rnd() * 0.5;
+    crowns.push([cx + Math.cos(a) * rx * (0.52 + rnd() * 0.18),
+                 cy + Math.sin(a) * ry * (0.52 + rnd() * 0.18),
+                 base * (0.42 + rnd() * 0.2)]);
+  }
+  crowns.forEach(function(c, i){
+    el('circle', {cx:c[0], cy:c[1], r:c[2],
+      fill: i % 3 === 1 ? '#8fb073' : '#9fbc82'}, parent);
+  });
+  crowns.slice(1, 4).forEach(function(c){
+    el('circle', {cx:c[0] - c[2] * 0.25, cy:c[1] - c[2] * 0.3, r:c[2] * 0.38,
+      fill:'#b3cc97'}, parent);
+  });
+}
+function flowerPatch(parent, cx, cy, rx, ry, fill, line, dot){
+  el('path', {d:blobPath(cx, cy, rx, ry), fill:fill, stroke:'none'}, parent);
+  for (var i = 0; i < 10; i++){
+    el('circle', {cx:cx + (rnd() - 0.5) * rx * 1.3, cy:cy + (rnd() - 0.5) * ry * 1.15,
+      r:3.5 + rnd() * 2.5, fill:dot}, parent);
+  }
+}
+/* 川と周辺道路は縁取りなしの帯の面として描く。引数の casing は使わない。 */
+function ribbon(parent, d, casing, width, fill){
+  el('path', {d:d, fill:'none', stroke:fill, 'stroke-width':width,
+    'stroke-linecap':'round', 'stroke-linejoin':'round'}, parent);
+}
+function bgLabel(parent, text, x, y, rot){
+  var t = el('text', {x:x, y:y, 'text-anchor':'middle', 'font-size':13,
+    'font-weight':700, fill:'#55604f', stroke:'#f6f3e4', 'stroke-width':3.5,
+    'stroke-linejoin':'round', 'paint-order':'stroke',
+    transform:'rotate(' + rot + ' ' + x + ' ' + y + ')'}, parent);
+  t.textContent = text;
+}
+
+
+function renderBg(){ seed = 20271009; clearG(gBg); if (window.gTex) clearG(gTex); drawBackground(['#d2dcba', '#ccd8b2', '#d0dab6', '#c8d4ae', '#d5dfc0', '#cdd9b4']); }
+
+var gFill = el('g', {}, svg);    /* 塗り（下） */
+var gLines = el('g', {}, svg);   /* 区画境 */
+var gFrames = el('g', {}, svg);  /* 全体枠（上） */
+var gAreaLabels = el('g', {}, svg);
+var layers = {venue:[], parking:[], bus:[], target:[], park:[]};
+function reg(name, g){ layers[name].push(g); return g; }
+function sub(parent, name, visible){
+  var g = el('g', {}, parent);
+  if (!visible) g.setAttribute('display', 'none');
+  return reg(name, g);
+}
+
+/* 1. 全体枠：外形の線だけ。会場・駐車場・バスの枠は色も太さも
+   まったく同じにそろえる。外周は3つの枠がつながって1本の線に
+   なるため、色や太さが違うと接合点で段差や色の切り替わりが
+   見えて継ぎ目が荒くなる。主従は区画境（1.3）・破線（1.2）
+   との太さの差で読み分け、区画境と破線は前の版の細く薄い線の
+   感じに戻して通路・番号ピン・目印を邪魔しない弱さに留める。
+   外周枠（4.9・濃緑）は白く抜いた通路の帯（全幅7.4）より濃くし、
+   枠＞通路の階層で外周が一番主張する線になるようにする。 */
+var gTarget = sub(gFrames, 'target', false);
+areaPath(gTarget, DATA.target, {fill:'none', stroke:'#8fa07e',
+  'stroke-width':1.2, 'stroke-dasharray':'12 7'});
+var gParkingFrame = sub(gFrames, 'parking', true);
+areaPath(gParkingFrame, DATA.parking, {fill:'none', stroke:'#5d6f4b', 'stroke-width':4.9});
+var gBusFrame = sub(gFrames, 'bus', true);
+areaPath(gBusFrame, DATA.bus, {fill:'none', stroke:'#5d6f4b', 'stroke-width':4.9});
+var gVenueFrame = sub(gFrames, 'venue', true);
+areaPath(gVenueFrame, DATA.venue, {fill:'none', stroke:'#5d6f4b', 'stroke-width':4.9});
+var gParkFrame = sub(gFrames, 'park', false);
+areaPath(gParkFrame, DATA.park, {fill:'none', stroke:'#8fa07e',
+  'stroke-width':1.2, 'stroke-dasharray':'9 6'});
+/* メインゲート：駐車場と会場の共有辺（北西の斜辺）に開口部を作り、
+   両端に門柱を立てて枠と一体化させる。開口部は紙色の帯で枠を
+   切り取らず、通路の面そのものを枠の上を通して開口にする。
+   通路の帯（全幅7.4）が枠線を覆う範囲だけが開き、その両側では
+   枠線が門柱までつながって残るので、切り口の段差や浮いた
+   枠の端が出ない。帯の外側の端は枠線の中心で止め（butt cap）、
+   場外へはみ出させない。内側の端は会場内の通路の面に埋める。
+   門柱は通路の縁から少し離して立て、枠線と交わる位置に置く。
+   Aチップは枠線・通路に重ねず内側に置く（CHIP_OFFSET）。 */
+var gGate = sub(gFrames, 'venue', true);
+(function(){
+  var p1 = [X(139.48483), Y(35.48887)], p2 = [X(139.48542), Y(35.48924)];
+  var dx = p2[0] - p1[0], dy = p2[1] - p1[1], len = Math.hypot(dx, dy);
+  var tx = dx / len, ty = dy / len;      /* 共有辺の向き */
+  var nx = -ty, ny = tx;                 /* 会場の内側（南東）向き */
+  var cx = p1[0] + dx * 0.33, cy = p1[1] + dy * 0.33;
+  /* 通路の面を開口部に通す（輪郭→面の順は通路本体と同じ） */
+  [[7.4, '#93a581'], [6.0, '#fdfcf2']].forEach(function(s){
+    el('line', {x1:cx - nx * 1, y1:cy - ny * 1,
+      x2:cx + nx * 15, y2:cy + ny * 15,
+      stroke:s[1], 'stroke-width':s[0]}, gGate);
+  });
+  [-7.8, 7.8].forEach(function(off){
+    var px = cx + tx * off, py = cy + ty * off;
+    el('line', {x1:px - nx * 7, y1:py - ny * 7, x2:px + nx * 7, y2:py + ny * 7,
+      stroke:'#2f4030', 'stroke-width':4.4, 'stroke-linecap':'round'}, gGate);
+  });
+})();
+
+/* 2. 線：9区画は等距離分割の直線辺で分け、境界は共有辺ごとに1本だけ */
+var ZONE_SEEDS = {
+  'zone-west':[35.48635,139.48455], 'zone-east':[35.48725,139.48765],
+  'zone-agri':[35.48755,139.49295], 'zone-intl':[35.48715,139.49045],
+  'zone-craft':[35.48495,139.48755], 'zone-kids':[35.48525,139.49095],
+  'zone-theme':[35.48455,139.49335], 'zone-japan':[35.48235,139.49235],
+  'zone-satoyama':[35.48215,139.49555]
+};
+function voronoiCell(p, others){
+  var poly = [[-240,-240],[1240,-240],[1240,1259],[-240,1259]];
+  others.forEach(function(q){
+    var mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+    var dx = q[0] - p[0], dy = q[1] - p[1], out = [];
+    for (var i = 0; i < poly.length; i++){
+      var a = poly[i], b = poly[(i + 1) % poly.length];
+      var da = (a[0] - mx) * dx + (a[1] - my) * dy;
+      var db = (b[0] - mx) * dx + (b[1] - my) * dy;
+      if (da <= 0) out.push(a);
+      if ((da < 0 && db > 0) || (da > 0 && db < 0)){
+        var t = da / (da - db);
+        out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+      }
+    }
+    poly = out;
+  });
+  /* 0.1px格子に丸めて、隣同士の共有辺の端点を完全に一致させる */
+  return poly.map(function(pt){
+    return [Math.round(pt[0] * 10) / 10, Math.round(pt[1] * 10) / 10];
+  });
+}
+var seedPts = DATA.zones.map(function(z){
+  var sd = ZONE_SEEDS[z.id];
+  return [X(sd[1]), Y(sd[0])];
+});
+var zoneCells = DATA.zones.map(function(z, i){
+  var others = seedPts.filter(function(_, j){ return j !== i; });
+  return voronoiCell(seedPts[i], others);
+});
+var zoneSegs = {};
+zoneCells.forEach(function(cell){
+  for (var i = 0; i < cell.length; i++){
+    var a = cell[i], b = cell[(i + 1) % cell.length];
+    var ka = fmt(a[0]) + ',' + fmt(a[1]), kb = fmt(b[0]) + ',' + fmt(b[1]);
+    var key = ka < kb ? ka + '|' + kb : kb + '|' + ka;
+    if (!zoneSegs[key]) zoneSegs[key] = [a, b];
+  }
+});
+var gZoneLines = sub(gLines, 'venue', true);
+gZoneLines.setAttribute('clip-path', 'url(#clip-venue)');
+/* 区画境は前の版でうまくできていた細く薄い線が基準。
+   半透明にすると3区画の交点で線が重なって濃い点になるため、
+   同じ見え方の不透明な薄色にして交点でも濃さが変わらないようにする。
+   境は面の色差とこの弱い線で分かり、通路（白く抜いた面）・番号ピン・
+   目印より前に出ない。重ね順も通路・枠・ピンの下のまま。 */
+Object.keys(zoneSegs).forEach(function(key){
+  var sg = zoneSegs[key];
+  el('line', {x1:sg[0][0], y1:sg[0][1], x2:sg[1][0], y2:sg[1][1],
+    stroke:'#9dab88', 'stroke-width':1.3,
+    'stroke-linecap':'round'}, gZoneLines);
+});
+
+/* 3. 塗り：エリアの色分けは公式会場図の色相の割り当て
+   （西・東GX＝青、農と食＝ピンク、国際＝青緑、クラフト＝橙、
+   キッズ＝黄、テーマ・里山＝緑、日本＝紫）を参考にしつつ、
+   公式の配色そのものは写さない。印刷で淡色が飛ばず、Webでも
+   濃く主張しすぎないよう彩度を落として灰みを足し、青や紫も
+   冷たく浮かない色温度にそろえる。隣り合う区画は色相だけでなく
+   明度（L*でおおむね68〜83）にも段差を付けて、白黒印刷や
+   色覚の違いでも境が読めるようにする。背景の淡い
+   灰緑と濃緑の枠（#5d6f4b）に対しては、区画側を
+   色相で分け、明度は背景と同等か一段下に置いて図として立たせる。
+   面は枠の形でクリップして隙間なし。 */
+var ZONE_COLORS = {
+  'zone-west':'#b3ccd2', 'zone-east':'#84aabe', 'zone-agri':'#e5bcb4',
+  'zone-intl':'#87b7a4', 'zone-craft':'#dfb088', 'zone-kids':'#e6d18c',
+  'zone-theme':'#a9c67f', 'zone-japan':'#cbbede', 'zone-satoyama':'#92b58a'
+};
+/* 会場内の面（木立・花・芝）：区画塗りの上、区画境・通路・ピンの下。
+   区画と同じべた塗りで、読みやすさを落とさない範囲に留める。 */
+var gTex = el('g', {'clip-path':'url(#clip-venue)'}, null);
+svg.insertBefore(gTex, gLines);
+layers.venue.push(gTex);
+/* 会場内の面は renderBg がパターンごとに gTex へ描く */
+var gParkingFill = sub(gFill, 'parking', true);
+areaPath(gParkingFill, DATA.parking, {fill:'#e9ecd9', stroke:'none'});
+var gBusFill = sub(gFill, 'bus', true);
+areaPath(gBusFill, DATA.bus, {fill:'#dde5cb', stroke:'none'});
+var gVenueFill = sub(gFill, 'venue', true);
+areaPath(gVenueFill, DATA.venue, {fill:'#f7f4e6', stroke:'none'});
+var gZones = el('g', {'clip-path':'url(#clip-venue)'}, gVenueFill);
+DATA.zones.forEach(function(z, i){
+  var d = zoneCells[i].map(function(pt, j){
+    return (j ? 'L' : 'M') + fmt(pt[0]) + ' ' + fmt(pt[1]);
+  }).join('') + ' Z';
+  el('path', {d:d, fill:ZONE_COLORS[z.id] || z.color, stroke:'none'}, gZones);
+});
+/* 公園整備は破線の枠だけで示し、区画の塗りは覆わない */
+sub(gFill, 'park', false);
+
+/* 4. 注記ラベル（駐車場・バス）：区画名＞目印＞注記の階層で一番小さく。
+   駐車場は北側の大きな面に一か所だけ置き、西側の細い部分には
+   重ねて書かない。 */
+var gParkingLabel = sub(gAreaLabels, 'parking', true);
+(function(){
+  /* P記号は目印A〜Iのチップとまったく同じデザイン・サイズに合わせる
+     （白い縁取り26.4角・濃緑の本体23角・角丸6.5・文字13.5） */
+  var cx = X(139.4826) - 36, cy = Y(35.4923);
+  el('rect', {x:cx - 13.2, y:cy - 13.2, width:26.4, height:26.4, rx:7.8, fill:'#fdfcf2'}, gParkingLabel);
+  el('rect', {x:cx - 11.5, y:cy - 11.5, width:23, height:23, rx:6.5, fill:'#2f4030'}, gParkingLabel);
+  var p = el('text', {x:cx, y:cy + 5, 'text-anchor':'middle', 'font-size':13.5,
+    'font-weight':700, fill:'#f7f7ec'}, gParkingLabel);
+  p.textContent = 'P';
+})();
+areaLabel(gParkingLabel, ['駐車場'], 35.4923, 139.4826, '#55634a');
+var gBusLabel = sub(gAreaLabels, 'bus', true);
+areaLabel(gBusLabel, ['バス', 'ターミナル'], 35.48705, 139.4821, '#55634a', true);
+
+
+/* 通路（園路）：公式会場図（2026年10月時点）で確認できる接続関係
+   という事実だけを取り入れ、公式図の曲がり方・配色・記号は
+   なぞらず、簡略化して描く。骨格は次のとおり。
+   ・北エリアはワールドループ。北辺はゲート広場から東GX北側を
+     通ってワールドプラザ・国際ゾーン方面へ、南辺はクラフト・
+     キッズの南側を通ってはなめぐり・シンボル広場方面へ。
+   ・ゲート広場から相沢川沿いに南へ下る園路。相沢川を横切る
+     接続は北端ゲート広場付近と南端西GX南側の2か所だけで、
+     中間部に東西横断路は入れない。橋名・橋記号も入れない。
+   ・西通りは東GXと国際／クラフトの間を南北に、クラフト通りは
+     クラフト内を斜めに横切って西通りと南辺に接続、キッズ通りは
+     キッズ内を東西に横切る。東通りは国際と農と食の間を南北に
+     つなぎ南端でシンボル通りに合流し、シンボル通りは国際／
+     キッズと農と食の間を通ってテーマ館・シンボル広場へ。
+   ・北から南への接続は東南側の1か所だけ。シンボル広場から南へ
+     延びて里山ループにつながり、西側・中央部から南へ直接渡る
+     通路は入れない。南エリアは里山ループが日本・里山を囲み、
+     和泉川通りが日本ゾーンを東西に横切ってループの西側と
+     東側を結ぶ。
+   通路は白い線ではなく、区画の塗りより一段暗い白く抜いた面として描く。公式より1本化し、通路の種類や太さの段階は増やさず、全区間を1種類の白抜きに統一する。帯の全幅は7.4まで少し細くし、輪郭の濃さと合わせて外周枠（4.9・濃緑）より主張しない範囲に抑え、枠＞通路の階層にする。輪郭は区画境より薄く細くし、通路は面の明度差で読ませる。
+   つぎはぎ感を出さないため、全区間を1つのパスにまとめ、同じ形を
+   2回だけ重ねる。下は少し太い輪郭色、上は白い面で、輪郭は
+   通路全体の外周にだけ一定の太さで残り、交差部・接続部の内側に
+   線も段差も出ない。区間同士は中心線が重なる所まで伸ばして端を
+   面の中に埋める。重ね順は区画塗りと区画境の上、全体枠・区画名・
+   番号ピン・目印の下。中心線は全区間が会場の内側にあり（メイン
+   ゲートの開口部だけが枠に接する）、会場枠でのクリップは
+   はみ出し防止の保険である。 */
+var gPaths = el('g', {'clip-path':'url(#clip-venue)'}, null);
+svg.insertBefore(gPaths, gFrames);
+layers.venue.push(gPaths);
+var PATH_D = [
+  /* メインゲート→ゲート広場→相沢川沿いに南へ（西GXと東GXの間） */
+  'M280 413 C305 440 330 450 338 475 C341 545 339 625 336 692',
+  /* ワールドループ北辺：ゲート広場→東GX北側→ワールドプラザ・国際方面→東通り北端。
+     始点はゲートからの斜めの通路の中心線上に置き、斜めの向きから
+     緩やかに東へ曲げる。始点を合流点の東に置くと帯の丸い端が
+     斜めの帯から離れて段差と細い地の切れ込みが出るため。 */
+  'M307 438 C324 447 352 448 392 450 C440 453 480 460 525 466 C565 470 600 466 630 462',
+  /* 東通り：国際と農と食の間を南北に、南端でシンボル通りに合流 */
+  'M630 462 C628 510 629 560 631 602',
+  /* シンボル通り：国際／キッズと農と食の間→テーマ館・シンボル広場 */
+  'M631 602 C640 625 665 645 688 665 C705 685 712 700 714 714',
+  /* ワールドループ南辺：クラフト・キッズの南側→はなめぐり・シンボル広場方面 */
+  'M336 692 C430 696 540 698 630 700 C665 701 695 704 714 714',
+  /* 相沢川を横切る南端の接続：西GX南側（イベントプラザ方面） */
+  'M336 682 C305 686 270 687 240 686',
+  /* 西通り：東GXと国際／クラフトの間を南北に（北辺と南辺を結ぶ） */
+  'M495 458 C493 540 494 625 495 697',
+  /* クラフト通り：クラフト内を斜めに横切り、西通りと南辺に接続 */
+  'M495 600 C455 632 415 665 378 694',
+  /* キッズ通り：キッズ内を東西に横切り、シンボル通りに接続 */
+  'M495 625 C545 624 595 625 642 627',
+  /* 北から南への唯一の接続：シンボル広場から東南側を南へ */
+  'M714 714 C716 740 720 760 724 782',
+  /* 里山ループ：日本・里山を囲む。右端は会場枠のくぼみの下を
+     緩やかに回り、枠の右の輪郭（北東の斜辺・東の張り出し・
+     東南の斜辺）に沿って、枠からほぼ一定の間隔を保って下る。
+     中心線が枠に寄りすぎると、会場枠でのクリップと枠線で
+     帯の外側が欠けて太さが細く見えるため、東南の斜辺でも
+     帯全体が枠の内側に収まる間隔を取る。角は尖らせず、
+     北東・東・東南とも大きな半径で連続した面にする。 */
+  'M625 770 C660 776 695 780 724 782 C762 787 806 798 840 807 ' +
+  'C866 805 892 788 908 768 C926 760 937 778 937 804 ' +
+  'C937 832 929 855 914 872 C902 884 892 892 884 900 ' +
+  'C874 912 858 920 840 925 C820 929 802 931 785 931 ' +
+  'L660 932 C640 932 626 920 625 895 C624 850 624 810 625 770 Z',
+  /* 和泉川通り：日本ゾーンを東西に横切り、里山ループの西側と東側を結ぶ。
+     東端はループ東側の中心線上で止め、端の丸みが帯の外へ出ないようにする */
+  'M625 863 C720 860 830 859 923 859'
+].join(' ');
+el('path', {d:PATH_D, fill:'none', stroke:'#93a581', 'stroke-width':7.4,
+  'stroke-linecap':'round', 'stroke-linejoin':'round'}, gPaths);
+el('path', {d:PATH_D, fill:'none', stroke:'#fdfcf2', 'stroke-width':6.0,
+  'stroke-linecap':'round', 'stroke-linejoin':'round'}, gPaths);
+/* エリア名は公式と同じ名称（区画データの name をそのまま使う。
+   名称は事実として取り入れ、公式のロゴや文字デザインは写さない）で、
+   区画の中には書かず、会場枠の外側の背景に置く（表示専用座標）。
+   各エリア名から対応する区画へ細い引き出し線を引き、線の先は
+   区画の縁の内側まで伸ばす。ただし線は会場図の下のレイヤーに
+   置くので、区画の塗り・枠・通路・番号ピンの下に回り、見えるのは
+   枠の外側の部分だけで、枠の縁で止まって見える。線同士は交差しない。
+   文字と線のバランス：文字は全て同じ大きさで、北側（東GX・国際）は
+   同じ高さにそろえ、農と食は枠の斜めの輪郭に沿って一段下げて
+   線が長く斜めにならないようにする。南側（西GX・クラフト・キッズ）は
+   同じ高さで、文字同士の間隔が均等になる中心位置に置く。
+   線は各区画から外へ向かう自然な向き（北はほぼ垂直、南は緩やかな
+   扇形、東のテーマは南西へ、西の日本は東へ、里山は垂直）で、
+   文字との間隔と線の長さのばらつきを小さくする。
+   [文字のx, 文字のy, 線の始点x, 線の始点y, 線の先x, 線の先y] */
+var ZONE_LABELS = {
+  'zone-west':[208, 782, 222, 752, 248, 692],
+  'zone-east':[402, 350, 402, 362, 402, 426],
+  'zone-agri':[728, 392, 720, 404, 702, 468],
+  'zone-intl':[562, 350, 562, 362, 562, 424],
+  'zone-craft':[384, 782, 396, 752, 410, 714],
+  'zone-kids':[568, 782, 566, 752, 568, 716],
+  'zone-theme':[892, 652, 834, 654, 788, 712],
+  'zone-japan':[468, 918, 526, 910, 592, 888],
+  'zone-satoyama':[878, 980, 878, 952, 882, 902]
+};
+/* 番号ピン・目印チップの白い縁取り。記号より一回り大きい白を
+   下に敷き、枠線・区画境・通路との間に一定の白い隙間を作る。
+   紙色の大きなマスクだと区画の塗りの上に淡い塊が見え、枠線を
+   欠かせて継ぎ目が荒くなるため、縁取りは記号の形に沿った
+   細い白だけにし、記号自体は枠や通路に重ならない位置に置く。 */
+var gMasks = el('g', {}, svg);
+/* 引き出し線だけを会場図の下のレイヤーに置く。背景の面の上、
+   区画の塗り（gFill）より下に差し込むので、線は区画の塗り・
+   枠・通路・番号ピン・目印すべての下に回り、枠の外側でだけ
+   弱く細く見えて、場所が分かる程度に留まる。
+   エリア名の文字は線とは分けて、会場図より上（番号ピン・目印の
+   下）のレイヤーに置く。文字まで下に置くと、枠の縁にかかる
+   「キッズビレッジ」のように末尾が区画の塗りに隠れて切れて
+   読めなくなるためで、文字は枠外の背景の上で最後まで読める
+   ことを優先する。背景の面（木立・花・河川など）の上でも
+   読めるよう細い縁取りを付ける。区画の中にはエリア名を書かない
+   ので、番号ピン・目印・通路は文字に邪魔されない。 */
+var gZoneLeaders = el('g', {'pointer-events':'none'}, null);
+svg.insertBefore(gZoneLeaders, gFill);
+var gZoneLabelText = el('g', {'pointer-events':'none'}, null);
+svg.insertBefore(gZoneLabelText, gMasks);
+DATA.zones.forEach(function(z){
+  var lb = ZONE_LABELS[z.id];
+  el('line', {x1:lb[2], y1:lb[3], x2:lb[4], y2:lb[5],
+    stroke:'#5d6f4b', 'stroke-opacity':0.34, 'stroke-width':1.1,
+    'stroke-linecap':'round'}, gZoneLeaders);
+  var t = el('text', {x:lb[0], y:lb[1], 'class':'zone-label', 'text-anchor':'middle',
+    'font-size':18, 'font-weight':700, 'letter-spacing':0.6,
+    fill:'#3f563b', stroke:'#eef1da', 'stroke-opacity':0.85, 'stroke-width':3.2,
+    'stroke-linejoin':'round', 'paint-order':'stroke'}, gZoneLabelText);
+  t.textContent = z.name;
+});
+
+/* 施設は番号ピンだけ（短縮名ラベルなし）、目印チップはA〜I */
+var gPins = el('g', {}, svg);
+var gHit = el('g', {}, svg);
+
+function markSelected(key){
+  plane.querySelectorAll('.pin-hit').forEach(function(g){
+    g.querySelector('.halo').setAttribute('opacity', g.getAttribute('data-key') === key ? 1 : 0);
+  });
+}
+function selectFacility(f){
+  markSelected('fac-' + f.id);
+  var existing = facilitiesByName.get(f.name);
+  if (existing) existing.open();
+}
+function selectLandmark(lm){ markSelected('lm-' + lm.id); }
+function hitTarget(key, x, y, r, label, onSelect){
+  var g = el('g', {class:'pin-hit', 'data-key':key, tabindex:0, role:'button', 'aria-label':label}, null);
+  if (key.indexOf('lm-') === 0 && gHit.firstChild) gHit.insertBefore(g, gHit.firstChild);
+  else gHit.appendChild(g);
+  el('circle', {class:'halo', cx:x, cy:y, r:r + 7, fill:'none', stroke:'#b85c38',
+    'stroke-width':3.5, opacity:0, 'pointer-events':'none'}, g);
+  el('circle', {class:'focus-ring', cx:x, cy:y, r:r + 11, fill:'none', stroke:'#466da6',
+    'stroke-width':2.5, 'stroke-dasharray':'5 4', opacity:0, 'pointer-events':'none'}, g);
+  el('circle', {cx:x, cy:y, r:Math.max(r, 21), fill:'transparent'}, g);
+  g.addEventListener('click', onSelect);
+  g.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); onSelect(); }
+  });
+  return g;
+}
+
+/* 密集部（農と食の8・23・24・25・26番と目印D、西GXの9・10・13・14番と
+   目印C、テーマの2番と目印F）と、通路・枠に寄ってしまうピン
+   （3・5・6・7・15・18・19・20・21番など）は、番号が隠れず
+   白い縁取りが枠線・通路・隣のピンに触れないよう、表示位置だけを
+   数pxずつずらす。位置の厳密さより、所属エリアが一目で分かることを
+   優先し、区画の境目に寄っていた17番（東GXビレッジ）・26・27番
+   （農と食ビレッジ）と、同じく境目にかかっていた1番（テーマゾーン）は、
+   ピンの円全体が自分の区画の面の中に収まるよう内側へ寄せる。
+   24番も西の境から少し離す。どのピンも、隣の施設との上下・左右の
+   方向感は入れ替えない。位置データ自体は変えていない。 */
+var PIN_OFFSET = {8:[7, 25], 23:[-7, -5], 24:[4, 17], 25:[-2, 12],
+                  26:[18, -5], 27:[16, -23], 17:[8, -18],
+                  9:[0, -4], 10:[4, -6], 12:[-12, 12], 13:[-4, -6],
+                  14:[6, -6], 15:[22, 14],
+                  18:[-4, -8], 19:[-6, 0], 20:[-6, 0], 21:[-6, -4],
+                  1:[18, -16], 2:[-16, -2], 3:[11, -6], 4:[-2, 6],
+                  5:[7, -6], 6:[-39, 15], 7:[-4, -14]};
+DATA.facilities.filter(function(f){ return f.lat; }).forEach(function(f){
+  var off = PIN_OFFSET[f.no] || [0, 0];
+  var x = X(f.lon) + off[0], y = Y(f.lat) + off[1];
+  /* 番号だけのピン。スマホでも読めて押しやすいよう、ピンと数字を
+     少しだけ大きくし（半径14.5・数字は1桁14.8／2桁13.5）、
+     当たり判定は見た目より広く取る。白い縁取りは細く留めて、
+     密集部でも地図を邪魔しない大きさにする。 */
+  el('circle', {cx:x, cy:y, r:15.7, fill:'#fdfcf2'}, gMasks);
+  el('circle', {cx:x, cy:y, r:14.5, fill:'#fdfcf2', stroke:CAT[f.cat].color, 'stroke-width':2.9}, gPins);
+  var t = el('text', {x:x, y:y + 4.9, 'text-anchor':'middle',
+    'font-size': f.no < 10 ? 14.8 : 13.5, 'font-weight':800, fill:CAT[f.cat].ink,
+    'pointer-events':'none'}, gPins);
+  t.textContent = f.no;
+  hitTarget('fac-' + f.id, x, y, 17, f.no + ' ' + f.name, function(){ selectFacility(f); });
+});
+
+/* 目印チップの表示位置のずらし。Aはゲート開口部の内側へ離し、
+   B・G・Hはワールドループ北辺から、Cは13・14番と南の通路から、
+   Dは8・25番と東の枠線から、E・Fは2番とシンボル通り・里山ループ
+   北辺から、Iは東通りから外す。どのチップも白い縁取りが枠線・
+   通路・隣のピンに触れない位置に置く。位置データ自体は変えていない。 */
+var CHIP_OFFSET = {'A':[54, -4], 'B':[22, 22], 'C':[16, -8], 'D':[30, 9],
+                   'E':[-20, 8], 'F':[18, -12], 'G':[-12, -36],
+                   'H':[-8, -16], 'I':[-32, -12]};
+DATA.landmarks.forEach(function(lm){
+  var off = CHIP_OFFSET[lm.letter] || [0, 0];
+  var cx = X(lm.chip[1]) + off[0], cy = Y(lm.chip[0]) + off[1];
+  el('rect', {x:cx - 13.2, y:cy - 13.2, width:26.4, height:26.4, rx:7.8, fill:'#fdfcf2'}, gMasks);
+  el('rect', {x:cx - 11.5, y:cy - 11.5, width:23, height:23, rx:6.5, fill:'#2f4030'}, gPins);
+  var t = el('text', {x:cx, y:cy + 5, 'text-anchor':'middle', 'font-size':13.5,
+    'font-weight':700, fill:'#f7f7ec'}, gPins);
+  t.textContent = lm.letter;
+  hitTarget('lm-' + lm.id, cx, cy, 15, '目印 ' + lm.letter + ' ' + lm.name, function(){ selectLandmark(lm); });
+});
+
+
+        renderBg();
+      })();
       var key = el("ul", "venue-coordinate-key");
       key.setAttribute("aria-label", "会場の目印");
-      var landmarkLetters = {
-        "main-gate": "A", "entrance-plaza": "B", "event-plaza": "C",
-        "main-hall": "D", "taisei-green-terrace": "E", "world-plaza": "F",
-        "global-commons": "G", "tech-messe": "H", "festival-stage": "I"
-      };
-      // 目印の地点（%座標、CSSの[data-point]と対）と、文字チップの置き場所。
-      // チップは施設名ラベルや区画名と被らない空きへ寄せ、線で地点と結ぶ
-      var landmarkPoints = {
-        "main-gate": [33, 25.5], "entrance-plaza": [29, 24], "event-plaza": [18, 53.0],
-        "main-hall": [63, 46], "taisei-green-terrace": [72.5, 34.5], "world-plaza": [79, 48.0],
-        "global-commons": [90.5, 65.5], "tech-messe": [75.5, 68.9], "festival-stage": [80, 79.1]
-      };
-      var landmarkChips = {
-        "main-gate": [31.5, 25.0], "entrance-plaza": [24.5, 24.2], "event-plaza": [15, 48.6],
-        "main-hall": [54, 38], "taisei-green-terrace": [82, 34], "world-plaza": [79, 57.5],
-        "global-commons": [85, 63], "tech-messe": [60, 67], "festival-stage": [82, 74]
-      };
-      var leaderLayer = document.createElementNS(svgNS, "svg");
-      leaderLayer.setAttribute("class", "venue-leaders");
-      leaderLayer.setAttribute("viewBox", "0 0 1000 740");
-      leaderLayer.setAttribute("preserveAspectRatio", "none");
-      leaderLayer.setAttribute("aria-hidden", "true");
-      plane.appendChild(leaderLayer);
-      function leaderShape(tag, attrs) {
-        var node = document.createElementNS(svgNS, tag);
-        Object.entries(attrs).forEach(function ([name, value]) {
-          node.setAttribute(name, value);
-        });
-        node.setAttribute("vector-effect", "non-scaling-stroke");
-        leaderLayer.appendChild(node);
-        return node;
-      }
-      [...coordinates.landmarks].sort(function (a, b) {
-        return landmarkLetters[a.id].localeCompare(landmarkLetters[b.id]);
-      }).forEach(function (point) {
-        var letter = landmarkLetters[point.id];
-        var at = landmarkPoints[point.id];
-        var chip = landmarkChips[point.id];
-        if (at && chip) {
-          ["leader-halo", "leader-line"].forEach(function (className) {
-            leaderShape("line", {
-              "class": className,
-              x1: at[0] * 10, y1: at[1] * 7.4,
-              x2: chip[0] * 10, y2: chip[1] * 7.4
-            });
-          });
-          leaderShape("circle", {
-            "class": "leader-dot", cx: at[0] * 10, cy: at[1] * 7.4, r: 4.5
-          });
-        }
-        var marker = el("span", "venue-coordinate-landmark", letter);
-        marker.dataset.point = point.id;
-        marker.title = point.name;
-        marker.setAttribute("aria-hidden", "true");
-        if (chip) {
-          marker.style.left = chip[0] + "%";
-          marker.style.top = chip[1] + "%";
-        }
-        plane.appendChild(marker);
+      [["A", "メインゲート"], ["B", "エントランス広場"], ["C", "イベントプラザ"],
+       ["D", "メインホール"], ["E", "マクニカ グリーンテック メッセ"],
+       ["F", "フェスティバルステージ"], ["G", "TAISEI GREEN TERRACE"],
+       ["H", "ワールドプラザ"], ["I", "グローバルコモンズ"]].forEach(function ([letter, name]) {
         var item = el("li");
-        item.append(el("span", "", letter), point.name);
+        item.append(el("span", "", letter), name);
         key.appendChild(item);
       });
-      var unlocated = el("div", "venue-coordinate-unlocated");
-      facilities.forEach(function (facility) {
-        var point = points.get(facility.entry.title);
-        if (!point || point.status) {
-          var link = el("button", "venue-zone", facility.number + " " + facility.entry.title);
-          link.type = "button";
-          link.setAttribute("aria-controls", "pavilion-detail");
-          link.addEventListener("click", facility.open);
-          unlocated.appendChild(link);
-        } else {
-          var pin = renderPin(facility, false);
-          pin.dataset.point = point.id;
-          plane.appendChild(pin);
-          // L5 施設名ラベル（最前面、常時表示で地図上で直接読める）
-          var shortNames = {
-            "pavilion-01": "ねっこ", "pavilion-02": "いろはにわ",
-            "pavilion-03": "はなめぐり", "pavilion-04": "日本政府苑",
-            "pavilion-05": "null\u2074", "pavilion-06": "UR GREEN",
-            "pavilion-07": "つなぐ横浜館", "pavilion-08": "KAWASAKI",
-            "pavilion-09": "タネと私", "pavilion-10": "とうきゅう",
-            "pavilion-11": "KT Mobi+", "pavilion-12": "NTT EAST",
-            "pavilion-13": "三菱未来館", "pavilion-14": "KAJIMA",
-            "pavilion-15": "大和ハウス", "pavilion-16": "やさしく",
-            "pavilion-17": "くるくるく", "pavilion-18": "SOTETSU",
-            "pavilion-19": "シミズ", "pavilion-20": "HONEY",
-            "pavilion-21": "ORAGA", "pavilion-22": "ヤマザキ"
-          };
-          var nameLabel = el("span", "venue-pin-name", shortNames[point.id] || facility.entry.title);
-          nameLabel.dataset.point = point.id;
-          nameLabel.setAttribute("aria-hidden", "true");
-          plane.appendChild(nameLabel);
-          pin.addEventListener("click", function () {
-            plane.querySelectorAll("[data-selected]").forEach(function (node) {
-              node.removeAttribute("data-selected");
-            });
-            pin.setAttribute("data-selected", "");
-            nameLabel.setAttribute("data-selected", "");
-          });
-        }
-      });
-      var zoneButtons = el("div", "venue-coordinate-zones");
-      zoneButtons.setAttribute("role", "group");
-      zoneButtons.setAttribute("aria-label", "エリアで施設を絞り込む");
-      areas.forEach(function (label, area) { zoneButtons.appendChild(areaButton(area, label)); });
-      terrain.querySelectorAll(".terrain-zone[data-zone]").forEach(function (path) {
-        path.addEventListener("click", function () {
-          var button = controls.get(path.dataset.zone);
-          if (button) button.click();
-        });
-      });
-      var pinKey = el("ul", "venue-pin-key");
-      pinKey.setAttribute("aria-label", "ピンの色は観覧方法");
-      methods.filter(Boolean).forEach(function (method) {
-        var [label, glyph] = viewingLabels.get(method) || [method];
-        var item = el("li");
-        item.dataset.viewing = method === viewingUnpublished ? "unpublished" : glyph;
-        item.append(el("span", "venue-pin-dot"), label);
-        pinKey.appendChild(item);
-      });
-      var routeKey = el("li");
-      routeKey.append(el("span", "venue-route-sample"), "エリアのつながり（園路ではありません）");
-      pinKey.appendChild(routeKey);
-      var credit = el("p", "venue-map-credit");
-      credit.append("非公式マップです。施設名・所属・観覧方法は公式発表の事実を取り入れ、図の線・配色は独自に描いています。主会場と北側駐車場の外周は公開地理データを緯度経度から投影し、施設点は公式会場図の相対位置を基にHTML枠へ合わせて配置しています。区画境・園路のつながりは配置イメージで、縮尺は正確ではありません。");
-      var officialLink = el("a", "", "公式の会場図");
-      officialLink.href = venueMap.officialUrl;
-      var termsLink = el("a", "", "公式利用規約");
-      termsLink.href = "https://expo2027yokohama.or.jp/terms/";
-      var osmLink = el("a", "", "OpenStreetMap");
-      osmLink.href = "https://www.openstreetmap.org/copyright";
-      credit.append(officialLink, "をご覧ください（", termsLink,
-        "）。外周データ: © OpenStreetMap contributors（", osmLink,
-        "、Open Database License 1.0）。クラフト館は所属未確認のため目印から外しています。背景は生成画像の弱い地形質感です。");
-      diagram.append(zoom, viewport, key, pinKey, zoneButtons, credit);
-      if (unlocated.childElementCount) {
-        unlocated.prepend(el("span", "venue-note", "位置未確認"));
-        diagram.appendChild(unlocated);
-      }
+      diagram.append(zoom, viewport, key);
     } else venueMap.bands.forEach(function (band) {
       var row = el("div", "venue-band");
       var tiles = el("div", "venue-zones");
