@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jfnKEa2k7fiuR+cjE+n3FSxQdUi0f+dpRnAeJnlO/NU=' 'sha256-r2Kd9FwNVmp14V7Rp+fzXbUIeAs+Ld+G5lRxxHmLaes='; style-src 'sha256-YhSgUhQXnoSbfsrekHsO63pPL44vkpiGNlN3g2zOhFA='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jfnKEa2k7fiuR+cjE+n3FSxQdUi0f+dpRnAeJnlO/NU=' 'sha256-kxiwrwrWemoPitWhhXM8JP7MhNmTOhczXspDh37IrGc='; style-src 'sha256-q8jhWLuNixveZx3qjl9Cj2WAazB0A/gdmkGc4ODKn8o='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -364,7 +364,6 @@ a { color: var(--main); }
   padding-block: 8px 16px;
   border-top: 0;
 }
-.watchboard #venue-map { max-inline-size: 1280px; }
 .watchboard .venue-directory { padding-block-start: 0; border-block-start: 0; }
 @media (min-height: 360px) {
   .watchboard {
@@ -1727,7 +1726,7 @@ body:not(.watchboard) .venue-diagram::before {
 }
 .venue-map-layout {
   display: grid;
-  gap: 16px;
+  gap: 8px 16px;
   align-items: start;
 }
 .venue-map-layout > * { min-inline-size: 0; }
@@ -1745,8 +1744,9 @@ body:not(.watchboard) .venue-diagram::before {
 @media (min-width: 800px) {
   .venue-map-layout {
     grid-template-columns: minmax(15rem, 25%) minmax(0, 1fr);
-    grid-template-areas: "directory map";
+    grid-template-areas: "caption caption" "directory map";
   }
+  .venue-map-layout > .venue-map-caption { grid-area: caption; }
   .venue-map-layout > .venue-map { grid-area: map; }
   .venue-map-layout > .venue-directory { grid-area: directory; }
 }
@@ -5729,7 +5729,6 @@ window.EXPO_DATA = {
     directory.setAttribute("aria-labelledby", directoryHeading.id);
     var mapHeader = el("div", "venue-heading");
     mapHeader.appendChild(mapHeading);
-    if (mapContainer) mapHeader.appendChild(el("span", "venue-note", "配置の目安"));
     var diagram = el("div", "venue-diagram");
     if (mapContainer && !mapNumbers) diagram.id = "venue-map-diagram";
     if (watchboardMode) {
@@ -6726,7 +6725,7 @@ DATA.landmarks.forEach(function(lm){
       });
       diagram.appendChild(row);
     });
-    map.appendChild(mapHeader);
+    if (!mapContainer) map.appendChild(mapHeader);
     if (watchboardMode) {
       var filterMenu = el("details", "venue-filter-menu");
       filterToggle = el("summary", "venue-filter-summary");
@@ -6754,7 +6753,8 @@ DATA.landmarks.forEach(function(lm){
       container.appendChild(directory);
     } else if (mapContainer) {
       container.appendChild(directory);
-      mapContainer.appendChild(map);
+      mapHeader.classList.add("venue-map-caption");
+      mapContainer.append(mapHeader, map);
     } else {
       container.classList.add("venue-overview");
       container.append(map, directory);
