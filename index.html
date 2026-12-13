@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fJV6bLR+eS3mTILMRBCHuSuDixOkasQH/DQvSwkVtfM=' 'sha256-FhdMma2AzDWZMreKAi6mLlJsYquOpKLJ5wMx/sE6AjE='; style-src 'sha256-CV3yjmYSaLgCAg5pKrzo8Mn3+QxyAZ99FcnnMw6sD98='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Szb2MORAqbvjjwQC94lNRnYM25/ghxhVMu4bzuwLDqI=' 'sha256-nCdes8W2CARi0qlcXD95C1nNwomi+IJR6L4SggAVUY8='; style-src 'sha256-6R98S6yjA0TCkePEEapni8IuxHuZDzLdz2lt6iDLigg='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -1732,7 +1732,14 @@ body:not(.watchboard) .venue-diagram::before {
 .venue-map-layout > * { min-inline-size: 0; }
 .venue-map-layout .venue-panes { display: block; }
 .venue-map-layout [data-map-filtered] { display: none; }
-.venue-map-layout .venue-pin[data-map-selected] { outline: 3px solid var(--accent-amber); outline-offset: 2px; z-index: 2; }
+.venue-map-layout .venue-filter-tabs:disabled { opacity: .55; }
+.venue-map-layout .venue-filter-tabs:disabled .venue-filter-tab { cursor: default; }
+.venue-map-layout :is(.venue-pin, .venue-coordinate-landmark)[data-map-selected] {
+  outline: 3px solid var(--accent-amber);
+  outline-offset: 2px;
+  border-radius: 50%;
+  z-index: 2;
+}
 .venue-map-layout [data-map-selected] > .halo { opacity: 1; }
 @media (min-width: 800px) {
   .venue-map-layout {
@@ -1772,7 +1779,7 @@ body:not(.watchboard) .venue-diagram::before {
 }
 .venue-coordinate-plane .venue-pin { inline-size: 28px; block-size: 28px; }
 .venue-coordinate-plane .venue-pin:is(:hover, :focus-visible) { z-index: 1; }
-.venue-coordinate-landmark, .venue-coordinate-key li span {
+.venue-coordinate-landmark {
   display: inline-grid;
   place-items: center;
   inline-size: 18px;
@@ -1783,8 +1790,10 @@ body:not(.watchboard) .venue-diagram::before {
   color: var(--text);
   font-size: 11px;
   font-weight: 700;
+  padding: 0;
+  cursor: pointer;
 }
-.venue-coordinate-key, .venue-coordinate-zones, .venue-coordinate-unlocated {
+.venue-coordinate-zones, .venue-coordinate-unlocated {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1793,8 +1802,6 @@ body:not(.watchboard) .venue-diagram::before {
   padding-block: 6px;
   border-block-start: 1px solid var(--rule);
 }
-.venue-coordinate-key { list-style: none; padding-inline: 0; margin: 0; font-size: var(--type-meta); }
-.venue-coordinate-key li { display: inline-flex; align-items: center; gap: 4px; }
 .watchboard .venue-coordinate-diagram :is(.venue-coordinate-zones, .venue-coordinate-unlocated) .venue-zone {
   inline-size: auto;
   padding-inline: 8px;
@@ -2970,12 +2977,6 @@ window.EXPO_DATA = {
             "y": 105
           },
           {
-            "id": "craft-hall",
-            "name": "クラフト館",
-            "x": 400,
-            "y": 452
-          },
-          {
             "id": "tech-messe",
             "name": "マクニカ グリーンテック メッセ",
             "x": 706,
@@ -2986,6 +2987,24 @@ window.EXPO_DATA = {
             "name": "フェスティバルステージ",
             "x": 822,
             "y": 579
+          },
+          {
+            "id": "taisei-green-terrace",
+            "name": "TAISEI GREEN TERRACE",
+            "x": 455,
+            "y": 184
+          },
+          {
+            "id": "world-plaza",
+            "name": "ワールドプラザ",
+            "x": 508,
+            "y": 158
+          },
+          {
+            "id": "global-commons",
+            "name": "グローバルコモンズ",
+            "x": 467,
+            "y": 364
           }
         ]
       }
@@ -4302,6 +4321,7 @@ window.EXPO_DATA = {
     clear: "M6 6l12 12 M18 6L6 18",
     socialPosts: "M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm2 5h10M7 13h7",
     grid: "M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z",
+    more: "M4.5 12h1m6 0h1m6 0h1",
     flag: "M5 21V4m0 1h13l-3 4 3 4H5",
     village: "M2 12l5-4 5 4m-8-1v8h6v-8m2 1 5-5 5 5m-8-2v9h6v-9",
     storefront: "M5 11v9h14v-9M3 10l2-6h14l2 6v1a3 3 0 0 1-4.5 2 3 3 0 0 1-4.5 0 3 3 0 0 1-4.5 0A3 3 0 0 1 3 11Zm7 10v-4h4v4",
@@ -5671,7 +5691,7 @@ window.EXPO_DATA = {
   }
 
   function renderVenueOverview(container, entries, venueMap, viewing, openFacility, {
-    mapContainer, detail, onFilter, mapNumbers, onMapSelect
+    mapContainer, detail, onFilter, mapNumbers, mapLandmarks, onMapSelect
   } = {}) {
     var map = el(mapContainer ? "div" : "section", "venue-map");
     var directory = el("section", "venue-directory");
@@ -5715,7 +5735,26 @@ window.EXPO_DATA = {
     var activeMethod = "";
     var directoryFilters = el("div", "venue-filters");
     var areaReset, filterToggle;
-    var categoryByEntry, methodSelect;
+    var categoryByEntry, methodSelect, methodFilters;
+    var landmarkList;
+    var landmarkCategory = "map-landmarks";
+    if (mapLandmarks?.length) {
+      landmarkList = el("ul", "venue-facilities");
+      landmarkList.id = "map-landmarks";
+      landmarkList.setAttribute("aria-label", "会場の目印");
+      mapLandmarks.forEach(function (marker) {
+        var item = el("li");
+        var button = el("button", "venue-facility");
+        button.type = "button";
+        button.dataset.landmarkChoice = marker.dataset.mapLandmark;
+        button.setAttribute("aria-controls", "venue-map-diagram");
+        button.append(el("span", "venue-number", marker.dataset.mapLandmark),
+          el("span", "venue-facility-name", marker.dataset.mapLandmarkName));
+        button.addEventListener("click", function () { onMapSelect("", button, marker); });
+        item.appendChild(button);
+        landmarkList.appendChild(item);
+      });
+    }
     if (watchboardMode) {
       areaReset = el("button", "venue-zone venue-area-reset");
       areaReset.type = "button";
@@ -5738,6 +5777,7 @@ window.EXPO_DATA = {
       var categories = [["", icon("grid"), "全分類"], ...groups.map(function ([label]) {
         return [label, icon(categoryIcons[label] || "flag"), label];
       })];
+      if (landmarkList) categories.push([landmarkCategory, icon("more"), "その他"]);
       directoryFilters.appendChild(filterTabs("分類", "category", categories, function (value) {
         activeCategory = value;
       }, true));
@@ -5751,9 +5791,10 @@ window.EXPO_DATA = {
       var methodOptions = methods.map(function (method) {
         return [method, viewingBadge(method), method && viewingLabels.get(method)[0] + "（" + method + "）"];
       });
-      directoryFilters.appendChild(filterTabs("観覧方法", "viewing-method", methodOptions, function (value) {
+      methodFilters = filterTabs("観覧方法", "viewing-method", methodOptions, function (value) {
         activeMethod = value;
-      }));
+      });
+      directoryFilters.appendChild(methodFilters);
     } else {
       var methodLabel = el("label", "venue-viewing-filter", "観覧方法");
       methodSelect = el("select");
@@ -5801,6 +5842,7 @@ window.EXPO_DATA = {
     if (watchboardMode) {
       results = el("div", "venue-results");
       results.append(facilityList, empty);
+      if (landmarkList) results.appendChild(landmarkList);
     }
 
     function filterTabs(title, name, choices, onChange, iconOnly = false) {
@@ -5824,7 +5866,7 @@ window.EXPO_DATA = {
         radio.name = facilityList.id + "-" + name;
         radio.value = value;
         radio.checked = !value;
-        radio.setAttribute("aria-controls", facilityList.id);
+        radio.setAttribute("aria-controls", value === landmarkCategory ? landmarkList.id : facilityList.id);
         if (accessibleLabel) radio.setAttribute("aria-label", accessibleLabel);
         radio.addEventListener("change", function () {
           onChange(radio.value);
@@ -5838,6 +5880,12 @@ window.EXPO_DATA = {
     }
 
     function filter() {
+      var showLandmarks = Boolean(landmarkList && activeCategory === landmarkCategory);
+      if (landmarkList) {
+        landmarkList.hidden = !showLandmarks;
+        facilityList.hidden = showLandmarks;
+        methodFilters.disabled = showLandmarks;
+      }
       var visible = 0;
       facilities.forEach(function (facility) {
         facility.item.hidden = (activeArea && facility.entry.venueArea !== activeArea) ||
@@ -5848,7 +5896,8 @@ window.EXPO_DATA = {
       controls.forEach(function (button, key) {
         button.setAttribute("aria-pressed", String(key === activeArea && (key !== "" || !(activeMethod || activeCategory))));
       });
-      count.textContent = (!mapContainer && activeArea ? areas.get(activeArea) + " · " : "") + visible + "施設";
+      count.textContent = showLandmarks ? mapLandmarks.length + "件" :
+        (!mapContainer && activeArea ? areas.get(activeArea) + " · " : "") + visible + "施設";
       if (areaReset) {
         areaReset.hidden = !activeArea;
         if (activeArea) {
@@ -5858,7 +5907,7 @@ window.EXPO_DATA = {
         }
       }
       if (filterToggle) filterToggle.toggleAttribute("data-active", Boolean(activeMethod || activeCategory));
-      empty.hidden = visible > 0;
+      empty.hidden = showLandmarks || visible > 0;
       onFilter?.(facilities);
       if (!watchboardMode) facilityList.scrollTop = 0;
     }
@@ -6614,23 +6663,14 @@ DATA.landmarks.forEach(function(lm){
   var hit = hitTarget('lm-' + lm.id, cx, cy, 15, '目印 ' + lm.letter + ' ' + lm.name,
     function(event){ onMapSelect("", event.currentTarget); });
   hit.dataset.mapLandmark = lm.letter;
+  hit.dataset.mapLandmarkName = lm.name;
   hit.setAttribute('aria-pressed', 'false');
 });
 
 
         renderBg();
       })();
-      var key = el("ul", "venue-coordinate-key");
-      key.setAttribute("aria-label", "会場の目印");
-      [["A", "メインゲート"], ["B", "エントランス広場"], ["C", "イベントプラザ"],
-       ["D", "メインホール"], ["E", "マクニカ グリーンテック メッセ"],
-       ["F", "フェスティバルステージ"], ["G", "TAISEI GREEN TERRACE"],
-       ["H", "ワールドプラザ"], ["I", "グローバルコモンズ"]].forEach(function ([letter, name]) {
-        var item = el("li");
-        item.append(el("span", "", letter), name);
-        key.appendChild(item);
-      });
-      diagram.append(zoom, viewport, key);
+      diagram.append(zoom, viewport);
     } else if (!mapNumbers) venueMap.bands.forEach(function (band) {
       var row = el("div", "venue-band");
       var tiles = el("div", "venue-zones");
@@ -6719,6 +6759,9 @@ DATA.landmarks.forEach(function(lm){
     });
     mapContainer.classList.add("venue-map-layout");
     var mapPins = [...mapContainer.querySelectorAll("[data-map-facility]")];
+    var mapLandmarks = [...mapContainer.querySelectorAll("[data-map-landmark]")].sort(function (a, b) {
+      return a.dataset.mapLandmark.localeCompare(b.dataset.mapLandmark);
+    });
     var numberedPins = mapPins.filter(function (pin) { return pin.dataset.mapNumber; });
     var mapNumbers = new Map(numberedPins.map(function (pin) {
       return [pin.dataset.mapFacility, pin.dataset.mapNumber];
@@ -6729,7 +6772,7 @@ DATA.landmarks.forEach(function(lm){
     var mapDirectory = renderVenueOverview(mapContainer, mapEntries, sections.venueMap, viewing, function (entry, trigger) {
       selectMapFacility(entry.title, trigger);
     }, {
-      mapContainer, mapNumbers, onFilter: function (entries) {
+      mapContainer, mapNumbers, mapLandmarks, onMapSelect: selectMapFacility, onFilter: function (entries) {
         var visibleNames = new Set(entries.filter(function (facility) { return !facility.item.hidden; }).map(function (facility) {
           return facility.entry.title;
         }));
@@ -6760,16 +6803,19 @@ DATA.landmarks.forEach(function(lm){
     });
     return selectFacility;
 
-    function selectMapFacility(name, trigger) {
+    function selectMapFacility(name, trigger, landmark) {
       selectedMapName = name;
-      var selectedPin = numberedPins.find(function (pin) { return pin.dataset.mapFacility === name; });
-      [...numberedPins, ...mapContainer.querySelectorAll("[data-map-landmark]")].forEach(function (pin) {
-        var selected = pin === selectedPin || (!name && pin === trigger);
+      var selectedLandmark = landmark || (mapLandmarks.includes(trigger) ? trigger : null);
+      var selectedPin = selectedLandmark || numberedPins.find(function (pin) { return pin.dataset.mapFacility === name; });
+      [...numberedPins, ...mapLandmarks].forEach(function (pin) {
+        var selected = pin === selectedPin;
         pin.toggleAttribute("data-map-selected", selected);
         pin.setAttribute("aria-pressed", String(selected));
       });
       mapDirectory.querySelectorAll(".venue-facility").forEach(function (button) {
-        if (button.querySelector(".venue-facility-name").textContent === name) button.setAttribute("aria-current", "true");
+        var selected = selectedLandmark ? button.dataset.landmarkChoice === selectedLandmark.dataset.mapLandmark :
+          button.querySelector(".venue-facility-name").textContent === name;
+        if (selected) button.setAttribute("aria-current", "true");
         else button.removeAttribute("aria-current");
       });
       if (selectedPin && trigger && mapDirectory.contains(trigger)) {
