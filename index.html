@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1dLuUO2uJhIuwsX3Ei49iLy6QSICC7V4A6hdTYC+kU=' 'sha256-wAGd5+KESYmIzqPqoW1Scd+AqYRtrhhn8A9hTVoodSo='; style-src 'sha256-zaan1ss8C7AK5KJ3xtECxAhJNrv8BNljJTe/OVOc9TU='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1dLuUO2uJhIuwsX3Ei49iLy6QSICC7V4A6hdTYC+kU=' 'sha256-9tf9T/9Yr5Ou52tC3pFQ5v/gS+3QOJhIEFUTqEwOYZ8='; style-src 'sha256-iy7xgtL+ikos/MW9bNzhmmIb3PlPDj9Ketzl9su9nhk='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -708,6 +708,33 @@ a { color: var(--main); }
   margin: 0 0 0 auto;
   padding: 0;
   border: 0;
+}
+@media screen and (min-height: 480px) {
+  #news > .section-content {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+  }
+  #news > .section-content > [role="tabpanel"]:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-block-size: min-content;
+  }
+  #news :is(.news-reference, .news-search, .news-search-status) { flex-shrink: 0; }
+  #news .news-search-results {
+    flex: 1 1 0;
+    min-block-size: 3rem;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+    outline-offset: -2px;
+  }
+  #news .news-search-results .news-columns {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+  }
 }
 .news-channel-tabs .category-tab { min-inline-size: 56px; }
 @media (min-width: 600px) {
@@ -4747,7 +4774,7 @@ window.EXPO_DATA = {
     volunteerPanel.setAttribute("aria-labelledby", volunteerHeading.id);
     volunteerPanel.append(volunteerHeading, scheduleReference(), el("div", "section-content"));
     schedulePanel.after(volunteerPanel, mapPanel);
-    [overviewPanel, schedulePanel, volunteerPanel].forEach(function (panel) {
+    [overviewPanel, schedulePanel, volunteerPanel, document.getElementById("news")].forEach(function (panel) {
       panel.classList.add("independent-panel");
       panel.tabIndex = 0;
     });
@@ -5538,8 +5565,8 @@ window.EXPO_DATA = {
     }).sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); });
   }
 
-  function renderHeadlines(container, entries, emptyMessage, { facility = false, social = false } = {}) {
-    if (!entries.length && !facility) return showEmpty(container, emptyMessage);
+  function renderHeadlines(container, entries, emptyMessage, { facility = false, social = false, keepColumns = false } = {}) {
+    if (!entries.length && !facility && !keepColumns) return showEmpty(container, emptyMessage);
     var columns = el("div", "news-columns");
     columns.setAttribute("aria-hidden", "true");
     columns.append(el("span", "", social ? "投稿日" : "公開日"), el("span", "", "区分・発信元"),
@@ -5658,7 +5685,13 @@ window.EXPO_DATA = {
     });
     var status = el("p", "news-search-status");
     status.setAttribute("role", "status");
-    var headlines = el("div");
+    var headlines = el("div", "news-search-results");
+    var topLevelNews = publicView && Boolean(container.closest("#news"));
+    if (topLevelNews) {
+      headlines.tabIndex = 0;
+      headlines.setAttribute("role", "region");
+      headlines.setAttribute("aria-label", itemLabel + "の一覧");
+    }
     var options = el("div", "news-search-options");
     options.append(filters, searchField);
     if (!publicView) controls.appendChild(el("p", "news-search-label", "フィルター・検索"));
@@ -5699,7 +5732,9 @@ window.EXPO_DATA = {
         : entries.length + "件";
       if (status.textContent !== resultCount) status.textContent = resultCount;
       var noResults = (filtering ? "条件に一致する" : "この期間の") + itemLabel + "なし";
-      renderHeadlines(headlines, filtered, entries.length ? noResults : emptyMessage, { facility: social, social: social });
+      renderHeadlines(headlines, filtered, entries.length ? noResults : emptyMessage, {
+        facility: social, social: social, keepColumns: topLevelNews
+      });
     }
 
     query.addEventListener("input", function (event) {
@@ -7413,7 +7448,10 @@ DATA.landmarks.forEach(function(lm){
         if (target) target.scrollIntoView({ block: "start" });
         else {
           var panel = mainContent.querySelector(".independent-panel:not([hidden])");
-          if (panel) panel.scrollTop = 0;
+          if (panel) {
+            panel.scrollTop = 0;
+            panel.querySelector('[role="tabpanel"]:not([hidden]) .news-search-results')?.scrollTo(0, 0);
+          }
           mainContent.scrollTop = 0;
           window.scrollTo(0, 0);
         }
