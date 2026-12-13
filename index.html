@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nnLZld/rBN5WV0DZUWksFyYg+kT8Mf/6s9hUJFSi/1A=' 'sha256-XnW8cu18hPhyyZrAYnYReIVF8uuKelhT5C14sTbrzAM='; style-src 'sha256-3LYid2I0fy6O1Gq295b4T9EJCx2fL9p4W/Akan8w67E='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EFs9VdTp7ocpjJKc+E4LvJL5uaWMFEhXCm+Ro0VNwJg=' 'sha256-bBEIjSCBYf4lUo/3YsciL1EoKF+5745lvGnuT/lB+/w='; style-src 'sha256-OIw/PPKpB6PlaSqMBLl76PgYhnyGWeQffZXaZKUXSBw='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -438,8 +438,13 @@ a { color: var(--main); }
 .ticket-prices th { text-align: start; }
 .ticket-prices thead th:not(:first-child), .ticket-prices td.ticket-amount { inline-size: 19%; text-align: end; }
 .ticket-detail { text-align: end; overflow-wrap: anywhere; }
-.ticket-prices [data-sale-ended] { position: relative; }
-.ticket-prices [data-sale-ended]::after {
+.ticket-prices tr[data-ended],
+.watchboard-schedule .survey-row[data-ended] .survey-subject {
+  position: relative;
+  color: var(--sub);
+}
+.ticket-prices tr[data-ended]::after,
+.watchboard-schedule .survey-row[data-ended] .survey-subject::after {
   content: "";
   position: absolute;
   inset-inline: 0;
@@ -630,6 +635,15 @@ a { color: var(--main); }
   color: var(--timeline-date);
   font-size: var(--type-meta);
   font-weight: 700;
+}
+.watchboard-schedule .survey-row[data-ended] :is(time, .survey-date-range, .survey-date-label, p, .survey-action) {
+  color: var(--sub);
+}
+.watchboard-schedule .survey-row[data-ended] .survey-action {
+  position: relative;
+  z-index: 1;
+  border-color: var(--border);
+  background: var(--bg);
 }
 .survey-milestone {
   --milestone-accent: light-dark(#7d3b00, #ffd38b);
@@ -2650,7 +2664,8 @@ window.EXPO_DATA = {
             "rehearsal横浜市",
             "rehearsal神奈川県",
             "rehearsal町田市"
-          ]
+          ],
+          "endState": "申込終了"
         }
       ]
     },
@@ -3965,7 +3980,8 @@ window.EXPO_DATA = {
             "source_url": "https://expo2027yokohama.or.jp/news/detail/001727.html",
             "source_label": "協会の開幕100日前ライトアップ案内",
             "date": "2026-12-07"
-          }
+          },
+          "endState": "点灯終了"
         },
         {
           "date": "2026-12-11",
@@ -3998,7 +4014,8 @@ window.EXPO_DATA = {
           "source": {
             "source_url": "https://expo2027yokohama.or.jp/faq/other/",
             "source_label": "協会の運営リハーサル案内（よくある質問）"
-          }
+          },
+          "endState": "日程終了"
         },
         {
           "date": "2026-12-07",
@@ -4008,7 +4025,8 @@ window.EXPO_DATA = {
           "note": "17:30〜21:30。各回上映前に博覧会PR映像。",
           "source": {
             "source_url": "https://expo2027yokohama.or.jp/news/detail/001727.html"
-          }
+          },
+          "endState": "上映終了"
         },
         {
           "date": "2026-12-13",
@@ -4020,7 +4038,8 @@ window.EXPO_DATA = {
             "source_url": "https://www.city.yokohama.lg.jp/city-info/koho-kocho/press/seya/2026/1202seya100daystogo.html",
             "source_label": "横浜市のSEYA BLOOMING FESTIVAL開催案内",
             "date": "2026-12-02"
-          }
+          },
+          "endState": "日程終了"
         },
         {
           "date": "2026-12-15",
@@ -4028,7 +4047,8 @@ window.EXPO_DATA = {
           "action": "販売最終日",
           "source": {
             "source_url": "https://expo2027yokohama.or.jp/tickets-index/"
-          }
+          },
+          "endState": "販売終了"
         },
         {
           "date": "2026-12-21",
@@ -4068,7 +4088,8 @@ window.EXPO_DATA = {
           "action": "利用期間",
           "source": {
             "source_url": "https://expo2027yokohama.or.jp/tickets-index/"
-          }
+          },
+          "endState": "利用終了"
         }
       ],
       "letsExpoSchedule": [
@@ -4076,13 +4097,15 @@ window.EXPO_DATA = {
           "date": "2026-10-31",
           "title": "ボランティアオリエンテーション",
           "source_url": "https://prtimes.jp/main/html/rd/p/000000176.000094621.html",
-          "source_label": "MUIC Kansai LET’S EXPOの活動スケジュール"
+          "source_label": "MUIC Kansai LET’S EXPOの活動スケジュール",
+          "endState": "日程終了"
         },
         {
           "date": "2026-11-01",
           "endDate": "2026-11-30",
           "dateLabel": "2026年11月",
-          "title": "第1回オンライン研修（障害への理解）"
+          "title": "第1回オンライン研修（障害への理解）",
+          "endState": "日程終了"
         },
         {
           "date": "2027-01-01",
@@ -4118,7 +4141,8 @@ window.EXPO_DATA = {
           "date": "2027-03-19",
           "endDate": "2027-09-26",
           "title": "会場内移動サポート",
-          "action": "活動期間"
+          "action": "活動期間",
+          "endState": "活動終了"
         }
       ]
     },
@@ -4953,7 +4977,7 @@ window.EXPO_DATA = {
       var type = el("th", "", label);
       type.scope = "row";
       if (saleStatus) {
-        row.dataset.saleEnded = "";
+        row.dataset.ended = "";
         type.appendChild(el("span", "ticket-sale-status", saleStatus));
       }
       if (rateNote?.priceNoteFor.includes(label)) {
@@ -5079,7 +5103,8 @@ window.EXPO_DATA = {
     var volunteerContent = el("div", "volunteer-confirmed");
     var records = sections.volunteer.map(function (entry) {
       var action = entry.application ? "申込期間" : entry.action || entry.dateLabel;
-      return { ...entry, ...entry.application, dateLabel: undefined, action: action };
+      var endState = entry.application ? "申込終了" : entry.endState;
+      return { ...entry, ...entry.application, dateLabel: undefined, action: action, endState: endState };
     });
     var undated = records.filter(function (entry) { return entry.ongoing || !entry.date; });
     if (undated.length) {
@@ -6997,15 +7022,18 @@ DATA.landmarks.forEach(function(lm){
       var row = el("li", "survey-row");
       var lastDate = entry.endDate || entry.date;
       var elapsed = Boolean(today && lastDate < today);
+      var endStatus = entry.closed ? entry.action || "終了" : elapsed && entry.endState;
       var state;
       if (watchboardMode) {
         var start = dateValue(entry.date);
-        if (entry.ongoing || !entry.date) state = "undated";
-        else if (entry.closed || dateValue(lastDate) < weekStart) state = "elapsed";
+        if (endStatus) state = "elapsed";
+        else if (entry.ongoing || !entry.date) state = "undated";
+        else if (dateValue(lastDate) < weekStart) state = "elapsed";
         else if (start <= weekEnd) state = "current";
         else if (start <= nearThrough) state = "near";
         else state = "upcoming";
         row.classList.add("survey-" + state);
+        row.toggleAttribute("data-ended", Boolean(endStatus));
       }
       var heading = el("div", "survey-row-heading");
       if (watchboardMode && entry.highlight) {
@@ -7033,7 +7061,8 @@ DATA.landmarks.forEach(function(lm){
       if (watchboardMode) {
         if (SCHEDULE_LABELS[state]) heading.appendChild(el("span", "schedule-status-text", SCHEDULE_LABELS[state]));
         var subject = el("div", "survey-subject");
-        if (entry.action && !entry.highlight) subject.appendChild(el("span", "survey-action", entry.action));
+        var action = endStatus || entry.action;
+        if (action && !entry.highlight) subject.appendChild(el("span", "survey-action", action));
         subject.appendChild(title);
         heading.appendChild(subject);
       } else {
