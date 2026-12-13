@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Szb2MORAqbvjjwQC94lNRnYM25/ghxhVMu4bzuwLDqI=' 'sha256-nCdes8W2CARi0qlcXD95C1nNwomi+IJR6L4SggAVUY8='; style-src 'sha256-6R98S6yjA0TCkePEEapni8IuxHuZDzLdz2lt6iDLigg='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jfnKEa2k7fiuR+cjE+n3FSxQdUi0f+dpRnAeJnlO/NU=' 'sha256-r2Kd9FwNVmp14V7Rp+fzXbUIeAs+Ld+G5lRxxHmLaes='; style-src 'sha256-6R98S6yjA0TCkePEEapni8IuxHuZDzLdz2lt6iDLigg='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -4074,31 +4074,56 @@ window.EXPO_DATA = {
           }
         }
       ],
-      "letsGreenSchedule": [
+      "letsExpoSchedule": [
         {
-          "date": "2026-11-18",
-          "title": "レッツグリーンオンライン",
-          "action": "動画公開",
-          "note": "博覧会の開催意義と生物多様性を解説する特別動画2本。",
-          "source_url": "https://expo2027yokohama.or.jp/assets/docs/news/07_dai42kairijikaisiryouissiki.pdf#page=37",
-          "source_label": "協会資料 レッツグリーンオンライン"
+          "date": "2026-10-31",
+          "title": "ボランティアオリエンテーション",
+          "source_url": "https://prtimes.jp/main/html/rd/p/000000176.000094621.html",
+          "source_label": "MUIC Kansai LET’S EXPOの活動スケジュール"
         },
         {
-          "date": "2026-12-03",
-          "title": "レッツグリーンアクション・クラス",
-          "action": "日程・講師発表",
-          "note": "アクションの実施カレンダーと、クラスの講師を公表。",
-          "source_url": "https://expo2027yokohama.or.jp/news/detail/001721.html",
-          "source_label": "協会発表 レッツグリーンアクションの日程とクラスの講師"
+          "date": "2026-11-01",
+          "endDate": "2026-11-30",
+          "dateLabel": "2026年11月",
+          "title": "第1回オンライン研修",
+          "note": "障害への理解。"
+        },
+        {
+          "date": "2027-01-01",
+          "endDate": "2027-01-31",
+          "dateLabel": "2027年1月",
+          "title": "第2回オンライン研修",
+          "action": "研修予定",
+          "note": "車いす利用者、視覚・聴覚障害のある方へのサポート。"
+        },
+        {
+          "date": "2027-01-19",
+          "title": "会場内移動サポート",
+          "action": "利用申込開始",
+          "source_url": "https://www.lets-expo.jp/service-a",
+          "source_label": "LET’S EXPO 会場内移動サポート",
+          "source_date": "2026-10-31"
+        },
+        {
+          "date": "2027-02-01",
+          "endDate": "2027-03-31",
+          "dateLabel": "2027年2月〜3月",
+          "title": "ロールプレイング研修",
+          "action": "研修予定"
+        },
+        {
+          "date": "2027-02-23",
+          "title": "みんなでつくるLET’S EXPO！",
+          "action": "決起会",
+          "note": "Volunteer’s Summit 2027内のボランティア向け企画。",
+          "source_url": "https://vokatsu.jp/summit/top-2027/",
+          "source_label": "日本財団ボランティアセンター Volunteer’s Summit 2027"
         },
         {
           "date": "2027-03-19",
           "endDate": "2027-09-26",
-          "title": "レッツグリーンアクション・クラス",
-          "action": "会期中に開催",
-          "note": "里山ビレッジのレッツグリーンテラスで、体験企画と公開講座を実施。",
-          "source_url": "https://letsgreenaction.expo2027yokohama.or.jp/calendar/?view=month",
-          "source_label": "レッツグリーンアクション・クラス公式開催カレンダー"
+          "title": "会場内移動サポート",
+          "action": "活動期間"
         }
       ]
     },
@@ -5075,13 +5100,13 @@ window.EXPO_DATA = {
     volunteer.append(el("h3", "volunteer-section-heading", "確定済み情報"), volunteerContent,
       el("h3", "volunteer-section-heading", "未確定情報"), pending);
     timeline.appendChild(volunteer);
-    var letsGreen = el("section", "volunteer-lets-green");
-    var letsGreenHeading = el("h3", "volunteer-section-heading", "レッツグリーンのスケジュール");
-    letsGreenHeading.id = "volunteer-lets-green-heading";
-    letsGreen.setAttribute("aria-labelledby", letsGreenHeading.id);
-    letsGreen.appendChild(letsGreenHeading);
-    renderSurveyList(letsGreen, sections.watchboard.letsGreenSchedule, sections.survey.sources, today, "h4");
-    timeline.appendChild(letsGreen);
+    var letsExpo = el("section", "volunteer-lets-expo");
+    var letsExpoHeading = el("h3", "volunteer-section-heading", "LET’S EXPOのスケジュール");
+    letsExpoHeading.id = "volunteer-lets-expo-heading";
+    letsExpo.setAttribute("aria-labelledby", letsExpoHeading.id);
+    letsExpo.appendChild(letsExpoHeading);
+    renderSurveyList(letsExpo, sections.watchboard.letsExpoSchedule, sections.survey.sources, today, "h4");
+    timeline.appendChild(letsExpo);
     container.replaceChildren(timeline);
   }
 
