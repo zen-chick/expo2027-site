@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1dLuUO2uJhIuwsX3Ei49iLy6QSICC7V4A6hdTYC+kU=' 'sha256-pVqwe5oamE/Mj+7HJ01aHda7h7tr2pr/pqvhvx9m0ts='; style-src 'sha256-q6maoiurcXOZP9PgrYW7iUeny3x+6SW7fKJUg3fn1Lk='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1dLuUO2uJhIuwsX3Ei49iLy6QSICC7V4A6hdTYC+kU=' 'sha256-wAGd5+KESYmIzqPqoW1Scd+AqYRtrhhn8A9hTVoodSo='; style-src 'sha256-zaan1ss8C7AK5KJ3xtECxAhJNrv8BNljJTe/OVOc9TU='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -1168,6 +1168,43 @@ a { color: var(--main); }
   border-block-end: 1px solid var(--rule);
   color: var(--sub);
   font-size: var(--type-compact);
+}
+@media screen and (min-height: 480px) {
+  .watchboard main:has(> #pavilions:not([hidden])) { container-type: size; }
+  .watchboard #pavilion-detail:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    max-block-size: max(22rem, calc(100cqb - var(--pavilion-toolbar-height, 0px) - 16px));
+  }
+  #pavilion-detail :is(.pavilion-detail-content, .card, .facility-news) {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+  }
+  #pavilion-detail :is(.venue-back, .card > h3, .facility-progress, .facility-details:not([open]), .facility-news > h4, .news-channel-tabs) {
+    flex-shrink: 0;
+  }
+  #pavilion-detail :is(.facility-details, .facility-news [role="tabpanel"]) {
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+  }
+  #pavilion-detail .facility-details {
+    min-block-size: 44px;
+    max-block-size: min(24cqb, 13rem);
+  }
+  #pavilion-detail .facility-details summary {
+    position: sticky;
+    inset-block-start: 0;
+    background: var(--bg);
+  }
+  #pavilion-detail .facility-news:has(.news-headlines) { min-block-size: 8rem; }
+}
+@media screen and (max-width: 799px) and (min-height: 480px) {
+  .watchboard #pavilion-detail:not([hidden]) {
+    max-block-size: max(25rem, calc(100cqb - var(--pavilion-toolbar-height, 0px) - 16px));
+  }
 }
 @media (max-width: 759px) {
   .watchboard-navigation .watchboard-tabs a { padding-inline: 7px; font-size: var(--type-compact); }
@@ -4936,6 +4973,7 @@ window.EXPO_DATA = {
       news.appendChild(el("h4", "facility-subheading", "新着情報"));
       if (publicView) {
         var [headlines, xPanel] = appendNewsTabs(news, "pavilion-news", entry.title + "の新着情報");
+        headlines.tabIndex = 0;
         renderHeadlines(headlines, prepareHeadlines(articles.filter(function (article) {
           return article.kind !== "X";
         })), noPavilionNews, { facility: true });
@@ -6997,7 +7035,7 @@ DATA.landmarks.forEach(function(lm){
     var detail = el("section", "entry-detail venue-detail");
     detail.id = "pavilion-detail";
     detail.hidden = true;
-    var results = el("div");
+    var results = el("div", "pavilion-detail-content");
     var back = el("button", "venue-zone venue-back", "施設一覧に戻る");
     back.type = "button";
     detail.append(back, results);
