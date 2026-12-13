@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1dLuUO2uJhIuwsX3Ei49iLy6QSICC7V4A6hdTYC+kU=' 'sha256-286FjqleQTdphSBTZe2cDCP4Gcu5vQIqCNKuNGJOjTE='; style-src 'sha256-qNj2TF0jIJXEo6gAPDoZNuhh/AgQiw51myvjlOUg2ik='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1dLuUO2uJhIuwsX3Ei49iLy6QSICC7V4A6hdTYC+kU=' 'sha256-dl5/0JR7BOLrAiGgI6x0y/XDNs+Q7z6zHPtDWTNSf8g='; style-src 'sha256-6/WEZPjA4qrH/LWM+oliYNAiywLWYVk7i1IND6h211g='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -1802,10 +1802,11 @@ body:not(.watchboard) .venue-diagram::before {
   .venue-map-layout > .venue-directory { grid-area: directory; }
 }
 .venue-coordinate-plane {
+  --venue-map-ratio: 1000 / 740;
   position: relative;
   isolation: isolate;
   max-inline-size: min(1100px, max(680px, calc((100dvh - 208px) * 1.351)));
-  aspect-ratio: 1000 / 740;
+  aspect-ratio: var(--venue-map-ratio);
   margin-inline: auto 0;
 }
 .watchboard .venue-coordinate-plane .venue-band {
@@ -1869,6 +1870,39 @@ body:not(.watchboard) .venue-diagram::before {
   inline-size: auto;
   justify-self: end;
   border-color: var(--rule);
+}
+@media screen and (min-width: 800px) and (min-height: 480px) {
+  .watchboard main:has(> #venue-map:not([hidden])) { container-type: size; }
+  .watchboard #venue-map { block-size: 100cqb; }
+  .venue-map-layout { block-size: 100%; grid-template-rows: minmax(0, 1fr); }
+  .venue-map-layout > :is(.venue-directory, .venue-map) {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+    min-block-size: 0;
+  }
+  .venue-map-layout .venue-panes {
+    flex: 1 1 0;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+  }
+  .watchboard .venue-map-layout .venue-coordinate-diagram {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-block-size: 0;
+  }
+  .venue-map-layout .venue-coordinate-scroll {
+    flex: 1 1 0;
+    min-block-size: 0;
+    container-type: size;
+  }
+  .venue-map-layout .venue-coordinate-scroll:not([data-expanded]) .venue-coordinate-plane {
+    inline-size: min(100%, calc(100cqb * (var(--venue-map-ratio))));
+  }
+  .venue-map-layout .venue-coordinate-scroll[data-expanded] { overflow: auto; }
 }
 @media (max-width: 960px) {
   .watchboard .venue-coordinate-diagram .venue-coordinate-zoom { display: inline-flex; }
@@ -2438,7 +2472,8 @@ button.retry {
 }
 
 .venue-coordinate-plane.venue-new-plane {
-  aspect-ratio: 1000 / 986;
+  --venue-map-ratio: 1000 / 986;
+  aspect-ratio: var(--venue-map-ratio);
   max-inline-size: min(820px, 100%);
   background: #d5dfc0;
 }
@@ -6089,7 +6124,7 @@ window.EXPO_DATA = {
         var expanded = viewport.toggleAttribute("data-expanded");
         zoom.setAttribute("aria-pressed", String(expanded));
         zoom.textContent = expanded ? "全体を表示" : "地図を拡大";
-        if (!expanded) viewport.scrollLeft = 0;
+        if (!expanded) viewport.scrollTo(0, 0);
       });
       var plane = el("div", "venue-coordinate-plane venue-new-plane");
       viewport.appendChild(plane);
