@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ioS/w1t5lc9SDk7FJzd+f2idgh8bF1TjmCwSh54KZf8=' 'sha256-Ma4wnEtFhxTqst9NUSAhEgBW2SFjxZX8eQdkM1mbobU='; style-src 'sha256-6rsBmVPtE7DMb29P19aMDcfUR3doZg/uo2ToEHAWeXw='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ioS/w1t5lc9SDk7FJzd+f2idgh8bF1TjmCwSh54KZf8=' 'sha256-wmfKyxp/pzp5zTLYybJzltdmUlnmcOQXIjJiYAtjeMc='; style-src 'sha256-6rsBmVPtE7DMb29P19aMDcfUR3doZg/uo2ToEHAWeXw='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -6516,6 +6516,16 @@ DATA.landmarks.forEach(function(lm){
     var mapNumbers = new Map(mapPins.filter(function (pin) { return pin.dataset.mapNumber; }).map(function (pin) {
       return [pin.dataset.mapFacility, pin.dataset.mapNumber];
     }));
+    var listedNames = new Set(sections.pavilions.map(function (entry) { return entry.title; }));
+    var extraMapKey = el("ul", "venue-coordinate-key");
+    extraMapKey.setAttribute("aria-label", "施設一覧にない地図上の施設");
+    mapNumbers.forEach(function (number, name) {
+      if (listedNames.has(name)) return;
+      var item = el("li");
+      item.append(el("span", "", number), name);
+      extraMapKey.appendChild(item);
+    });
+    if (extraMapKey.childElementCount) mapContainer.querySelector(".venue-diagram").appendChild(extraMapKey);
     var mapEntries = sections.pavilions.slice().sort(function (a, b) {
       return (Number(mapNumbers.get(a.title)) || Infinity) - (Number(mapNumbers.get(b.title)) || Infinity);
     });
