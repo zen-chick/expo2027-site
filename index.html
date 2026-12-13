@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ioS/w1t5lc9SDk7FJzd+f2idgh8bF1TjmCwSh54KZf8=' 'sha256-mjYIWpTF1QKqqMwGBSsnET3OHywJGDcDTAnBheaSANY='; style-src 'sha256-WKWOEzcYlWhoojKWd8nij0001WOPDGauZsNrs4SGAow='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ioS/w1t5lc9SDk7FJzd+f2idgh8bF1TjmCwSh54KZf8=' 'sha256-LrXy8nRnIlbOcPMkEStktWohAEBiACLOIM/L7+Pm8Qk='; style-src 'sha256-ufpnEvkUBHqArpdq/2kd+DVwwQLnrSnb1//hh6KA188='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -436,7 +436,8 @@ a { color: var(--main); }
   border-block-end: 1px solid var(--rule);
 }
 .ticket-prices th { text-align: start; }
-.ticket-prices th:not(:first-child), .ticket-prices td { inline-size: 19%; text-align: end; white-space: nowrap; }
+.ticket-prices thead th:not(:first-child), .ticket-prices td.ticket-amount { inline-size: 19%; text-align: end; }
+.ticket-detail { overflow-wrap: anywhere; }
 .ticket-prices thead { border-block-start: 1px solid var(--rule); background: var(--surface); }
 .ticket-pricing-notes { margin-block-end: 8px; }
 .ticket-pricing-notes p { margin-inline: var(--row-inset); }
@@ -4687,11 +4688,11 @@ window.EXPO_DATA = {
     return facts;
   }
 
-  function ticketPriceTable(pricing) {
+  function ticketPriceTable(pricing, entries) {
     var formatAmount = new Intl.NumberFormat("ja-JP");
     var amount = function (price) { return formatAmount.format(price) + "円"; };
     var table = el("table", "ticket-prices");
-    table.setAttribute("aria-label", "入場チケットの税込料金");
+    table.setAttribute("aria-label", "入場チケットの税込料金と購入案内");
     var header = el("tr");
     ["券種", "大人", "中人", "小人"].forEach(function (label) {
       var cell = el("th", "", label);
@@ -4700,19 +4701,31 @@ window.EXPO_DATA = {
     });
     table.createTHead().appendChild(header);
     var body = table.createTBody();
-    pricing.rates.forEach(function ([label, ...prices]) {
+    function appendRow(label, ...cells) {
       var row = el("tr");
       var type = el("th", "", label);
       type.scope = "row";
-      row.append(type, ...prices.map(function (price) { return el("td", "", amount(price)); }));
+      row.append(type, ...cells);
       body.appendChild(row);
+    }
+    function appendDetail(label, ...values) {
+      var detail = el("td", "ticket-detail");
+      detail.colSpan = 3;
+      detail.append(...values);
+      appendRow(label, detail);
+    }
+    pricing.rates.forEach(function ([label, ...prices]) {
+      appendRow(label, ...prices.map(function (price) { return el("td", "ticket-amount", amount(price)); }));
     });
-    var notes = el("div", "ticket-pricing-notes");
-    notes.appendChild(overviewFactList([["学校団体割引券", ...pricing.schoolRates.map(function ([label, price]) {
+    appendDetail("学校団体割引券", ...pricing.schoolRates.map(function ([label, price]) {
       var rate = el("span", "ticket-school-rate", label + " ");
       rate.appendChild(el("span", "ticket-amount", amount(price)));
       return rate;
-    })]]));
+    }));
+    entries.filter(function (entry) { return !entry.inPriceTable; }).forEach(function (entry) {
+      appendDetail(entry.title, entry.note || "");
+    });
+    var notes = el("div", "ticket-pricing-notes");
     pricing.notes.forEach(function (note) { notes.appendChild(el("p", "venue-note", note)); });
     var prices = document.createDocumentFragment();
     prices.append(table, notes);
@@ -4759,11 +4772,9 @@ window.EXPO_DATA = {
         var cards = el("div", "watchboard-cards");
         renderEntries(cards, entries, undefined, undefined, "h4");
         group.appendChild(cards);
+      } else if (id === "tickets" && sections.watchboard.ticketPricing) {
+        group.appendChild(ticketPriceTable(sections.watchboard.ticketPricing, entries));
       } else {
-        if (id === "tickets" && sections.watchboard.ticketPricing) {
-          group.appendChild(ticketPriceTable(sections.watchboard.ticketPricing));
-          entries = entries.filter(function (entry) { return !entry.inPriceTable; });
-        }
         group.appendChild(overviewFactList(entries.map(function (entry) {
           return [entry.title, entry.note || ""];
         })));
