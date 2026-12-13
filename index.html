@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1dLuUO2uJhIuwsX3Ei49iLy6QSICC7V4A6hdTYC+kU=' 'sha256-9tf9T/9Yr5Ou52tC3pFQ5v/gS+3QOJhIEFUTqEwOYZ8='; style-src 'sha256-iy7xgtL+ikos/MW9bNzhmmIb3PlPDj9Ketzl9su9nhk='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1dLuUO2uJhIuwsX3Ei49iLy6QSICC7V4A6hdTYC+kU=' 'sha256-9tf9T/9Yr5Ou52tC3pFQ5v/gS+3QOJhIEFUTqEwOYZ8='; style-src 'sha256-GGwZRo5rM+KFxgL70Zeo5d5OnbAoh/4pjWwwRhJwdv4='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -523,12 +523,21 @@ a { color: var(--main); }
   background: var(--surface);
 }
 .pavilion-toolbar {
-  --category-filter-width: 196px;
-  --viewing-filter-width: 276px;
+  --pavilion-button-width: 36px;
+  --pavilion-button-gap: 4px;
+  --category-filter-width: calc(5 * var(--pavilion-button-width) + 4 * var(--pavilion-button-gap));
+  --viewing-filter-width: calc(7 * var(--pavilion-button-width) + 6 * var(--pavilion-button-gap));
   --pavilion-filter-gap: 12px;
   inline-size: 100%;
   flex-wrap: wrap;
   gap: 4px 12px;
+}
+@media (min-width: 1000px) {
+  .pavilion-toolbar {
+    --pavilion-button-width: 44px;
+    --pavilion-button-gap: 6px;
+    --pavilion-filter-gap: 20px;
+  }
 }
 .pavilion-toolbar .schedule-legend { flex: 1 1 max-content; }
 .pavilion-toolbar .venue-filter-menu { max-inline-size: 100%; margin-inline-start: auto; }
@@ -1068,6 +1077,8 @@ a { color: var(--main); }
 }
 .pavilion-toolbar .venue-filter-tabs:first-child { inline-size: var(--category-filter-width); }
 .pavilion-toolbar .venue-filter-tabs:last-child { inline-size: var(--viewing-filter-width); }
+.pavilion-toolbar .venue-filter-options { gap: var(--pavilion-button-gap); }
+.pavilion-toolbar .venue-filter-tab { inline-size: var(--pavilion-button-width); }
 .pavilion-toolbar .venue-filter-tabs legend {
   max-inline-size: 100%;
   overflow: hidden;
