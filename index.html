@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1dLuUO2uJhIuwsX3Ei49iLy6QSICC7V4A6hdTYC+kU=' 'sha256-BRoRVM9KzfY8/fT8TNK/4HKTLIGrnYGnSsmAL8faUzQ='; style-src 'sha256-cM726R2jRRm/J8QQo//QiomyBbaLS67VboSihnNoogI='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1dLuUO2uJhIuwsX3Ei49iLy6QSICC7V4A6hdTYC+kU=' 'sha256-BRoRVM9KzfY8/fT8TNK/4HKTLIGrnYGnSsmAL8faUzQ='; style-src 'sha256-Lc0RSp55R7r0moJrvYtXxHsiGbcTqnpiF239AuNa8P8='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -1224,35 +1224,32 @@ a { color: var(--main); }
   .watchboard #pavilion-detail:not([hidden]) {
     display: flex;
     flex-direction: column;
+  }
+  .watchboard #pavilion-detail:not(:has(.facility-details[open])) {
     max-block-size: max(22rem, calc(100cqb - var(--pavilion-toolbar-height, 0px) - 16px));
   }
+  #pavilions #pavilion-detail:has(.facility-details[open]) { position: static; }
   #pavilion-detail :is(.pavilion-detail-content, .card, .facility-news) {
     display: flex;
     flex-direction: column;
     min-block-size: 0;
   }
-  #pavilion-detail :is(.venue-back, .card > h3, .facility-progress, .facility-details:not([open]), .news-channel-tabs) {
+  #pavilion-detail :is(.venue-back, .card > h3, .facility-progress, .facility-details, .news-channel-tabs) {
     flex-shrink: 0;
   }
-  #pavilion-detail :is(.facility-details, .facility-news [role="tabpanel"]) {
+  #pavilion-detail .facility-news [role="tabpanel"] {
     min-block-size: 0;
     overflow-y: auto;
     overscroll-behavior-y: contain;
     scrollbar-gutter: stable;
   }
-  #pavilion-detail .facility-details {
-    min-block-size: 44px;
-    max-block-size: min(24cqb, 13rem);
-  }
-  #pavilion-detail .facility-details summary {
-    position: sticky;
-    inset-block-start: 0;
-    background: var(--bg);
+  #pavilion-detail:has(.facility-details[open]) .facility-news [role="tabpanel"] {
+    max-block-size: clamp(8rem, 42cqb, 24rem);
   }
   #pavilion-detail .facility-news:has(.news-headlines) { min-block-size: 6rem; }
 }
 @media screen and (max-width: 799px) and (min-height: 480px) {
-  .watchboard #pavilion-detail:not([hidden]) {
+  .watchboard #pavilion-detail:not(:has(.facility-details[open])) {
     max-block-size: max(25rem, calc(100cqb - var(--pavilion-toolbar-height, 0px) - 16px));
   }
 }
