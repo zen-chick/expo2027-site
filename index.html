@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nqsZL3HBcK/VOWjlQGT7UwIApzWdwbp1wsMpyxBuSr4=' 'sha256-GvYTftv5+pUccK0Ugy67N+9zhxygQIWaiR0eYYTSsiE='; style-src 'sha256-GBaKu7oCTaesECeRNAlpW5JeHAfdEpktqhw63Ka+6B0='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nqsZL3HBcK/VOWjlQGT7UwIApzWdwbp1wsMpyxBuSr4=' 'sha256-916PUYCBRlF/Rb/NXg+Vo7JQLPqdro9OZznXZ4uUpf0='; style-src 'sha256-CV3yjmYSaLgCAg5pKrzo8Mn3+QxyAZ99FcnnMw6sD98='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -438,7 +438,27 @@ a { color: var(--main); }
 .ticket-prices th { text-align: start; }
 .ticket-prices thead th:not(:first-child), .ticket-prices td.ticket-amount { inline-size: 19%; text-align: end; }
 .ticket-detail { text-align: end; overflow-wrap: anywhere; }
-.ticket-sale-status { display: block; color: var(--sub); font-size: var(--type-meta); font-weight: 400; }
+.ticket-prices [data-sale-ended] { position: relative; }
+.ticket-prices [data-sale-ended]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  border-block-start: 1px solid var(--border);
+  pointer-events: none;
+}
+.ticket-sale-status {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  margin-inline-start: 4px;
+  padding-inline: 3px;
+  background: var(--bg);
+  color: var(--sub);
+  font-size: var(--type-meta);
+  font-weight: 400;
+  white-space: nowrap;
+}
 .ticket-prices thead { border-block-start: 1px solid var(--rule); background: var(--surface); }
 .ticket-pricing-notes { margin-block-end: 8px; }
 .ticket-pricing-notes p { margin-inline: var(--row-inset); }
@@ -4791,12 +4811,11 @@ window.EXPO_DATA = {
     var today = todayIso();
     function appendRow(label, cells, saleStatus) {
       var row = el("tr");
-      var type = el("th");
+      var type = el("th", "", label);
       type.scope = "row";
       if (saleStatus) {
-        type.append(el("s", "", label), el("span", "ticket-sale-status", saleStatus));
-      } else {
-        type.textContent = label;
+        row.dataset.saleEnded = "";
+        type.appendChild(el("span", "ticket-sale-status", saleStatus));
       }
       if (rateNote?.priceNoteFor.includes(label)) {
         var marker = el("sup", "", "※");
@@ -4813,17 +4832,10 @@ window.EXPO_DATA = {
       detail.append(...values);
       appendRow(label, [detail], saleStatus);
     }
-    function priceText(price, saleStatus) {
-      return el(saleStatus ? "s" : "span", "ticket-amount", amount(price));
-    }
     pricing.rates.forEach(function ([label, ...prices]) {
       var saleEnd = pricing.saleEnds?.[label];
       var saleStatus = saleEnd && today > saleEnd ? "販売終了" : "";
-      var cells = prices.map(function (price) {
-        var cell = el("td", "ticket-amount");
-        cell.appendChild(priceText(price, saleStatus));
-        return cell;
-      });
+      var cells = prices.map(function (price) { return el("td", "ticket-amount", amount(price)); });
       appendRow(label, cells, saleStatus);
     });
     appendDetail("学校団体割引券", pricing.schoolRates.map(function ([label, price]) {
@@ -4832,7 +4844,7 @@ window.EXPO_DATA = {
       return rate;
     }));
     entries.filter(function (entry) { return !entry.inPriceTable; }).forEach(function (entry) {
-      var value = entry.price === undefined ? entry.note || "" : priceText(entry.price, entry.saleStatus);
+      var value = entry.price === undefined ? entry.note || "" : el("span", "ticket-amount", amount(entry.price));
       appendDetail(entry.title, [value], entry.saleStatus);
     });
     var notes = el("div", "ticket-pricing-notes");
