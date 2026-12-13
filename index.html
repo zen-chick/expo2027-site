@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1dLuUO2uJhIuwsX3Ei49iLy6QSICC7V4A6hdTYC+kU=' 'sha256-BRoRVM9KzfY8/fT8TNK/4HKTLIGrnYGnSsmAL8faUzQ='; style-src 'sha256-tW58546qxvVryLgXpfMknlXrVYwxcFOg/6/0Z2APaOY='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1dLuUO2uJhIuwsX3Ei49iLy6QSICC7V4A6hdTYC+kU=' 'sha256-BRoRVM9KzfY8/fT8TNK/4HKTLIGrnYGnSsmAL8faUzQ='; style-src 'sha256-cM726R2jRRm/J8QQo//QiomyBbaLS67VboSihnNoogI='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -751,7 +751,7 @@ a { color: var(--main); }
     scrollbar-gutter: stable;
     outline-offset: -2px;
   }
-  #news .news-search-results .news-columns {
+  :is(#news .news-search-results, #pavilion-detail .facility-news [role="tabpanel"]) .news-columns {
     position: sticky;
     inset-block-start: 0;
     z-index: 1;
