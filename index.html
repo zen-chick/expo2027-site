@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1dLuUO2uJhIuwsX3Ei49iLy6QSICC7V4A6hdTYC+kU=' 'sha256-+G7glfo6NbQHRUXN31qWsMOn73gPWfhZkBXTwG1BA4I='; style-src 'sha256-fVZmg7nHgQi13/NnpX2mDj/pze4lZgFjFpJjIBBom+4='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1dLuUO2uJhIuwsX3Ei49iLy6QSICC7V4A6hdTYC+kU=' 'sha256-pVqwe5oamE/Mj+7HJ01aHda7h7tr2pr/pqvhvx9m0ts='; style-src 'sha256-fVZmg7nHgQi13/NnpX2mDj/pze4lZgFjFpJjIBBom+4='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -4886,12 +4886,15 @@ window.EXPO_DATA = {
       var descriptions = steps.map(function (step) {
         return progressText(step, step.phase !== label && !(steps.length === 1 && step.phase === "建設"));
       });
-      var missing = publicView ? "未確認" : "進捗未確認";
-      progress.appendChild(el("dd", "", descriptions.join("／") || missing));
+      var value = el("dd");
+      value.append(descriptions.join("／") || (publicView ? missingFacilityValue() : "進捗未確認"));
+      progress.appendChild(value);
     });
     var [method, viewingNote] = viewingMethod(viewing, entry);
     var viewingValue = el("dd");
-    if (publicView) {
+    if (publicView && method === viewingUnpublished) {
+      viewingValue.appendChild(missingFacilityValue());
+    } else if (publicView) {
       var viewingLine = el("div", "viewing-line");
       viewingLine.appendChild(viewingBadge(method));
       var description = method === "予約と並び列の併用"
@@ -4912,7 +4915,7 @@ window.EXPO_DATA = {
     progress.append(el("dt", "", "観覧方法"), viewingValue);
     card.appendChild(progress);
 
-    if (publicView) renderFacilityFacts(card, entry, opening);
+    if (publicView) renderFacilityFacts(card, entry, opening, viewing.optionalFacilityFacts);
 
     var articles = articlesForFacility(pavilionNews, entry);
     if (publicView || articles.length || !viewing.reviewedOnly) {
@@ -4949,8 +4952,15 @@ window.EXPO_DATA = {
       "緑化技術", "協力"]]
   ];
 
-  function renderFacilityFacts(card, entry, opening) {
+  function missingFacilityValue() {
+    var missing = el("span", "facility-fact-missing", "—");
+    missing.title = "公開情報未確認";
+    return missing;
+  }
+
+  function renderFacilityFacts(card, entry, opening, optionalFacts) {
     var groups = new Map(facilityFactGroups.map(function ([label]) { return [label, []]; }));
+    if (optionalFacts?.other) groups.set("その他", []);
     (entry.details || []).forEach(function (detail) {
       var group = facilityFactGroups.find(function ([, roles]) { return roles.includes(detail.role); });
       var label = group ? group[0] : "その他";
@@ -4960,11 +4970,7 @@ window.EXPO_DATA = {
     var facts = el("dl", "facility-facts");
     groups.forEach(function (details, label) {
       var value = el("dd");
-      if (!details.length) {
-        var missing = el("span", "facility-fact-missing", "—");
-        missing.title = "公開情報未確認";
-        value.appendChild(missing);
-      }
+      if (!details.length) value.appendChild(missingFacilityValue());
       details.forEach(function (detail) {
         var line = el("div", "facility-fact-line");
         if (detail.role !== label) line.appendChild(el("span", "facility-fact-role", detail.role));
@@ -4974,7 +4980,11 @@ window.EXPO_DATA = {
       });
       facts.append(el("dt", "", label), value);
     });
-    if (opening) facts.append(el("dt", "", "公開"), el("dd", "", progressText(opening)));
+    if (opening || optionalFacts?.opening) {
+      var openingValue = el("dd");
+      openingValue.append(opening ? progressText(opening) : missingFacilityValue());
+      facts.append(el("dt", "", "公開"), openingValue);
+    }
     var disclosure = el("details", "facility-details");
     disclosure.append(el("summary", "", "施設情報"), facts);
     card.appendChild(disclosure);
@@ -6978,7 +6988,16 @@ DATA.landmarks.forEach(function(lm){
     var back = el("button", "venue-zone venue-back", "施設一覧に戻る");
     back.type = "button";
     detail.append(back, results);
-    var viewing = { ...sections.viewing, source: sections.survey.sources.viewing };
+    var knownRoles = new Set(facilityFactGroups.flatMap(function ([, roles]) { return roles; }));
+    var optionalFacilityFacts = {
+      other: sections.pavilions.some(function (entry) {
+        return entry.details?.some(function (detail) { return !knownRoles.has(detail.role); });
+      }),
+      opening: sections.pavilions.some(function (entry) {
+        return entry.progress.some(function (step) { return step.phase === "公開"; });
+      })
+    };
+    var viewing = { ...sections.viewing, source: sections.survey.sources.viewing, optionalFacilityFacts };
     var facilityNews = [...sections.pavilionNews, ...sections.news, ...(sections.pavilionSourceNews || []), ...(sections.pavilionXNews || [])];
     var current, lastTrigger, facilities, selectedMapName;
     var splitLayout = window.matchMedia("(min-width: 800px)");
