@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1dLuUO2uJhIuwsX3Ei49iLy6QSICC7V4A6hdTYC+kU=' 'sha256-oESVcAHnk4CbTptJed/+47AOOpTt1bxiX522kyvrOCw='; style-src 'sha256-3O0LZOxfoR5xsufaLpZG63Rb8Ly8qpIs1jGc9dXAk5o='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1dLuUO2uJhIuwsX3Ei49iLy6QSICC7V4A6hdTYC+kU=' 'sha256-oESVcAHnk4CbTptJed/+47AOOpTt1bxiX522kyvrOCw='; style-src 'sha256-LWbLpeHzw//tS8qXTpLKxabxcgiIvYD4Q6PKAkIpwxI='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -718,7 +718,12 @@ a { color: var(--main); }
 .watchboard .watchboard-cards h4 { margin: 0; color: var(--ok); font-size: 16px; }
 .watchboard .watchboard-cards .note { margin-top: 7px; }
 .news-channel-tabs { margin-block-end: 6px; }
-.watchboard .news-reference { flex-wrap: wrap; gap: 0 12px; padding-block-end: 0; }
+.watchboard .news-reference {
+  inline-size: 100%;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  padding-block-end: 0;
+}
 .news-reference .schedule-legend { flex: 1 1 max-content; }
 .news-reference .news-channel-tabs {
   margin: 0 0 0 auto;
