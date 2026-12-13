@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jfnKEa2k7fiuR+cjE+n3FSxQdUi0f+dpRnAeJnlO/NU=' 'sha256-kxiwrwrWemoPitWhhXM8JP7MhNmTOhczXspDh37IrGc='; style-src 'sha256-q8jhWLuNixveZx3qjl9Cj2WAazB0A/gdmkGc4ODKn8o='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jfnKEa2k7fiuR+cjE+n3FSxQdUi0f+dpRnAeJnlO/NU=' 'sha256-kxiwrwrWemoPitWhhXM8JP7MhNmTOhczXspDh37IrGc='; style-src 'sha256-3LYid2I0fy6O1Gq295b4T9EJCx2fL9p4W/Akan8w67E='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -364,6 +364,7 @@ a { color: var(--main); }
   padding-block: 8px 16px;
   border-top: 0;
 }
+.watchboard main > #venue-map { padding-block-start: 0; }
 .watchboard .venue-directory { padding-block-start: 0; border-block-start: 0; }
 @media (min-height: 360px) {
   .watchboard {
@@ -490,13 +491,16 @@ a { color: var(--main); }
   inset-block-start: 0;
   z-index: 2;
   display: flex;
-  align-items: center;
   max-inline-size: 1088px;
   margin-inline: auto;
+}
+.schedule-reference:not([hidden]), .watchboard .venue-map-caption {
+  align-items: center;
   padding: 7px var(--row-inset);
   border-block: 1px solid var(--rule);
   background: var(--surface);
 }
+.watchboard .venue-map-caption h2 { font-size: var(--type-meta); }
 .schedule-legend {
   display: flex;
   flex-wrap: wrap;
@@ -530,7 +534,7 @@ a { color: var(--main); }
   margin-inline-start: 7px;
 }
 @media (min-width: 800px) {
-  .watchboard .schedule-reference {
+  .watchboard :is(.schedule-reference, .venue-map-caption) {
     min-block-size: var(--toolbar-height);
     padding-block: 4px;
   }
@@ -909,8 +913,8 @@ a { color: var(--main); }
 .watchboard .venue-heading {
   align-items: center;
   min-height: 44px;
-  padding-block: 0;
 }
+.watchboard .venue-heading:not(.venue-map-caption) { padding-block: 0; }
 .watchboard .venue-facility {
   min-height: 49px;
   padding-inline: var(--row-inset);
