@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1dLuUO2uJhIuwsX3Ei49iLy6QSICC7V4A6hdTYC+kU=' 'sha256-+G7glfo6NbQHRUXN31qWsMOn73gPWfhZkBXTwG1BA4I='; style-src 'sha256-k4z7zGqx+W3MSGIrDfGxa6feI+Ci+DmpmFWJyM/0x7A='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1dLuUO2uJhIuwsX3Ei49iLy6QSICC7V4A6hdTYC+kU=' 'sha256-+G7glfo6NbQHRUXN31qWsMOn73gPWfhZkBXTwG1BA4I='; style-src 'sha256-fVZmg7nHgQi13/NnpX2mDj/pze4lZgFjFpJjIBBom+4='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -523,6 +523,10 @@ a { color: var(--main); }
   background: var(--surface);
 }
 .pavilion-toolbar {
+  --category-filter-width: 196px;
+  --viewing-filter-width: 276px;
+  --pavilion-filter-gap: 12px;
+  inline-size: 100%;
   flex-wrap: wrap;
   gap: 4px 12px;
 }
@@ -1035,15 +1039,26 @@ a { color: var(--main); }
   margin-block-end: 0;
   justify-items: end;
 }
+.pavilion-toolbar .venue-filter-tabs:first-child { inline-size: var(--category-filter-width); }
+.pavilion-toolbar .venue-filter-tabs:last-child { inline-size: var(--viewing-filter-width); }
+.pavilion-toolbar .venue-filter-tabs legend {
+  max-inline-size: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 @media (max-width: 799px) {
   .pavilion-toolbar .venue-filter-menu[open] { inline-size: 100%; }
 }
 @media (min-width: 800px) {
+  .pavilion-toolbar .venue-filter-menu {
+    inline-size: calc(var(--category-filter-width) + var(--viewing-filter-width) + var(--pavilion-filter-gap));
+  }
   .watchboard .pavilion-toolbar .venue-filters {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
-    gap: 6px 12px;
+    gap: 6px var(--pavilion-filter-gap);
   }
 }
 .venue-area-reset { width: fit-content; margin-block-start: 6px; }
