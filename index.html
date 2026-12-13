@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1dLuUO2uJhIuwsX3Ei49iLy6QSICC7V4A6hdTYC+kU=' 'sha256-BRoRVM9KzfY8/fT8TNK/4HKTLIGrnYGnSsmAL8faUzQ='; style-src 'sha256-Lc0RSp55R7r0moJrvYtXxHsiGbcTqnpiF239AuNa8P8='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1dLuUO2uJhIuwsX3Ei49iLy6QSICC7V4A6hdTYC+kU=' 'sha256-BRoRVM9KzfY8/fT8TNK/4HKTLIGrnYGnSsmAL8faUzQ='; style-src 'sha256-byeZ/99wypYQWgqMnnLNM00EZpN9RcJ5SUpZZFyWXm4='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -532,18 +532,42 @@ a { color: var(--main); }
 .pavilion-toolbar {
   --pavilion-button-width: 36px;
   --pavilion-button-gap: 4px;
-  --category-filter-width: calc(5 * var(--pavilion-button-width) + 4 * var(--pavilion-button-gap));
-  --viewing-filter-width: calc(7 * var(--pavilion-button-width) + 6 * var(--pavilion-button-gap));
+  --category-filter-label: 0px;
+  --viewing-filter-label: 0px;
+  --category-filter-width: calc(5 * var(--pavilion-button-width) + 4 * var(--pavilion-button-gap) + var(--category-filter-label));
+  --viewing-filter-width: calc(7 * var(--pavilion-button-width) + 6 * var(--pavilion-button-gap) + var(--viewing-filter-label));
   --pavilion-filter-gap: 12px;
   inline-size: 100%;
   flex-wrap: wrap;
   gap: 4px 12px;
+}
+@media (min-width: 360px) {
+  .pavilion-toolbar {
+    --category-filter-label: 34px;
+    --viewing-filter-label: 54px;
+  }
+}
+@media (min-width: 800px) and (max-width: 899px) {
+  .pavilion-toolbar {
+    --pavilion-button-width: 32px;
+    --pavilion-button-gap: 3px;
+  }
+  .pavilion-toolbar .schedule-legend {
+    column-gap: 6px;
+    font-size: var(--type-label);
+  }
 }
 @media (min-width: 1000px) {
   .pavilion-toolbar {
     --pavilion-button-width: 44px;
     --pavilion-button-gap: 6px;
     --pavilion-filter-gap: 20px;
+  }
+}
+@media (min-width: 1100px) {
+  .pavilion-toolbar {
+    --category-filter-label: 86px;
+    --viewing-filter-label: 80px;
   }
 }
 .pavilion-toolbar .schedule-legend { flex: 1 1 max-content; }
@@ -1087,8 +1111,14 @@ a { color: var(--main); }
   margin-block-end: 0;
   justify-items: end;
 }
-.pavilion-toolbar .venue-filter-tabs:first-child { inline-size: var(--category-filter-width); }
-.pavilion-toolbar .venue-filter-tabs:last-child { inline-size: var(--viewing-filter-width); }
+.pavilion-toolbar .venue-filter-tabs:first-child {
+  --filter-label-width: var(--category-filter-label);
+  inline-size: var(--category-filter-width);
+}
+.pavilion-toolbar .venue-filter-tabs:last-child {
+  --filter-label-width: var(--viewing-filter-label);
+  inline-size: var(--viewing-filter-width);
+}
 .pavilion-toolbar .venue-filter-options { gap: var(--pavilion-button-gap); }
 .pavilion-toolbar .venue-filter-tab { inline-size: var(--pavilion-button-width); }
 .pavilion-toolbar .venue-filter-tabs legend {
@@ -1096,6 +1126,28 @@ a { color: var(--main); }
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+@media (min-width: 360px) {
+  .pavilion-toolbar .venue-filter-tabs {
+    position: relative;
+    padding-inline-start: var(--filter-label-width);
+  }
+  .watchboard .pavilion-toolbar .venue-filter-tabs legend {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 50%;
+    translate: 0 -50%;
+    inline-size: calc(var(--filter-label-width) - 4px);
+    padding: 0;
+    font-size: var(--type-label);
+    line-height: 1.25;
+  }
+  .pavilion-toolbar .venue-filter-selected {
+    display: block;
+    margin-inline-start: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 @media (max-width: 799px) {
   .pavilion-toolbar .venue-filter-menu[open] { inline-size: 100%; }
@@ -1116,12 +1168,8 @@ a { color: var(--main); }
     justify-content: flex-end;
     gap: 6px var(--pavilion-filter-gap);
   }
-  .watchboard .pavilion-toolbar .venue-filter-tabs legend {
-    padding-block-end: 0;
-    line-height: 14px;
-  }
   .pavilion-toolbar .venue-filter-tab {
-    min-height: calc(var(--toolbar-height) - 16px);
+    min-height: calc(var(--toolbar-height) - 2px);
   }
 }
 .venue-area-reset { width: fit-content; margin-block-start: 6px; }
