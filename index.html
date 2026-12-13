@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ADzWfEiya05lieOONTDDuJhPwbD9/Vsk30MKE9ix1l0=' 'sha256-aRODVBoGp4kcJHJjyFGeap1aYuHgfZX0oYQqLPXLtBU='; style-src 'sha256-H82ZAI1Lyx1XV7Jy5/BI5TiyLFoMseKdQhnyo+ek7f4='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hmR+lSQE7htBBvJIYZXViVtQIyY5M4nM499B5qCins8=' 'sha256-tby4GZ3f8IkbOPPSQxpLwRZhRO6OHIgB1P/LH2FeAYg='; style-src 'sha256-rt90M3Is062Spms9Z221wqob4OFuc0y9P+d6+jc63y0='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -530,6 +530,15 @@ a { color: var(--main); }
 .watchboard-schedule .survey-upcoming { --timeline-date: light-dark(#56655a, #98a69c); }
 :is(.watchboard-schedule, .news-headlines) .survey-elapsed { --timeline-date: var(--accent-amber); }
 :is(.watchboard-schedule, .news-headlines) .survey-undated { --timeline-date: var(--sub); }
+.volunteer-timeline {
+  display: grid;
+  gap: 0 clamp(16px, 4vw, 56px);
+}
+.volunteer-timeline > * { min-inline-size: 0; }
+.volunteer-timeline .survey-list { column-count: 1; }
+@media (min-width: 800px) {
+  .volunteer-timeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .volunteer-timeline .volunteer-ongoing {
   margin-block-end: 7px;
   padding-block-end: 6px;
@@ -3909,6 +3918,33 @@ window.EXPO_DATA = {
             "source_url": "https://expo2027yokohama.or.jp/tickets-index/"
           }
         }
+      ],
+      "letsGreenSchedule": [
+        {
+          "date": "2026-11-18",
+          "title": "レッツグリーンオンライン",
+          "action": "動画公開",
+          "note": "博覧会の開催意義と生物多様性を解説する特別動画2本。",
+          "source_url": "https://expo2027yokohama.or.jp/assets/docs/news/07_dai42kairijikaisiryouissiki.pdf#page=37",
+          "source_label": "協会資料 レッツグリーンオンライン"
+        },
+        {
+          "date": "2026-12-03",
+          "title": "レッツグリーンアクション・クラス",
+          "action": "日程・講師発表",
+          "note": "アクションの実施カレンダーと、クラスの講師を公表。",
+          "source_url": "https://expo2027yokohama.or.jp/news/detail/001721.html",
+          "source_label": "協会発表 レッツグリーンアクションの日程とクラスの講師"
+        },
+        {
+          "date": "2027-03-19",
+          "endDate": "2027-09-26",
+          "title": "レッツグリーンアクション・クラス",
+          "action": "会期中に開催",
+          "note": "里山ビレッジのレッツグリーンテラスで、体験企画と公開講座を実施。",
+          "source_url": "https://letsgreenaction.expo2027yokohama.or.jp/calendar/?view=month",
+          "source_label": "レッツグリーンアクション・クラス公式開催カレンダー"
+        }
       ]
     },
     "pavilionSourceNews": [
@@ -4842,6 +4878,7 @@ window.EXPO_DATA = {
 
   function renderWatchboardVolunteer(container, sections, today) {
     var timeline = el("div", "watchboard-schedule volunteer-timeline");
+    var volunteer = el("div");
     var volunteerContent = el("div", "volunteer-confirmed");
     var records = sections.volunteer.map(function (entry) {
       var action = entry.application ? "申込期間" : entry.action || entry.dateLabel;
@@ -4857,8 +4894,16 @@ window.EXPO_DATA = {
     if (scheduled.length) renderSurveyList(volunteerContent, scheduled, sections.survey.sources, today, "h4");
     var pending = el("div");
     renderSurveyList(pending, sections.watchboard.volunteerPending, sections.survey.sources, today, "h4");
-    timeline.append(el("h3", "volunteer-section-heading", "確定済み情報"), volunteerContent,
+    volunteer.append(el("h3", "volunteer-section-heading", "確定済み情報"), volunteerContent,
       el("h3", "volunteer-section-heading", "未確定情報"), pending);
+    timeline.appendChild(volunteer);
+    var letsGreen = el("section", "volunteer-lets-green");
+    var letsGreenHeading = el("h3", "volunteer-section-heading", "レッツグリーンのスケジュール");
+    letsGreenHeading.id = "volunteer-lets-green-heading";
+    letsGreen.setAttribute("aria-labelledby", letsGreenHeading.id);
+    letsGreen.appendChild(letsGreenHeading);
+    renderSurveyList(letsGreen, sections.watchboard.letsGreenSchedule, sections.survey.sources, today, "h4");
+    timeline.appendChild(letsGreen);
     container.replaceChildren(timeline);
   }
 
