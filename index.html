@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EFs9VdTp7ocpjJKc+E4LvJL5uaWMFEhXCm+Ro0VNwJg=' 'sha256-u6eyT6vMa9vnmds/rO+1egBDGUm8PKqAI2BB511Mv3I='; style-src 'sha256-TcHhnaIzOUsaulRJVYKBXsnGFkseZs0M8qyFang5Sh4='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EFs9VdTp7ocpjJKc+E4LvJL5uaWMFEhXCm+Ro0VNwJg=' 'sha256-Ma+pdU1ubjogw2CbBR2qfKXzpS/X5rbSAe+t/oyfqPE='; style-src 'sha256-e2xl4bSFImCWrq7jviwY7yd90/XedEbAb60aDHl/o64='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -644,7 +644,7 @@ a { color: var(--main); }
   font-size: var(--type-meta);
   font-weight: 700;
 }
-.watchboard-schedule .survey-row[data-ended] :is(time, .survey-date-range, .survey-date-label, p, .survey-action) {
+.watchboard-schedule .survey-row[data-ended] :is(time, .survey-date-range, .survey-date-label, .survey-action) {
   color: var(--sub);
 }
 .watchboard-schedule .survey-row[data-ended] .survey-action {
@@ -4991,6 +4991,7 @@ window.EXPO_DATA = {
     var body = table.createTBody();
     var rateNote = entries.find(function (entry) { return entry.priceNoteFor?.length && entry.note; });
     var noteId = "ticket-rate-note";
+    var showRateNote = false;
     var today = todayIso();
     function appendRow(label, cells, saleStatus) {
       var row = el("tr");
@@ -5000,7 +5001,8 @@ window.EXPO_DATA = {
         row.dataset.ended = "";
         type.appendChild(el("span", "ticket-sale-status", saleStatus));
       }
-      if (rateNote?.priceNoteFor.includes(label)) {
+      if (!saleStatus && rateNote?.priceNoteFor.includes(label)) {
+        showRateNote = true;
         var marker = el("sup", "", "※");
         marker.setAttribute("aria-hidden", "true");
         type.appendChild(marker);
@@ -5027,11 +5029,12 @@ window.EXPO_DATA = {
       return rate;
     }));
     entries.filter(function (entry) { return !entry.inPriceTable; }).forEach(function (entry) {
-      var value = entry.price === undefined ? entry.note || "" : el("span", "ticket-amount", amount(entry.price));
+      var value = entry.saleStatus ? "" : entry.note || "";
+      if (entry.price !== undefined) value = el("span", "ticket-amount", amount(entry.price));
       appendDetail(entry.title, [value], entry.saleStatus);
     });
     var notes = el("div", "ticket-pricing-notes");
-    if (rateNote) {
+    if (showRateNote) {
       var footnote = el("p", "venue-note", "※ " + rateNote.note);
       footnote.id = noteId;
       notes.appendChild(footnote);
@@ -7101,7 +7104,7 @@ DATA.landmarks.forEach(function(lm){
       }
       row.appendChild(heading);
       (entry.observations || [entry]).forEach(function (observation) {
-        if (observation.note) row.appendChild(el("p", "", observation.note));
+        if (observation.note && !(watchboardMode && endStatus)) row.appendChild(el("p", "", observation.note));
         if (watchboardMode) return;
         observation.sources.forEach(function (key) {
           var source = sources[key];
