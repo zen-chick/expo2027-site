@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Wxm7rUOmOYPxeZmvI4YI8PT8HrGx+34J+EGk0zhWSZ8=' 'sha256-N744D/E+D10bw9MS8tGbpGWyjVaLPnEptKQ/Z7HkwqY='; style-src 'sha256-rt90M3Is062Spms9Z221wqob4OFuc0y9P+d6+jc63y0='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nqsZL3HBcK/VOWjlQGT7UwIApzWdwbp1wsMpyxBuSr4=' 'sha256-GvYTftv5+pUccK0Ugy67N+9zhxygQIWaiR0eYYTSsiE='; style-src 'sha256-GBaKu7oCTaesECeRNAlpW5JeHAfdEpktqhw63Ka+6B0='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -438,6 +438,7 @@ a { color: var(--main); }
 .ticket-prices th { text-align: start; }
 .ticket-prices thead th:not(:first-child), .ticket-prices td.ticket-amount { inline-size: 19%; text-align: end; }
 .ticket-detail { text-align: end; overflow-wrap: anywhere; }
+.ticket-sale-status { display: block; color: var(--sub); font-size: var(--type-meta); font-weight: 400; }
 .ticket-prices thead { border-block-start: 1px solid var(--rule); background: var(--surface); }
 .ticket-pricing-notes { margin-block-end: 8px; }
 .ticket-pricing-notes p { margin-inline: var(--row-inset); }
@@ -3656,14 +3657,14 @@ window.EXPO_DATA = {
       {
         "title": "通期パス・夏パス",
         "inPriceTable": true,
-        "note": "通期パスは会期中、夏パスは2027年7月1日〜8月31日に繰り返し入場可。",
-        "source_url": "https://expo2027yokohama.or.jp/tickets-index/",
-        "source_label": "協会のチケット案内",
-        "publisher": "GREEN×EXPO協会",
         "priceNoteFor": [
           "通期パス",
           "夏パス"
-        ]
+        ],
+        "note": "通期パスは会期中、夏パスは2027年7月1日〜8月31日に繰り返し入場可。",
+        "source_url": "https://expo2027yokohama.or.jp/tickets-index/",
+        "source_label": "協会のチケット案内",
+        "publisher": "GREEN×EXPO協会"
       },
       {
         "title": "団体割引券",
@@ -3676,6 +3677,14 @@ window.EXPO_DATA = {
       {
         "title": "限定・記念チケット",
         "note": "数量限定の記念チケット。別途申込み。",
+        "source_url": "https://expo2027yokohama.or.jp/tickets-index/",
+        "source_label": "協会のチケット案内",
+        "publisher": "GREEN×EXPO協会"
+      },
+      {
+        "title": "RING PASS",
+        "price": 50000,
+        "saleStatus": "完売",
         "source_url": "https://expo2027yokohama.or.jp/tickets-index/",
         "source_label": "協会のチケット案内",
         "publisher": "GREEN×EXPO協会"
@@ -3744,7 +3753,10 @@ window.EXPO_DATA = {
             900
           ]
         ],
-        "notes": []
+        "notes": [],
+        "saleEnds": {
+          "1日券（早割）": "2027-03-18"
+        }
       },
       "overview": {
         "source_url": "https://expo2027yokohama.or.jp/about/overview/",
@@ -4776,10 +4788,16 @@ window.EXPO_DATA = {
     var body = table.createTBody();
     var rateNote = entries.find(function (entry) { return entry.priceNoteFor?.length && entry.note; });
     var noteId = "ticket-rate-note";
-    function appendRow(label, ...cells) {
+    var today = todayIso();
+    function appendRow(label, cells, saleStatus) {
       var row = el("tr");
-      var type = el("th", "", label);
+      var type = el("th");
       type.scope = "row";
+      if (saleStatus) {
+        type.append(el("s", "", label), el("span", "ticket-sale-status", saleStatus));
+      } else {
+        type.textContent = label;
+      }
       if (rateNote?.priceNoteFor.includes(label)) {
         var marker = el("sup", "", "※");
         marker.setAttribute("aria-hidden", "true");
@@ -4789,22 +4807,33 @@ window.EXPO_DATA = {
       row.append(type, ...cells);
       body.appendChild(row);
     }
-    function appendDetail(label, ...values) {
+    function appendDetail(label, values, saleStatus) {
       var detail = el("td", "ticket-detail");
       detail.colSpan = 3;
       detail.append(...values);
-      appendRow(label, detail);
+      appendRow(label, [detail], saleStatus);
+    }
+    function priceText(price, saleStatus) {
+      return el(saleStatus ? "s" : "span", "ticket-amount", amount(price));
     }
     pricing.rates.forEach(function ([label, ...prices]) {
-      appendRow(label, ...prices.map(function (price) { return el("td", "ticket-amount", amount(price)); }));
+      var saleEnd = pricing.saleEnds?.[label];
+      var saleStatus = saleEnd && today > saleEnd ? "販売終了" : "";
+      var cells = prices.map(function (price) {
+        var cell = el("td", "ticket-amount");
+        cell.appendChild(priceText(price, saleStatus));
+        return cell;
+      });
+      appendRow(label, cells, saleStatus);
     });
-    appendDetail("学校団体割引券", ...pricing.schoolRates.map(function ([label, price]) {
+    appendDetail("学校団体割引券", pricing.schoolRates.map(function ([label, price]) {
       var rate = el("span", "ticket-school-rate", label + " ");
       rate.appendChild(el("span", "ticket-amount", amount(price)));
       return rate;
     }));
     entries.filter(function (entry) { return !entry.inPriceTable; }).forEach(function (entry) {
-      appendDetail(entry.title, entry.note || "");
+      var value = entry.price === undefined ? entry.note || "" : priceText(entry.price, entry.saleStatus);
+      appendDetail(entry.title, [value], entry.saleStatus);
     });
     var notes = el("div", "ticket-pricing-notes");
     if (rateNote) {
