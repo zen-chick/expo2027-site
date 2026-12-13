@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1dLuUO2uJhIuwsX3Ei49iLy6QSICC7V4A6hdTYC+kU=' 'sha256-5GO8QTX6l8AqJeW+wiIEf+MKZOhSlr64dkRFh9r0rbg='; style-src 'sha256-B7D5gn9ekTsspmvy/39naWx0bmX+t26mlWQIuGwdTrc='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1dLuUO2uJhIuwsX3Ei49iLy6QSICC7V4A6hdTYC+kU=' 'sha256-II3j3bu4M/KIKmuclkBAF6KRsg4Z04pMnSuixBbtCkQ='; style-src 'sha256-SaGp/vuzr6TYtrMifM6RGzYwf57Nol5yzz2wKcqkLDk='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -522,13 +522,12 @@ a { color: var(--main); }
   background: var(--surface);
 }
 .pavilion-toolbar {
-  position: sticky;
-  inset-block-start: 0;
-  z-index: 2;
-  background: var(--bg);
+  flex-wrap: wrap;
+  gap: 4px 12px;
 }
-.pavilion-toolbar .schedule-reference { position: static; }
-.pavilion-toolbar .venue-filter-menu { padding-block-start: 8px; }
+.pavilion-toolbar .schedule-legend { flex: 1 1 max-content; }
+.pavilion-toolbar .venue-filter-menu { max-inline-size: 100%; margin-inline-start: auto; }
+.pavilion-toolbar .venue-filter-summary { margin-inline-start: auto; }
 #pavilions .venue-facility { scroll-margin-block-start: var(--pavilion-toolbar-height, 0px); }
 .schedule-legend {
   display: flex;
@@ -1030,6 +1029,21 @@ a { color: var(--main); }
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 6px;
+}
+.watchboard .pavilion-toolbar .venue-filters {
+  margin-block-end: 0;
+  justify-items: end;
+}
+@media (max-width: 799px) {
+  .pavilion-toolbar .venue-filter-menu[open] { inline-size: 100%; }
+}
+@media (min-width: 800px) {
+  .watchboard .pavilion-toolbar .venue-filters {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px 12px;
+  }
 }
 .venue-area-reset { width: fit-content; margin-block-start: 6px; }
 .venue-area-reset[hidden] { display: none; }
@@ -6958,9 +6972,10 @@ DATA.landmarks.forEach(function(lm){
       }
     });
     var filterMenu = directory.querySelector(".venue-filter-menu");
-    var toolbar = el("div", "pavilion-toolbar");
+    var toolbar = scheduleReference();
+    toolbar.classList.add("pavilion-toolbar");
     filterMenu.before(toolbar);
-    toolbar.append(scheduleReference(), filterMenu);
+    toolbar.appendChild(filterMenu);
     new ResizeObserver(function () {
       directory.style.setProperty("--pavilion-toolbar-height", toolbar.getBoundingClientRect().height + "px");
     }).observe(toolbar);
