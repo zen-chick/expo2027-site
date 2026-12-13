@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EFs9VdTp7ocpjJKc+E4LvJL5uaWMFEhXCm+Ro0VNwJg=' 'sha256-bBEIjSCBYf4lUo/3YsciL1EoKF+5745lvGnuT/lB+/w='; style-src 'sha256-gtOo9qw/eZc50XvwVCgbkcryslCHS6SpPIrEbPznUIM='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EFs9VdTp7ocpjJKc+E4LvJL5uaWMFEhXCm+Ro0VNwJg=' 'sha256-HHVouU2vDmNpnz2eOYjAw6g9OixvD4viS+W50XhqK5Y='; style-src 'sha256-XOJzkywLBwtUx3izzFet0NQhScpyIOaxFcldoE8t3SA='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -978,24 +978,20 @@ a { color: var(--main); }
 .venue-area-reset { width: fit-content; margin-block-start: 6px; }
 .venue-area-reset[hidden] { display: none; }
 .venue-filter-tabs {
-  min-width: 0;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  flex-shrink: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
 .venue-filter-tabs legend { padding: 0 0 3px; color: var(--sub); font-size: var(--type-meta); font-weight: 700; }
-.venue-filter-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.75rem, 1fr)); gap: 4px; }
-.venue-category-filter { flex-shrink: 0; max-inline-size: 100%; }
-.venue-category-filter .venue-filter-options {
+.venue-filter-options {
   display: flex;
-  flex-wrap: nowrap;
+  gap: 4px;
 }
-.venue-category-selected { margin-inline-start: 8px; color: var(--text); }
-.venue-category-filter .venue-filter-tab {
-  inline-size: 36px;
-  min-inline-size: 0;
-}
-.venue-category-filter .ui-icon { inline-size: 18px; block-size: 18px; }
+.venue-filter-selected { margin-inline-start: 8px; color: var(--text); }
+.venue-filter-options .ui-icon { inline-size: 18px; block-size: 18px; }
 @media (min-width: 960px) {
   .watchboard .venue-filters {
     display: flex;
@@ -1003,18 +999,18 @@ a { color: var(--main); }
     align-items: flex-end;
     gap: 8px 20px;
   }
-  .venue-filter-options { display: flex; flex-wrap: wrap; }
-  .venue-filter-tabs:not(.venue-category-filter) .venue-filter-tab { padding-inline: 10px; }
 }
 .venue-filter-tab {
   position: relative;
   display: grid;
+  inline-size: 36px;
+  min-inline-size: 0;
   min-height: 44px;
   place-items: center;
   padding: 4px;
   border: 1px solid var(--rule);
   border-radius: 4px;
-  color: var(--sub);
+  color: var(--viewing-accent, var(--sub));
   font-size: var(--type-label);
   text-align: center;
   cursor: pointer;
@@ -4378,6 +4374,7 @@ window.EXPO_DATA = {
     ticket: "M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z M15 7v2m0 2v2m0 2v2",
     openDoor: "M5 20V5l9-2v17 M3 20h13m2 0h3 M9 12h1 M16 9h5m-2-2 2 2-2 2",
     calendar: "M5 5h14v15H5z M8 3v4m8-4v4M5 9h14 M9 13h2m2 0h2m-6 3h2",
+    calendarPending: "M5 5h14v15H5z M8 3v4m8-4v4M5 9h14 M10.5 12.5a1.5 1.5 0 1 1 2 1.4c-.4.2-.5.5-.5 1m0 2h.01",
     seed: "M6 16c-2-4 3-9 10-9 3 6-1 12-6 12-2 0-3-1-4-3Zm1 1 7-7",
     sprout: "M12 21v-8 M12 14C6 14 4 11 4 7c5 0 8 2 8 7Zm0 0c0-5 3-8 8-8 0 5-3 8-8 8Z",
     seedling: "M12 22V8 M12 9c-3-3-2-5 0-7 2 2 3 4 0 7Zm0 10c-6 0-8-3-8-6 5 0 8 2 8 6Zm0-4c0-4 3-6 8-6 0 4-3 6-8 6Z",
@@ -4448,7 +4445,7 @@ window.EXPO_DATA = {
     ["予約と整理券の併用", ["予約＋整理券", "ticket"]],
     ["予約不要", ["自由入場", "openDoor"]],
     ["日によって異なる", ["日別", "calendar"]],
-    [viewingUnpublished, ["未発表", "calendar"]]
+    [viewingUnpublished, ["未発表", "calendarPending"]]
   ]);
   var watchboardMode = false;
 
@@ -4660,13 +4657,15 @@ window.EXPO_DATA = {
     return viewing.facilities[entry.title] || [viewingUnpublished];
   }
 
-  function viewingBadge(method) {
+  function viewingBadge(method, iconOnly = false) {
     var badge = el("span", "viewing-badge");
     var [label, glyph] = viewingLabels.get(method) || [method];
     if (glyph) badge.appendChild(icon(glyph));
     if (glyph && method) badge.dataset.viewing = method === viewingUnpublished ? "unpublished" : glyph;
-    badge.append(label);
-    if (method) badge.title = method;
+    if (!iconOnly) {
+      badge.append(label);
+      if (method) badge.title = method;
+    }
     return badge;
   }
 
@@ -5827,7 +5826,7 @@ window.EXPO_DATA = {
       if (landmarkList) categories.push([landmarkCategory, icon("more"), "その他"]);
       directoryFilters.appendChild(filterTabs("分類", "category", categories, function (value) {
         activeCategory = value;
-      }, true));
+      }));
     }
     var methods = Array.from(viewingLabels.keys()).filter(function (method) {
       return !viewing.reviewedOnly || !method || entries.some(function (entry) {
@@ -5836,7 +5835,7 @@ window.EXPO_DATA = {
     });
     if (watchboardMode) {
       var methodOptions = methods.map(function (method) {
-        return [method, viewingBadge(method), method && viewingLabels.get(method)[0] + "（" + method + "）"];
+        return [method, viewingBadge(method, true), viewingLabels.get(method)[0]];
       });
       methodFilters = filterTabs("観覧方法", "viewing-method", methodOptions, function (value) {
         activeMethod = value;
@@ -5892,21 +5891,17 @@ window.EXPO_DATA = {
       if (landmarkList) results.appendChild(landmarkList);
     }
 
-    function filterTabs(title, name, choices, onChange, iconOnly = false) {
+    function filterTabs(title, name, choices, onChange) {
       var group = el("fieldset", "venue-filter-tabs");
       var options = el("div", "venue-filter-options");
       var legend = el("legend", "", title);
-      var selected;
-      if (iconOnly) {
-        group.classList.add("venue-category-filter");
-        selected = el("span", "venue-category-selected", choices[0][2]);
-        selected.setAttribute("aria-hidden", "true");
-        legend.appendChild(selected);
-      }
+      var selected = el("span", "venue-filter-selected", choices[0][2]);
+      selected.setAttribute("aria-hidden", "true");
+      legend.appendChild(selected);
       group.append(legend, options);
       choices.forEach(function ([value, content, accessibleLabel]) {
         var label = el("label", "venue-filter-tab");
-        if (iconOnly) label.title = accessibleLabel;
+        label.title = accessibleLabel;
         if (content.dataset?.viewing) label.dataset.viewing = content.dataset.viewing;
         var radio = el("input");
         radio.type = "radio";
@@ -5914,10 +5909,10 @@ window.EXPO_DATA = {
         radio.value = value;
         radio.checked = !value;
         radio.setAttribute("aria-controls", value === landmarkCategory ? landmarkList.id : facilityList.id);
-        if (accessibleLabel) radio.setAttribute("aria-label", accessibleLabel);
+        radio.setAttribute("aria-label", accessibleLabel);
         radio.addEventListener("change", function () {
           onChange(radio.value);
-          if (selected) selected.textContent = accessibleLabel;
+          selected.textContent = accessibleLabel;
           filter();
         });
         label.append(radio, content);
