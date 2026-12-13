@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nnLZld/rBN5WV0DZUWksFyYg+kT8Mf/6s9hUJFSi/1A=' 'sha256-zsOdr9XWuSuuD5EOfDfXiu4kW84NnQeaXJ2J6g5mYc0='; style-src 'sha256-3LYid2I0fy6O1Gq295b4T9EJCx2fL9p4W/Akan8w67E='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nnLZld/rBN5WV0DZUWksFyYg+kT8Mf/6s9hUJFSi/1A=' 'sha256-XnW8cu18hPhyyZrAYnYReIVF8uuKelhT5C14sTbrzAM='; style-src 'sha256-3LYid2I0fy6O1Gq295b4T9EJCx2fL9p4W/Akan8w67E='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -2420,7 +2420,7 @@ button.retry {
   <div class="site-bar">
     <div class="site-labels">
       <div class="hero-copy">
-        <h1><a href="#calendar">GREEN×EXPO 2027</a></h1>
+        <h1><a href="https://expo2027yokohama.or.jp/" target="_blank" rel="noopener noreferrer" title="GREEN×EXPO 2027 公式サイト（別のタブ）">GREEN×EXPO 2027</a></h1>
         <p class="sub" id="event-period"><time datetime="2027-03-19">2027年3月19日</time>〜<time datetime="2027-09-26">9月26日</time></p>
       </div>
     </div>
@@ -4477,7 +4477,6 @@ window.EXPO_DATA = {
     document.querySelector(".site-nav").replaceWith(navigation);
     navigation.appendChild(nav);
     setupTabOrder(nav, navigation);
-    document.querySelector(".hero-copy h1 a").href = "#overview";
     document.getElementById("calendar").id = "schedule";
     document.getElementById("h-calendar").textContent = "スケジュール";
     document.getElementById("guide").remove();
@@ -7128,7 +7127,7 @@ DATA.landmarks.forEach(function(lm){
       }
     }
 
-    [...links, document.querySelector(".hero-copy h1 a")].forEach(function (link) {
+    links.forEach(function (link) {
       link.addEventListener("click", function (event) {
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
