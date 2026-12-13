@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EFs9VdTp7ocpjJKc+E4LvJL5uaWMFEhXCm+Ro0VNwJg=' 'sha256-Ma+pdU1ubjogw2CbBR2qfKXzpS/X5rbSAe+t/oyfqPE='; style-src 'sha256-e2xl4bSFImCWrq7jviwY7yd90/XedEbAb60aDHl/o64='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EFs9VdTp7ocpjJKc+E4LvJL5uaWMFEhXCm+Ro0VNwJg=' 'sha256-Ma+pdU1ubjogw2CbBR2qfKXzpS/X5rbSAe+t/oyfqPE='; style-src 'sha256-opk9s7iV3BB02NteVaThHidUu5/0Y5e5/NgquqFBhxU='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -258,6 +258,7 @@ a { color: var(--main); }
   --section-band: light-dark(color-mix(in srgb, var(--green) 9%, var(--paper)), color-mix(in srgb, var(--green) 35%, var(--ink)));
   --row-inset: 8px;
   --row-block: 10px;
+  --content-width: 1088px;
   --toolbar-height: 44px;
 }
 .watchboard .site-header {
@@ -359,7 +360,7 @@ a { color: var(--main); }
 .tab-order-actions .tab-order-save { background: var(--ok); color: var(--on-ok); border-color: var(--ok); }
 .tab-order-actions .tab-order-save:hover { background: color-mix(in srgb, var(--ok) 85%, var(--bg)); }
 .watchboard main > section {
-  max-inline-size: 1088px;
+  max-inline-size: var(--content-width);
   margin-inline: auto;
   padding-block: 8px 16px;
   border-top: 0;
@@ -496,7 +497,7 @@ a { color: var(--main); }
   inset-block-start: 0;
   z-index: 2;
   display: flex;
-  max-inline-size: 1088px;
+  max-inline-size: var(--content-width);
   margin-inline: auto;
 }
 .schedule-reference:not([hidden]) {
@@ -546,11 +547,13 @@ a { color: var(--main); }
 .watchboard-schedule .survey-list {
   margin-inline-start: 7px;
 }
-@media (min-width: 800px) {
+@media (min-width: 600px) {
   .watchboard .schedule-reference {
     min-block-size: var(--toolbar-height);
     padding-block: 4px;
   }
+}
+@media (min-width: 800px) {
   .watchboard-schedule .survey-list {
     column-count: 2;
     column-gap: clamp(24px, 4vw, 60px);
@@ -680,14 +683,18 @@ a { color: var(--main); }
 .watchboard .watchboard-cards h4 { margin: 0; color: var(--ok); font-size: 16px; }
 .watchboard .watchboard-cards .note { margin-top: 7px; }
 .news-channel-tabs { margin-block-end: 6px; }
-.news-reference { flex-wrap: wrap; gap: 0 12px; }
-.news-reference .schedule-legend { flex: 1 1 27rem; }
+.watchboard .news-reference { flex-wrap: wrap; gap: 0 12px; padding-block-end: 0; }
+.news-reference .schedule-legend { flex: 1 1 max-content; }
 .news-reference .news-channel-tabs {
   margin: 0 0 0 auto;
   padding: 0;
   border: 0;
 }
 .news-channel-tabs .category-tab { min-inline-size: 56px; }
+@media (min-width: 600px) {
+  .watchboard .news-reference { padding-block: 0; }
+  .news-reference .category-tab { min-block-size: calc(var(--toolbar-height) - 2px); }
+}
 .news-channel-tabs .news-social-tab {
   display: inline-flex;
   align-items: center;
