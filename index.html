@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hmR+lSQE7htBBvJIYZXViVtQIyY5M4nM499B5qCins8=' 'sha256-tby4GZ3f8IkbOPPSQxpLwRZhRO6OHIgB1P/LH2FeAYg='; style-src 'sha256-rt90M3Is062Spms9Z221wqob4OFuc0y9P+d6+jc63y0='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Wxm7rUOmOYPxeZmvI4YI8PT8HrGx+34J+EGk0zhWSZ8=' 'sha256-U46U/LpGDDxzUJxnqd58pUtVXcy3eO0s0fPhnu4cXk0='; style-src 'sha256-rt90M3Is062Spms9Z221wqob4OFuc0y9P+d6+jc63y0='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -3659,7 +3659,11 @@ window.EXPO_DATA = {
         "note": "通期パスは会期中、夏パスは2027年7月1日〜8月31日に繰り返し入場可。",
         "source_url": "https://expo2027yokohama.or.jp/tickets-index/",
         "source_label": "協会のチケット案内",
-        "publisher": "GREEN×EXPO協会"
+        "publisher": "GREEN×EXPO協会",
+        "priceNoteFor": [
+          "通期パス",
+          "夏パス"
+        ]
       },
       {
         "title": "団体割引券",
@@ -4770,10 +4774,18 @@ window.EXPO_DATA = {
     });
     table.createTHead().appendChild(header);
     var body = table.createTBody();
+    var rateNote = entries.find(function (entry) { return entry.priceNoteFor?.length && entry.note; });
+    var noteId = "ticket-rate-note";
     function appendRow(label, ...cells) {
       var row = el("tr");
       var type = el("th", "", label);
       type.scope = "row";
+      if (rateNote?.priceNoteFor.includes(label)) {
+        var marker = el("sup", "", "※");
+        marker.setAttribute("aria-hidden", "true");
+        type.appendChild(marker);
+        type.setAttribute("aria-describedby", noteId);
+      }
       row.append(type, ...cells);
       body.appendChild(row);
     }
@@ -4795,6 +4807,11 @@ window.EXPO_DATA = {
       appendDetail(entry.title, entry.note || "");
     });
     var notes = el("div", "ticket-pricing-notes");
+    if (rateNote) {
+      var footnote = el("p", "venue-note", "※ " + rateNote.note);
+      footnote.id = noteId;
+      notes.appendChild(footnote);
+    }
     pricing.notes.forEach(function (note) { notes.appendChild(el("p", "venue-note", note)); });
     var prices = document.createDocumentFragment();
     prices.append(table, notes);
