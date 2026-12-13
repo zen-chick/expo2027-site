@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ioS/w1t5lc9SDk7FJzd+f2idgh8bF1TjmCwSh54KZf8=' 'sha256-wmfKyxp/pzp5zTLYybJzltdmUlnmcOQXIjJiYAtjeMc='; style-src 'sha256-6rsBmVPtE7DMb29P19aMDcfUR3doZg/uo2ToEHAWeXw='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ioS/w1t5lc9SDk7FJzd+f2idgh8bF1TjmCwSh54KZf8=' 'sha256-aRODVBoGp4kcJHJjyFGeap1aYuHgfZX0oYQqLPXLtBU='; style-src 'sha256-H82ZAI1Lyx1XV7Jy5/BI5TiyLFoMseKdQhnyo+ek7f4='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -1003,7 +1003,7 @@ a { color: var(--main); }
     padding-inline-start: 16px;
     border-inline-start: 1px solid var(--rule);
   }
-  .watchboard .venue-back:not([data-map-return]) { display: none; }
+  .watchboard .venue-back { display: none; }
 }
 @media (max-width: 799px) {
   .venue-directory[data-show-detail] :is(.venue-filter-menu, .venue-area-reset, .venue-results) { display: none; }
@@ -1702,6 +1702,8 @@ body:not(.watchboard) .venue-diagram::before {
 .venue-map-layout > * { min-inline-size: 0; }
 .venue-map-layout .venue-panes { display: block; }
 .venue-map-layout [data-map-filtered] { display: none; }
+.venue-map-layout .venue-pin[data-map-selected] { outline: 3px solid var(--accent-amber); outline-offset: 2px; z-index: 2; }
+.venue-map-layout [data-map-selected] > .halo { opacity: 1; }
 @media (min-width: 800px) {
   .venue-map-layout {
     grid-template-columns: minmax(15rem, 25%) minmax(0, 1fr);
@@ -5463,7 +5465,9 @@ window.EXPO_DATA = {
     return Array.from(groups);
   }
 
-  function renderVenueOverview(container, entries, venueMap, viewing, openFacility, { mapContainer, detail, onFilter, mapNumbers } = {}) {
+  function renderVenueOverview(container, entries, venueMap, viewing, openFacility, {
+    mapContainer, detail, onFilter, mapNumbers, onMapSelect
+  } = {}) {
     var map = el(mapContainer ? "div" : "section", "venue-map");
     var directory = el("section", "venue-directory");
     var mapHeading = el(mapContainer ? "h2" : "h3", "", "会場エリア図");
@@ -5476,6 +5480,7 @@ window.EXPO_DATA = {
     mapHeader.appendChild(mapHeading);
     if (mapContainer) mapHeader.appendChild(el("span", "venue-note", "配置の目安"));
     var diagram = el("div", "venue-diagram");
+    if (mapContainer && !mapNumbers) diagram.id = "venue-map-diagram";
     if (watchboardMode) {
       var compass = el("span", "venue-map-north");
       compass.setAttribute("role", "img");
@@ -5573,7 +5578,7 @@ window.EXPO_DATA = {
           construction ? progressText(construction, construction.phase !== "建設") : "進捗未確認"));
       }
       button.appendChild(info);
-      if (watchboardMode) button.setAttribute("aria-controls", "pavilion-detail");
+      if (watchboardMode) button.setAttribute("aria-controls", mapNumbers ? "venue-map-diagram" : "pavilion-detail");
       function open(event) { openFacility(entry, event.currentTarget); }
       button.addEventListener("click", open);
       item.appendChild(button);
@@ -5702,9 +5707,6 @@ window.EXPO_DATA = {
       });
       var plane = el("div", "venue-coordinate-plane venue-new-plane");
       viewport.appendChild(plane);
-      var facilitiesByName = new Map(facilities.map(function (facility) {
-        return [facility.entry.title, facility];
-      }));
       (function renderVenueMapDrawing() {
         var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
         svg.setAttribute("class", "venue-new-map");
@@ -6325,20 +6327,9 @@ DATA.zones.forEach(function(z){
 var gPins = el('g', {}, svg);
 var gHit = el('g', {}, svg);
 
-function markSelected(key){
-  plane.querySelectorAll('.pin-hit').forEach(function(g){
-    g.querySelector('.halo').setAttribute('opacity', g.getAttribute('data-key') === key ? 1 : 0);
-  });
-}
 function pavilionName(f){
   return f.name.startsWith('明治グループ「ORAGA VILLAGE ') ? 'ORAGA VILLAGE 未来のふるさと' : f.name;
 }
-function selectFacility(f, event){
-  markSelected('fac-' + f.id);
-  var existing = facilitiesByName.get(pavilionName(f));
-  if (existing) existing.open(event);
-}
-function selectLandmark(lm){ markSelected('lm-' + lm.id); }
 function hitTarget(key, x, y, r, label, onSelect){
   var g = el('g', {class:'pin-hit', 'data-key':key, tabindex:0, role:'button', 'aria-label':label}, null);
   if (key.indexOf('lm-') === 0 && gHit.firstChild) gHit.insertBefore(g, gHit.firstChild);
@@ -6387,7 +6378,8 @@ DATA.facilities.filter(function(f){ return f.lat; }).forEach(function(f){
     'font-size': f.no < 10 ? 14.8 : 13.5, 'font-weight':800, fill:CAT[f.cat].ink,
     'pointer-events':'none'}, marker);
   t.textContent = f.no;
-  var hit = hitTarget('fac-' + f.id, x, y, 17, f.no + ' ' + f.name, function(event){ selectFacility(f, event); });
+  var hit = hitTarget('fac-' + f.id, x, y, 17, f.no + ' ' + f.name, function(event){ onMapSelect(name, event.currentTarget); });
+  hit.setAttribute('aria-pressed', 'false');
   hit.dataset.mapFacility = name;
   hit.dataset.mapNumber = f.no;
 });
@@ -6408,7 +6400,10 @@ DATA.landmarks.forEach(function(lm){
   var t = el('text', {x:cx, y:cy + 5, 'text-anchor':'middle', 'font-size':13.5,
     'font-weight':700, fill:'#f7f7ec'}, gPins);
   t.textContent = lm.letter;
-  hitTarget('lm-' + lm.id, cx, cy, 15, '目印 ' + lm.letter + ' ' + lm.name, function(){ selectLandmark(lm); });
+  var hit = hitTarget('lm-' + lm.id, cx, cy, 15, '目印 ' + lm.letter + ' ' + lm.name,
+    function(event){ onMapSelect("", event.currentTarget); });
+  hit.dataset.mapLandmark = lm.letter;
+  hit.setAttribute('aria-pressed', 'false');
 });
 
 
@@ -6501,19 +6496,20 @@ DATA.landmarks.forEach(function(lm){
     detail.append(back, results);
     var viewing = { ...sections.viewing, source: sections.survey.sources.viewing };
     var facilityNews = [...sections.pavilionNews, ...sections.news, ...(sections.pavilionSourceNews || []), ...(sections.pavilionXNews || [])];
-    var current, lastTrigger, facilities;
+    var current, lastTrigger, facilities, selectedMapName;
     var splitLayout = window.matchMedia("(min-width: 800px)");
     var mapContainer = document.querySelector("#venue-map .section-content");
     container.replaceChildren();
     var directory = renderVenueOverview(container, sections.pavilions, sections.venueMap, viewing, selectFacility, {
-      mapContainer, detail, onFilter: function (entries) {
+      mapContainer, detail, onMapSelect: selectMapFacility, onFilter: function (entries) {
         facilities = entries;
         if (directory) updateAfterFilter();
       }
     });
     mapContainer.classList.add("venue-map-layout");
     var mapPins = [...mapContainer.querySelectorAll("[data-map-facility]")];
-    var mapNumbers = new Map(mapPins.filter(function (pin) { return pin.dataset.mapNumber; }).map(function (pin) {
+    var numberedPins = mapPins.filter(function (pin) { return pin.dataset.mapNumber; });
+    var mapNumbers = new Map(numberedPins.map(function (pin) {
       return [pin.dataset.mapFacility, pin.dataset.mapNumber];
     }));
     var listedNames = new Set(sections.pavilions.map(function (entry) { return entry.title; }));
@@ -6529,7 +6525,9 @@ DATA.landmarks.forEach(function(lm){
     var mapEntries = sections.pavilions.slice().sort(function (a, b) {
       return (Number(mapNumbers.get(a.title)) || Infinity) - (Number(mapNumbers.get(b.title)) || Infinity);
     });
-    var mapDirectory = renderVenueOverview(mapContainer, mapEntries, sections.venueMap, viewing, selectFacility, {
+    var mapDirectory = renderVenueOverview(mapContainer, mapEntries, sections.venueMap, viewing, function (entry, trigger) {
+      selectMapFacility(entry.title, trigger);
+    }, {
       mapContainer, mapNumbers, onFilter: function (entries) {
         var visibleNames = new Set(entries.filter(function (facility) { return !facility.item.hidden; }).map(function (facility) {
           return facility.entry.title;
@@ -6537,6 +6535,7 @@ DATA.landmarks.forEach(function(lm){
         mapPins.forEach(function (pin) {
           pin.toggleAttribute("data-map-filtered", visibleNames.size !== entries.length && !visibleNames.has(pin.dataset.mapFacility));
         });
+        if (selectedMapName && !visibleNames.has(selectedMapName) && visibleNames.size !== entries.length) selectMapFacility("");
       }
     });
     updateAfterFilter();
@@ -6553,18 +6552,30 @@ DATA.landmarks.forEach(function(lm){
       var trigger = lastTrigger;
       lastTrigger = null;
       directory.removeAttribute("data-show-detail");
-      if (trigger && mapContainer.contains(trigger)) {
-        navigateSection("venue-map");
-        if (splitLayout.matches) updateAfterFilter();
-      } else {
-        updateSelection();
-      }
-      var target = trigger?.getClientRects().length && !trigger.closest("[hidden]") ? trigger :
-        trigger && mapContainer.contains(trigger) ? mapDirectory : directory;
+      updateSelection();
+      var target = trigger?.getClientRects().length && !trigger.closest("[hidden]") ? trigger : directory;
       target.focus({ preventScroll: true });
       target.scrollIntoView({ block: "nearest" });
     });
     return selectFacility;
+
+    function selectMapFacility(name, trigger) {
+      selectedMapName = name;
+      var selectedPin = numberedPins.find(function (pin) { return pin.dataset.mapFacility === name; });
+      [...numberedPins, ...mapContainer.querySelectorAll("[data-map-landmark]")].forEach(function (pin) {
+        var selected = pin === selectedPin || (!name && pin === trigger);
+        pin.toggleAttribute("data-map-selected", selected);
+        pin.setAttribute("aria-pressed", String(selected));
+      });
+      mapDirectory.querySelectorAll(".venue-facility").forEach(function (button) {
+        if (button.querySelector(".venue-facility-name").textContent === name) button.setAttribute("aria-current", "true");
+        else button.removeAttribute("aria-current");
+      });
+      if (selectedPin && trigger && mapDirectory.contains(trigger)) {
+        selectedPin.scrollIntoView({ block: "nearest", inline: "nearest" });
+        selectedPin.focus({ preventScroll: true });
+      }
+    }
 
     function updateSelection() {
       facilities.forEach(function (facility) {
@@ -6599,9 +6610,6 @@ DATA.landmarks.forEach(function(lm){
         current = entry;
       }
       lastTrigger = trigger;
-      var fromMap = Boolean(trigger && mapContainer.contains(trigger));
-      back.textContent = fromMap ? "マップに戻る" : "施設一覧に戻る";
-      back.toggleAttribute("data-map-return", fromMap);
       detail.hidden = false;
       updateSelection();
     }
@@ -6610,7 +6618,6 @@ DATA.landmarks.forEach(function(lm){
       showFacility(entry, trigger);
       directory.setAttribute("data-show-detail", "");
       if (trigger) {
-        if (mapContainer.contains(trigger)) navigateSection("pavilions");
         results.querySelector("h3").focus({ preventScroll: true });
         if (!splitLayout.matches) detail.scrollIntoView({ block: "start" });
       }
