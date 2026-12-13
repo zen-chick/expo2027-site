@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EFs9VdTp7ocpjJKc+E4LvJL5uaWMFEhXCm+Ro0VNwJg=' 'sha256-HHVouU2vDmNpnz2eOYjAw6g9OixvD4viS+W50XhqK5Y='; style-src 'sha256-XOJzkywLBwtUx3izzFet0NQhScpyIOaxFcldoE8t3SA='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EFs9VdTp7ocpjJKc+E4LvJL5uaWMFEhXCm+Ro0VNwJg=' 'sha256-SLPALquekJNcwbr20YATm06sNPExAdvmCYYyEAG3kjI='; style-src 'sha256-fzSBsk+SbzypjjF0GnE9cxVuLeSz/3ZL5nq1+KeLWFI='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -364,7 +364,7 @@ a { color: var(--main); }
   padding-block: 8px 16px;
   border-top: 0;
 }
-.watchboard main > #venue-map { padding-block-start: 0; }
+.watchboard main > :is(#venue-map, #pavilions) { padding-block-start: 0; }
 .watchboard .venue-directory { padding-block-start: 0; border-block-start: 0; }
 @media (min-height: 360px) {
   .watchboard {
@@ -505,6 +505,15 @@ a { color: var(--main); }
   border-block: 1px solid var(--rule);
   background: var(--surface);
 }
+.pavilion-toolbar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--bg);
+}
+.pavilion-toolbar .schedule-reference { position: static; }
+.pavilion-toolbar .venue-filter-menu { padding-block-start: 8px; }
+#pavilions .venue-facility { scroll-margin-block-start: var(--pavilion-toolbar-height, 0px); }
 .watchboard .venue-map-caption h2 { font-size: var(--type-meta); }
 .schedule-legend {
   display: flex;
@@ -1051,6 +1060,7 @@ a { color: var(--main); }
     padding-inline-start: 16px;
     border-inline-start: 1px solid var(--rule);
   }
+  #pavilions .venue-detail { inset-block-start: calc(var(--pavilion-toolbar-height, 0px) + 8px); }
   .watchboard .venue-back { display: none; }
 }
 @media (max-width: 799px) {
@@ -6800,6 +6810,13 @@ DATA.landmarks.forEach(function(lm){
         if (directory) updateAfterFilter();
       }
     });
+    var filterMenu = directory.querySelector(".venue-filter-menu");
+    var toolbar = el("div", "pavilion-toolbar");
+    filterMenu.before(toolbar);
+    toolbar.append(scheduleReference(), filterMenu);
+    new ResizeObserver(function () {
+      directory.style.setProperty("--pavilion-toolbar-height", toolbar.getBoundingClientRect().height + "px");
+    }).observe(toolbar);
     mapContainer.classList.add("venue-map-layout");
     var mapPins = [...mapContainer.querySelectorAll("[data-map-facility]")];
     var mapLandmarks = [...mapContainer.querySelectorAll("[data-map-landmark]")].sort(function (a, b) {
@@ -7097,7 +7114,7 @@ DATA.landmarks.forEach(function(lm){
     var initial = watchboardMode ? "overview" : "calendar";
 
     function select(id) {
-      if (scheduleLegend) scheduleLegend.hidden = !["schedule", "volunteer-board", "news", "pavilions"].includes(id);
+      if (scheduleLegend) scheduleLegend.hidden = !["schedule", "volunteer-board", "news"].includes(id);
       sections.forEach(function (section) {
         section.hidden = section.id !== id;
         if (section.hidden && !wideFilterLayout.matches) {
