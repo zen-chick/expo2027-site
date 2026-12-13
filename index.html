@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ioS/w1t5lc9SDk7FJzd+f2idgh8bF1TjmCwSh54KZf8=' 'sha256-j1/ELFHu6ctNWQUv60sPWTLHQNjnzlHeveBFdi60MHY='; style-src 'sha256-Qbd67YvlJMInXCnEBDm9+hizfIc+L2XCgGS+SYIAU6U='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ioS/w1t5lc9SDk7FJzd+f2idgh8bF1TjmCwSh54KZf8=' 'sha256-ZbgeSW3ZaacOGaS0DUyl9MAbym7b/cbrHfbtik5sAjI='; style-src 'sha256-Qbd67YvlJMInXCnEBDm9+hizfIc+L2XCgGS+SYIAU6U='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -4453,15 +4453,16 @@ window.EXPO_DATA = {
     [
       ["完成状況", construction],
       ["設営情報", setup],
-      ...(opening ? [["公開", [opening]]] : [])
+      ...(!publicView && opening ? [["公開", [opening]]] : [])
     ].forEach(function ([label, steps]) {
       var isSetup = label === "設営情報";
-      if (viewing.reviewedOnly && !steps.length && !(publicView && isSetup)) return;
+      if (!publicView && viewing.reviewedOnly && !steps.length) return;
       progress.appendChild(el("dt", "", label));
       var descriptions = steps.map(function (step) {
         return progressText(step, step.phase !== label && !(steps.length === 1 && step.phase === "建設"));
       });
-      progress.appendChild(el("dd", "", descriptions.join("／") || (publicView && isSetup ? "なし" : "進捗未確認")));
+      var missing = publicView ? (isSetup ? "なし" : "未確認") : "進捗未確認";
+      progress.appendChild(el("dd", "", descriptions.join("／") || missing));
     });
     var [method, viewingNote] = viewingMethod(viewing, entry);
     var viewingValue = el("dd");
@@ -4486,7 +4487,7 @@ window.EXPO_DATA = {
     progress.append(el("dt", "", "観覧方法"), viewingValue);
     card.appendChild(progress);
 
-    if (publicView) renderFacilityFacts(card, entry);
+    if (publicView) renderFacilityFacts(card, entry, opening);
 
     var articles = articlesForFacility(pavilionNews, entry);
     if (publicView || articles.length || !viewing.reviewedOnly) {
@@ -4523,7 +4524,7 @@ window.EXPO_DATA = {
       "緑化技術", "協力"]]
   ];
 
-  function renderFacilityFacts(card, entry) {
+  function renderFacilityFacts(card, entry, opening) {
     var groups = new Map(facilityFactGroups.map(function ([label]) { return [label, []]; }));
     (entry.details || []).forEach(function (detail) {
       var group = facilityFactGroups.find(function ([, roles]) { return roles.includes(detail.role); });
@@ -4548,6 +4549,7 @@ window.EXPO_DATA = {
       });
       facts.append(el("dt", "", label), value);
     });
+    if (opening) facts.append(el("dt", "", "公開"), el("dd", "", progressText(opening)));
     var disclosure = el("details", "facility-details");
     disclosure.append(el("summary", "", "施設情報"), facts);
     card.appendChild(disclosure);
