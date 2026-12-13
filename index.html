@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Wxm7rUOmOYPxeZmvI4YI8PT8HrGx+34J+EGk0zhWSZ8=' 'sha256-U46U/LpGDDxzUJxnqd58pUtVXcy3eO0s0fPhnu4cXk0='; style-src 'sha256-rt90M3Is062Spms9Z221wqob4OFuc0y9P+d6+jc63y0='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Wxm7rUOmOYPxeZmvI4YI8PT8HrGx+34J+EGk0zhWSZ8=' 'sha256-N744D/E+D10bw9MS8tGbpGWyjVaLPnEptKQ/Z7HkwqY='; style-src 'sha256-rt90M3Is062Spms9Z221wqob4OFuc0y9P+d6+jc63y0='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -4506,18 +4506,18 @@ window.EXPO_DATA = {
     var construction = constructionProgress(entry);
     var setup = entry.progress.filter(function (step) { return /^(展示|内装|植栽|設営)$/.test(step.phase); });
     var opening = entry.progress.find(function (step) { return step.phase === "公開"; });
-    [
+    var progressRows = publicView ? [["整備状況", [...construction, ...setup]]] : [
       ["完成状況", construction],
       ["設営情報", setup],
-      ...(!publicView && opening ? [["公開", [opening]]] : [])
-    ].forEach(function ([label, steps]) {
-      var isSetup = label === "設営情報";
+      ...(opening ? [["公開", [opening]]] : [])
+    ];
+    progressRows.forEach(function ([label, steps]) {
       if (!publicView && viewing.reviewedOnly && !steps.length) return;
       progress.appendChild(el("dt", "", label));
       var descriptions = steps.map(function (step) {
         return progressText(step, step.phase !== label && !(steps.length === 1 && step.phase === "建設"));
       });
-      var missing = publicView ? (isSetup ? "なし" : "未確認") : "進捗未確認";
+      var missing = publicView ? "未確認" : "進捗未確認";
       progress.appendChild(el("dd", "", descriptions.join("／") || missing));
     });
     var [method, viewingNote] = viewingMethod(viewing, entry);
