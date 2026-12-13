@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1dLuUO2uJhIuwsX3Ei49iLy6QSICC7V4A6hdTYC+kU=' 'sha256-1MisD4658gwbV+HSYMf6LsUqZ7T6n/p4jMSaPRUBSdQ='; style-src 'sha256-qNj2TF0jIJXEo6gAPDoZNuhh/AgQiw51myvjlOUg2ik='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1dLuUO2uJhIuwsX3Ei49iLy6QSICC7V4A6hdTYC+kU=' 'sha256-286FjqleQTdphSBTZe2cDCP4Gcu5vQIqCNKuNGJOjTE='; style-src 'sha256-qNj2TF0jIJXEo6gAPDoZNuhh/AgQiw51myvjlOUg2ik='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -5415,7 +5415,8 @@ window.EXPO_DATA = {
         var format = window.EXPO_DATA.sections.newsSourceFormats?.[entry.source_url];
         var formatBadge = el("span", "news-source-format");
         formatBadge.title = "原典の形式";
-        formatBadge.append(icon("document"), format || "形式未確認");
+        var formatLabel = format === "HTML" ? "Web" : format || "形式未確認";
+        formatBadge.append(icon("document"), formatLabel);
         title.appendChild(formatBadge);
       }
       if (facility || social || (watchboardMode && entry.kind === "NEWS")) title.appendChild(sourceLink(entry.source_url, entry.title));
