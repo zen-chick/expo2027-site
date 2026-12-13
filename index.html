@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EFs9VdTp7ocpjJKc+E4LvJL5uaWMFEhXCm+Ro0VNwJg=' 'sha256-Ma+pdU1ubjogw2CbBR2qfKXzpS/X5rbSAe+t/oyfqPE='; style-src 'sha256-opk9s7iV3BB02NteVaThHidUu5/0Y5e5/NgquqFBhxU='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1dLuUO2uJhIuwsX3Ei49iLy6QSICC7V4A6hdTYC+kU=' 'sha256-cbYrVyfSrN444iJMUxE0J9hZlCUmi6XNfcvd8DFUx3M='; style-src 'sha256-qNj2TF0jIJXEo6gAPDoZNuhh/AgQiw51myvjlOUg2ik='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -936,12 +936,23 @@ a { color: var(--main); }
   background: currentColor;
 }
 .watchboard .news-headline-row .news-meta { line-height: 1.35; }
-.watchboard .news-headline-row .news-kind {
+.watchboard .news-headline-row :is(.news-kind, .news-source-format) {
   padding-inline: 4px;
   border: 1px solid currentColor;
   border-radius: 3px;
   font-size: var(--type-label);
 }
+.news-source-format {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-inline-end: 6px;
+  color: var(--sub);
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.news-source-format .ui-icon { inline-size: 12px; block-size: 12px; }
 .watchboard :is([data-icon="report"], [data-news-kind="report"]) { --news-accent: var(--accent-blue); }
 .watchboard :is([data-icon="release"], [data-news-kind="release"]) { --news-accent: var(--accent-amber); }
 .watchboard .news-headline-row .news-title { font-size: var(--type-body); line-height: 1.45; }
@@ -4362,7 +4373,43 @@ window.EXPO_DATA = {
         "kind": "公式"
       }
     ],
-    "pavilionXNews": []
+    "pavilionXNews": [],
+    "newsSourceFormats": {
+      "https://bitflyer.com/pub/20261204-Expo2027-null4-Sponsorship-ja.pdf": "PDF",
+      "https://corporate.sakataseed.co.jp/greenexpo2027/interview02/": "HTML",
+      "https://expo2027-japan.go.jp/columns/206/": "HTML",
+      "https://expo2027.digitalnatureandarts.or.jp/news/website-launch/": "HTML",
+      "https://expo2027yokohama.or.jp/assets/docs/news/press_20260902_3.pdf#page=2": "PDF",
+      "https://expo2027yokohama.or.jp/news/detail/001706.html": "HTML",
+      "https://expo2027yokohama.or.jp/news/detail/001714.html": "HTML",
+      "https://greenexpo2027ktgroup.jp/news/r4SjhLiv": "HTML",
+      "https://horticulturalpavilion.expo2027yokohama.or.jp/news/370/": "HTML",
+      "https://note.com/shimz_expo2027/n/n77c1a89643a9": "HTML",
+      "https://prtimes.jp/main/html/rd/p/000000005.000164903.html": "HTML",
+      "https://prtimes.jp/main/html/rd/p/000000029.000101469.html": "HTML",
+      "https://themedpavilion.expo2027yokohama.or.jp/news/20261210/": "HTML",
+      "https://themedpavilion.expo2027yokohama.or.jp/story/goro-kokubugata/": "HTML",
+      "https://themedpavilion.expo2027yokohama.or.jp/story/tetsuro-mimura/": "HTML",
+      "https://tokyugroup-greenexpo2027.jp/newss/%E3%80%8Cgreenxexpo-2027%E3%80%8D%E5%87%BA%E5%B1%95%E8%80%85%E7%99%BA%E8%A1%A8%E4%BC%9A%E3%81%A7%E3%80%81%E3%81%A8%E3%81%86%E3%81%8D%E3%82%85%E3%81%86%E3%82%B0%E3%83%AB%E3%83%BC%E3%83%97%E9%A4%A8/": "HTML",
+      "https://www.city.kawasaki.jp/templates/prs/530/0000191298.html": "HTML",
+      "https://www.daiwahouse.co.jp/about/release/house/20261126105931.html": "HTML",
+      "https://www.fnn.jp/articles/-/1159964": "HTML",
+      "https://www.hamakei.com/headline/13346/": "HTML",
+      "https://www.kajima.co.jp/news/info/20261102.html": "HTML",
+      "https://www.mitsubishi.com/ja/greenexpo2027/pdf/20261201_mitsubishi-greenexpo2027.pdf": "PDF",
+      "https://www.mlit.go.jp/report/press/toshi10_hh_000621.html": "HTML",
+      "https://www.ntt-east.co.jp/release/detail/20261102_01.html": "HTML",
+      "https://www.re-port.net/article/topics/0000083485/": "HTML",
+      "https://www.shimz.co.jp/information/others/20260721.html": "HTML",
+      "https://www.sotetsu.co.jp/pressrelease/other/r26-198/": "HTML",
+      "https://www.takenaka.co.jp/newslog/2026/12/01/": "HTML",
+      "https://www.townnews.co.jp/0115/2026/12/10/865607.html": "HTML",
+      "https://www.tsp-taiyo.co.jp/news/p7611/": "HTML",
+      "https://www.ur-net.go.jp/aboutus/press/vrj9880000005n24-att/ur2026_press_0319_EXPO.pdf": "PDF",
+      "https://www.yamazakipan.co.jp/greenexpo2027/index.html": "HTML",
+      "https://yasashikunaritai.studio/blog/100-days-to-go": "HTML",
+      "https://yokohama-hub.city.yokohama.lg.jp/news/cwuvmwzk_5bw/": "HTML"
+    }
   }
 };
 </script>
@@ -4385,6 +4432,7 @@ window.EXPO_DATA = {
     filter: "M4 6h16 M7 12h10 M10 18h4",
     search: "M16 16l5 5 M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0",
     clear: "M6 6l12 12 M18 6L6 18",
+    document: "M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6m-6 4h6",
     socialPosts: "M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm2 5h10M7 13h7",
     grid: "M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z",
     more: "M4.5 12h1m6 0h1m6 0h1",
@@ -5364,8 +5412,15 @@ window.EXPO_DATA = {
       if (social && entry.platform) meta.appendChild(el("span", "news-platform", entry.platform));
       if (entry.scopeLabel) meta.appendChild(el("span", "news-scope", entry.scopeLabel));
       var title = el("span", "news-title");
+      if (watchboardMode && !social) {
+        var format = window.EXPO_DATA.sections.newsSourceFormats?.[entry.source_url];
+        var formatBadge = el("span", "news-source-format");
+        formatBadge.title = "原典の形式";
+        formatBadge.append(icon("document"), format || "形式未確認");
+        title.appendChild(formatBadge);
+      }
       if (facility || social || (watchboardMode && entry.kind === "NEWS")) title.appendChild(sourceLink(entry.source_url, entry.title));
-      else title.textContent = entry.title;
+      else title.append(entry.title);
       row.replaceChildren(date, meta, title);
       item.appendChild(row);
       newsList.appendChild(item);
