@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1dLuUO2uJhIuwsX3Ei49iLy6QSICC7V4A6hdTYC+kU=' 'sha256-BRoRVM9KzfY8/fT8TNK/4HKTLIGrnYGnSsmAL8faUzQ='; style-src 'sha256-byeZ/99wypYQWgqMnnLNM00EZpN9RcJ5SUpZZFyWXm4='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1dLuUO2uJhIuwsX3Ei49iLy6QSICC7V4A6hdTYC+kU=' 'sha256-BRoRVM9KzfY8/fT8TNK/4HKTLIGrnYGnSsmAL8faUzQ='; style-src 'sha256-2E7tLGqHPq52mc74pPEZmrkbSq/w43e829M0cOYCuIc='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -547,27 +547,26 @@ a { color: var(--main); }
     --viewing-filter-label: 54px;
   }
 }
-@media (min-width: 800px) and (max-width: 899px) {
+@media (min-width: 800px) {
   .pavilion-toolbar {
-    --pavilion-button-width: 32px;
-    --pavilion-button-gap: 3px;
-  }
-  .pavilion-toolbar .schedule-legend {
-    column-gap: 6px;
-    font-size: var(--type-label);
-  }
-}
-@media (min-width: 1000px) {
-  .pavilion-toolbar {
-    --pavilion-button-width: 44px;
-    --pavilion-button-gap: 6px;
-    --pavilion-filter-gap: 20px;
+    --pavilion-button-width: 29px;
+    --pavilion-button-gap: 2px;
+    --category-filter-label: 60px;
+    --viewing-filter-label: 68px;
   }
 }
 @media (min-width: 1100px) {
   .pavilion-toolbar {
-    --category-filter-label: 86px;
-    --viewing-filter-label: 80px;
+    --pavilion-button-width: 34px;
+    --pavilion-button-gap: 3px;
+    --category-filter-label: 72px;
+    --viewing-filter-label: 74px;
+  }
+}
+@media (min-width: 1200px) {
+  .pavilion-toolbar {
+    --pavilion-button-width: 36px;
+    --pavilion-button-gap: 4px;
   }
 }
 .pavilion-toolbar .schedule-legend { flex: 1 1 max-content; }
@@ -1153,11 +1152,9 @@ a { color: var(--main); }
   .pavilion-toolbar .venue-filter-menu[open] { inline-size: 100%; }
 }
 @media (min-width: 800px) {
-  .watchboard .pavilion-toolbar { padding-block: 0; }
   .pavilion-toolbar .schedule-legend {
-    flex-basis: min-content;
-    row-gap: 2px;
-    line-height: 1.35;
+    flex: 0 0 auto;
+    max-inline-size: 100%;
   }
   .pavilion-toolbar .venue-filter-menu {
     inline-size: calc(var(--category-filter-width) + var(--viewing-filter-width) + var(--pavilion-filter-gap));
@@ -1169,7 +1166,7 @@ a { color: var(--main); }
     gap: 6px var(--pavilion-filter-gap);
   }
   .pavilion-toolbar .venue-filter-tab {
-    min-height: calc(var(--toolbar-height) - 2px);
+    min-height: calc(var(--toolbar-height) - 10px);
   }
 }
 .venue-area-reset { width: fit-content; margin-block-start: 6px; }
