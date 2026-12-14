@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1dLuUO2uJhIuwsX3Ei49iLy6QSICC7V4A6hdTYC+kU=' 'sha256-BRoRVM9KzfY8/fT8TNK/4HKTLIGrnYGnSsmAL8faUzQ='; style-src 'sha256-2E7tLGqHPq52mc74pPEZmrkbSq/w43e829M0cOYCuIc='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1dLuUO2uJhIuwsX3Ei49iLy6QSICC7V4A6hdTYC+kU=' 'sha256-Vwz2zl924PNco/ZMCqAWkD9cqPKjSIwP/Y9hh7lBxzo='; style-src 'sha256-MotYwWAXy/bxLp+lecrPN+Z8oYA51dtrcTCmWwI8YRk='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -638,7 +638,7 @@ a { color: var(--main); }
 @media (min-width: 800px) {
   .volunteer-timeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.volunteer-timeline .volunteer-ongoing {
+.watchboard-schedule :is(.survey-ended-list, .survey-ongoing-list):has(+ .survey-list) {
   margin-block-end: 7px;
   padding-block-end: 6px;
   border-bottom: 1px solid var(--rule);
@@ -699,6 +699,10 @@ a { color: var(--main); }
   font-size: var(--type-label);
   font-weight: 700;
   white-space: nowrap;
+}
+.watchboard-schedule .survey-row:is(.survey-undated, .survey-elapsed):not([data-ended]) .survey-action[data-no-period] {
+  color: var(--ok);
+  border-color: currentColor;
 }
 .watchboard-schedule .survey-row-heading :is(time, .survey-date-range, .survey-date-label) {
   color: var(--timeline-date);
@@ -5438,14 +5442,7 @@ window.EXPO_DATA = {
       var endState = entry.application ? "申込終了" : entry.endState;
       return { ...entry, ...entry.application, dateLabel: undefined, action: action, endState: endState };
     });
-    var undated = records.filter(function (entry) { return entry.ongoing || !entry.date; });
-    if (undated.length) {
-      var ongoingList = renderSurveyList(volunteerContent, undated, sections.survey.sources, today, "h4");
-      ongoingList.classList.add("volunteer-ongoing");
-      ongoingList.setAttribute("aria-label", "期間の記載がない案内");
-    }
-    var scheduled = records.filter(function (entry) { return entry.date && !entry.ongoing; });
-    if (scheduled.length) renderSurveyList(volunteerContent, scheduled, sections.survey.sources, today, "h4");
+    renderSurveyList(volunteerContent, records, sections.survey.sources, today, "h4");
     var pending = el("div");
     renderSurveyList(pending, sections.watchboard.volunteerPending, sections.survey.sources, today, "h4");
     volunteer.append(el("h3", "volunteer-section-heading", "確定済み情報"), volunteerContent,
@@ -7387,6 +7384,10 @@ DATA.landmarks.forEach(function(lm){
     var weekEnd = weekStart + 6 * DAY_MS;
     var nearThrough = todayValue + NEAR_DAYS * DAY_MS;
     var list = el("ul", "survey-list");
+    var endedList = el("ul", "survey-list survey-ended-list");
+    var ongoingList = el("ul", "survey-list survey-ongoing-list");
+    endedList.setAttribute("aria-label", "終了済みの項目");
+    ongoingList.setAttribute("aria-label", "期間の記載がない案内");
     ordered.forEach(function (entry) {
       var row = el("li", "survey-row");
       var lastDate = entry.endDate || entry.date;
@@ -7431,7 +7432,11 @@ DATA.landmarks.forEach(function(lm){
         if (SCHEDULE_LABELS[state]) heading.appendChild(el("span", "schedule-status-text", SCHEDULE_LABELS[state]));
         var subject = el("div", "survey-subject");
         var action = endStatus || entry.action;
-        if (action && !entry.highlight) subject.appendChild(el("span", "survey-action", action));
+        if (action && !entry.highlight) {
+          var badge = el("span", "survey-action", action);
+          badge.toggleAttribute("data-no-period", !entry.endDate && !entry.periodEnd);
+          subject.appendChild(badge);
+        }
         subject.appendChild(title);
         heading.appendChild(subject);
       } else {
@@ -7453,10 +7458,13 @@ DATA.landmarks.forEach(function(lm){
           row.appendChild(meta);
         });
       });
-      list.appendChild(row);
+      if (watchboardMode && endStatus) endedList.appendChild(row);
+      else if (watchboardMode && entry.ongoing) ongoingList.appendChild(row);
+      else list.appendChild(row);
     });
-    container.appendChild(list);
-    return list;
+    if (endedList.childElementCount) container.appendChild(endedList);
+    if (ongoingList.childElementCount) container.appendChild(ongoingList);
+    if (list.childElementCount) container.appendChild(list);
   }
 
   function setupSections() {
