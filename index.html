@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1dLuUO2uJhIuwsX3Ei49iLy6QSICC7V4A6hdTYC+kU=' 'sha256-rRaT/DqRlSp6KSI8osEigCQtHDMSRFmOGzbxDqdhrvk='; style-src 'sha256-mhmIVFcflf6kegnw/305SNltyqahjUd4FFZ+r7wMFqk='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1dLuUO2uJhIuwsX3Ei49iLy6QSICC7V4A6hdTYC+kU=' 'sha256-Xnlehfxo0zMvSsNEC36zqvBz+VKw3ixwJa7tZXZ9OQk='; style-src 'sha256-mhmIVFcflf6kegnw/305SNltyqahjUd4FFZ+r7wMFqk='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -6983,20 +6983,19 @@ el("path",{d:"M0,-11.5 L7,11.5 L0,5.5 L-7,11.5 Z",fill:DEEP},na);
 
 /* 施設ピン（番号は目印チップより少し小さく、深緑1色）。
    中心は正本データv3の平均点。重なり・通路被りを避ける所だけ表示位置を少しずらす */
-/* 表示位置の微調整：通路の帯・区画の境・枠・他のピンや目印に
-   重なったり寄りすぎたりする所だけ、所属区画の中で少し動かした。
-   施設同士の上下左右の順序と区画内の方向感は正本データv3のまま。
-   西GXは9〜14を境と通路から離して等間隔に、農と食は混む北側の
-   D・23・8・24・25・27・26を帯に沿ってずらして間隔をそろえ、
-   25と27の接しを解いた。18・19・20は境から内側へ、里山の
-   5・6・7は間隔をならした。赤い輪・破線の輪はピンに追従する */
-var pinNudge={4:[614,524],5:[768,614],6:[754,574],7:[792,546],8:[584,184],
-  9:[102,210],10:[124,188],11:[76,242],12:[66,282],13:[54,336],14:[112,326],
-  18:[308,348],19:[196,382],20:[440,330],21:[502,384],
-  23:[560,161],24:[548,202],25:[600,208],26:[554,266],27:[618,240]};
-/* 前版の表示位置から目安100m以上動いたピン（変更確認用の赤い輪） */
-var movedFac={4:1,7:1,12:1,18:1,19:1,27:1};
-var movedMark={B:1,D:1,F:1,H:1};
+/* 表示位置の微調整：番号ピン全体が所属区画の塗りの中に収まり、
+   通路の帯・区画の境・枠に寄りすぎないよう、必要な所だけ少し
+   動かした。施設同士の上下左右の順序と区画内の方向感は正本
+   データv3のまま。2は斜めの通路から、15は北の通路から離し、
+   西GXの9・10は北東の境から内側へ寄せた。農と食は細い北端の
+   目印Dを南へ下げた分、23・8・24・25・27・26も帯に沿って
+   少し南へずらして間隔をそろえた。18・19・20は境から内側へ、
+   里山の5・6・7は間隔をならした */
+var pinNudge={2:[610,442],4:[614,524],5:[768,614],6:[754,574],7:[792,546],
+  8:[586,193],9:[98,214],10:[121,191],11:[76,242],12:[66,282],13:[54,336],
+  14:[112,326],15:[262,151],18:[308,348],19:[196,382],20:[440,330],
+  21:[502,384],23:[560,178],24:[556,213],25:[602,221],26:[562,276],
+  27:[618,251]};
 var pinEls={};
 DATA.facs.forEach(function(f){
   if(f.lat===null||f.lng===null)return; /* 22番は位置未確認：ピンを置かない */
@@ -7004,10 +7003,6 @@ DATA.facs.forEach(function(f){
   var g=el("g",{"class":"pin","data-fac":f.n,tabindex:"0",role:"button",
     "aria-label":f.n+" "+f.name},LY.pins);
   el("circle",{cx:p[0],cy:p[1],r:22,fill:"rgba(0,0,0,0)"},g);
-  if(movedFac[f.n])el("circle",{cx:p[0],cy:p[1],r:19,fill:"none",stroke:"#d92d20",
-    "stroke-width":3.2,"class":"moved-ring"},g);
-  if(f.prec==="区画まで確定")el("circle",{cx:p[0],cy:p[1],r:18.5,fill:"none",stroke:"#85460b",
-    "stroke-width":2.5,"stroke-dasharray":"5 4","class":"weak-ring"},g);
   el("circle",{cx:p[0],cy:p[1],r:17,fill:"none",stroke:"none","class":"halo"},g);
   el("circle",{cx:p[0],cy:p[1],r:12.4,fill:DEEP,stroke:"#ffffff","stroke-width":2.4},g);
   var t=el("text",{x:p[0],y:p[1]+4.6,"text-anchor":"middle","font-size":12.8,
@@ -7018,13 +7013,16 @@ DATA.facs.forEach(function(f){
 
 /* 目印A〜Iチップ */
 /* Aは入口の手前（枠の外・西側）に置き、枠・ゲート・通路と重ねない。
-   Bは枠の外・北西に置き、赤い輪も枠とゲートに触れない。
+   Bは枠の外・北西に置き、枠とゲートに触れない。
    「メインゲート」の文字はAとBの間の空きに収める */
-/* Cは西GXの南西の境から内側へ、Dは農と食の北端の角から少し離して、
-   E・Fは間隔を空けてFを東の境から内側へ、G・Hは境と通路から
-   離して間隔をそろえた（いずれも所属区画の中） */
-var markNudge={A:[40,154],B:[92,86],C:[64,370],D:[538,130],E:[622,368],F:[632,412],
-  G:[420,128],H:[468,136]};
+/* C〜Iはチップ全体が所属区画の塗りの中に収まる位置にした。
+   Cは西GXの南西の境から内側へ、Dは農と食の細い北端では
+   枠にはみ出すため少し南へ下げ、Fは東の境から内側へ、
+   Iは南の通路から少し北へ寄せた。E・G・Hは今までの位置で
+   塗りの中に収まっている。A・Bだけはゲート／エントランス
+   広場の記号として枠の外に置く */
+var markNudge={A:[40,154],B:[92,86],C:[68,367],D:[543,145],E:[622,368],
+  F:[627,411],G:[420,128],H:[468,136],I:[454,258]};
 var markEls={};
 DATA.marks.forEach(function(m){
   /* A・Bは外周の枠に付く入口の記号なので固定、C〜Iは内部地図の位置のまま */
@@ -7034,10 +7032,6 @@ DATA.marks.forEach(function(m){
   var g=el("g",{"class":"chip","data-mark":m.s,tabindex:"0",role:"button",
     "aria-label":"目印"+m.s+" "+m.name},LY.marks);
   el("rect",{x:p[0]-23*s,y:p[1]-23*s,width:46*s,height:46*s,fill:"rgba(0,0,0,0)"},g);
-  if(movedMark[m.s])el("circle",{cx:p[0],cy:p[1],r:23*s,fill:"none",stroke:"#d92d20",
-    "stroke-width":3.2,"class":"moved-ring"},g);
-  if(m.prec==="区画まで確定")el("circle",{cx:p[0],cy:p[1],r:22.5*s,fill:"none",stroke:"#85460b",
-    "stroke-width":2.5,"stroke-dasharray":"5 4","class":"weak-ring"},g);
   el("rect",{x:p[0]-20*s,y:p[1]-20*s,width:40*s,height:40*s,rx:12*s,fill:"none",stroke:"none","class":"halo"},g);
   el("rect",{x:p[0]-16*s,y:p[1]-16*s,width:32*s,height:32*s,rx:9*s,fill:"#ffffff",
     stroke:DEEP,"stroke-width":2.6,"class":"chipbox"},g);
