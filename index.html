@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1dLuUO2uJhIuwsX3Ei49iLy6QSICC7V4A6hdTYC+kU=' 'sha256-9+yVV0ujcUBAgooABp5Nx/LvUa92naTvBV5aiIaa4DQ='; style-src 'sha256-J+7Cr/sieXKKFO7MMyBJKA/g2sJs5X5uvcIbvFLQzfQ='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1dLuUO2uJhIuwsX3Ei49iLy6QSICC7V4A6hdTYC+kU=' 'sha256-kRqPhIpMj7R5yWqb2bd9kIXNY1qF2bioW+TYw3oSkV8='; style-src 'sha256-J+7Cr/sieXKKFO7MMyBJKA/g2sJs5X5uvcIbvFLQzfQ='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -5599,7 +5599,7 @@ window.EXPO_DATA = {
   }
 
   var newsIcons = new Map([["公式", "official"], ["NEWS", "report"], ["PR TIMES", "release"]]);
-  var socialIcons = new Map([["公式", "official"], ["関係者", "release"], ["現地レポート", "report"]]);
+  var socialIcons = new Map([["公式", "official"], ["関係者", "release"], ["その他", "report"]]);
 
   function newsBadge(label, icons = newsIcons) {
     var badge = el("span", "news-kind", label === "PR TIMES" ? "PR" : label);
@@ -5615,7 +5615,8 @@ window.EXPO_DATA = {
       var url = safeUrl(article.source_url);
       if (!url) return [];
       if (social) {
-        return [{ ...article, source_url: url, kind: socialIcons.has(article.socialKind) ? article.socialKind : "",
+        var socialKind = article.socialKind === "現地レポート" ? "その他" : article.socialKind;
+        return [{ ...article, source_url: url, kind: socialIcons.has(socialKind) ? socialKind : "",
           platform: article.platform || (article.kind === "X" ? "X" : "") }];
       }
       var host = new URL(url).hostname;
