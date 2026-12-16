@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FgkqExp8Vdl9H77W5iKH+eELGA6KRC2HgDN/LQXaYGw=' 'sha256-kC+FacQtkERGWkKiAUebGoJQYd5/wBl2iGbHWsIaOAw='; style-src 'sha256-WokbjAL4KmavWY6yeB7aOPH734GZA0WeNwHXGY9Vg7E='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FgkqExp8Vdl9H77W5iKH+eELGA6KRC2HgDN/LQXaYGw=' 'sha256-JwLi5Sx6zFLoclVeXpcYGvWIf3+iFjKX5LayzNVfLOA='; style-src 'sha256-meTFz9d13IAEdNDFfyOZar6a3+FE0BgzhnVnNZFKqSk='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -2195,6 +2195,14 @@ body:not(.watchboard) .venue-diagram::before {
 }
 .venue-map-zoom-button:disabled { opacity: .5; cursor: default; }
 .venue-map-layout .venue-coordinate-scroll[data-expanded] { overflow: auto; }
+.venue-map-layout .venue-coordinate-scroll[data-expanded] .venue-coordinate-plane {
+  cursor: grab;
+  user-select: none;
+}
+.venue-map-layout .venue-coordinate-scroll[data-dragging] .venue-coordinate-plane,
+.venue-map-layout .venue-coordinate-scroll[data-dragging] .venue-coordinate-plane * {
+  cursor: grabbing;
+}
 .venue-map-layout .venue-coordinate-scroll[data-expanded] .venue-coordinate-plane {
   max-inline-size: none;
   margin-inline: auto;
@@ -6965,8 +6973,8 @@ window.EXPO_DATA = {
         button.addEventListener("click", function () {
           var previousWidth = plane.offsetWidth;
           var previousHeight = plane.offsetHeight;
-          var centerX = (viewport.scrollLeft + viewport.clientWidth / 2) / previousWidth;
-          var centerY = (viewport.scrollTop + viewport.clientHeight / 2) / previousHeight;
+          var centerX = level ? (viewport.scrollLeft + viewport.clientWidth / 2) / previousWidth : .5;
+          var centerY = level ? (viewport.scrollTop + viewport.clientHeight / 2) / previousHeight : .5;
           if (!level) fitWidth = previousWidth;
           level = step ? level + step : 0;
           viewport.toggleAttribute("data-expanded", level > 0);
@@ -6985,6 +6993,34 @@ window.EXPO_DATA = {
       }
       var plane = el("div", "venue-coordinate-plane venue-new-plane");
       viewport.appendChild(plane);
+      var mapDrag;
+      plane.addEventListener("pointerdown", function (event) {
+        if (!level || event.pointerType !== "mouse" || event.button !== 0) return;
+        mapDrag = { id: event.pointerId, x: event.clientX, y: event.clientY, left: viewport.scrollLeft, top: viewport.scrollTop };
+      });
+      viewport.addEventListener("pointermove", function (event) {
+        if (!mapDrag || event.pointerId !== mapDrag.id || !(event.buttons & 1)) return;
+        var dx = event.clientX - mapDrag.x;
+        var dy = event.clientY - mapDrag.y;
+        if (!viewport.hasPointerCapture(event.pointerId)) {
+          if (Math.hypot(dx, dy) < 5) return;
+          viewport.setPointerCapture(event.pointerId);
+          viewport.setAttribute("data-dragging", "");
+        }
+        viewport.scrollTo(mapDrag.left - dx, mapDrag.top - dy);
+        event.preventDefault();
+      });
+      function endMapDrag(event) {
+        if (event.pointerId !== mapDrag?.id) return;
+        mapDrag = undefined;
+        viewport.removeAttribute("data-dragging");
+      }
+      viewport.addEventListener("pointerup", endMapDrag);
+      viewport.addEventListener("pointercancel", endMapDrag);
+      viewport.addEventListener("lostpointercapture", endMapDrag);
+      viewport.addEventListener("pointerleave", function (event) {
+        if (!viewport.hasPointerCapture(event.pointerId)) endMapDrag(event);
+      });
       (function renderVenueMapDrawing() {
         var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
         svg.setAttribute("class", "venue-new-map");
