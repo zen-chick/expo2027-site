@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mHatKxiocEgAoQGTzVMjkR/W73cA2X/wiq/P/CfQ6VE=' 'sha256-DS/bunlCN/9J6GuXIOg6hF2hHnjoB8Pe81yxP6uzIW8='; style-src 'sha256-8KrIyRIQLFixl44zAJs4vZ8zhFceYyCYuyYOdGhwtPo='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mHatKxiocEgAoQGTzVMjkR/W73cA2X/wiq/P/CfQ6VE=' 'sha256-LwhfbjpfQijN9ApTiWMKfT0P0W+b6hwKKEq+UqwTnTg='; style-src 'sha256-8KrIyRIQLFixl44zAJs4vZ8zhFceYyCYuyYOdGhwtPo='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -5333,7 +5333,7 @@ window.EXPO_DATA = {
         news.appendChild(tabBar);
         var [headlines, xPanel, articleTools, postTools] = appendNewsTabs(news, "pavilion-news", entry.title + "の新着情報", tabBar);
         setupNewsSearch(headlines, "記事を検索", noPavilionNews, [], {
-          toolbar: articleTools, period: newsPeriodFilter(headlines.id, ""), showKinds: false
+          toolbar: articleTools, period: newsPeriodFilter(headlines.id), showKinds: false
         })(articles.filter(function (article) {
           return article.kind !== "X";
         }));
@@ -6134,9 +6134,10 @@ window.EXPO_DATA = {
     });
   });
 
-  function newsPeriodFilter(id = "news", defaultPeriod = "month") {
+  function newsPeriodFilter(id = "news") {
     var todayDate = todayIso();
     var today = dateValue(todayDate);
+    var defaultPeriod = "month";
     var presets = new Map([
       ["week", "7日間"], ["month", "1か月"], ["quarter", "3か月"],
       ["half", "6か月"], ["", "全期間"]
