@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mHatKxiocEgAoQGTzVMjkR/W73cA2X/wiq/P/CfQ6VE=' 'sha256-aKQbEUxyvs20C+uhdOOqzNuaIz1vzvK6UU0kOr+gNlk='; style-src 'sha256-/LG5bj1jVlUSlV+tbCRO+AWgTK91hGCj/J8ICVxN7H4='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mHatKxiocEgAoQGTzVMjkR/W73cA2X/wiq/P/CfQ6VE=' 'sha256-RF83k5vE+XuHVJZaPHU4n0jtHhxJaw3SzsKRGNe71Tk='; style-src 'sha256-pjJCWXgKOPB4tnt2zLiWO7rmGJ4RvVHtvAwTGvy5OP4='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -529,6 +529,24 @@ a { color: var(--main); }
   border-block: 1px solid var(--rule);
   background: var(--surface);
 }
+.schedule-reference-with-toggle { flex-wrap: wrap; gap: 4px 12px; }
+.schedule-ended-toggle {
+  margin-inline-start: auto;
+  min-block-size: 34px;
+  padding-inline: 8px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--type-meta);
+  cursor: pointer;
+}
+.schedule-ended-toggle:is(:hover, [aria-expanded="true"]):not(:disabled) {
+  background: var(--active);
+  border-color: var(--ok);
+}
+.schedule-ended-toggle:disabled { opacity: .6; cursor: default; }
 .pavilion-toolbar {
   --pavilion-button-width: 36px;
   --pavilion-button-gap: 4px;
@@ -5706,6 +5724,7 @@ window.EXPO_DATA = {
     ];
     renderSurveyList(dates, records, data.sections.survey.sources, today);
     container.replaceChildren(dates);
+    setupEndedToggle(container);
   }
 
   function renderWatchboardVolunteer(container, sections, today) {
@@ -5731,6 +5750,33 @@ window.EXPO_DATA = {
     renderSurveyList(letsExpo, sections.watchboard.letsExpoSchedule, sections.survey.sources, today, "h4");
     timeline.appendChild(letsExpo);
     container.replaceChildren(timeline);
+    setupEndedToggle(container);
+  }
+
+  function setupEndedToggle(container) {
+    var panel = container.parentElement;
+    var toolbar = panel.querySelector(".schedule-reference");
+    var lists = Array.from(container.querySelectorAll(".survey-ended-list"));
+    var toggle = el("button", "schedule-ended-toggle");
+    toggle.type = "button";
+    toggle.disabled = lists.length === 0;
+    if (lists.length) {
+      toggle.setAttribute("aria-controls", lists.map(function (list, index) {
+        list.id = panel.id + "-ended-" + (index + 1);
+        return list.id;
+      }).join(" "));
+    }
+    function showEnded(visible) {
+      lists.forEach(function (list) { list.hidden = !visible; });
+      toggle.textContent = visible ? "終了済みを隠す" : "終了済みを表示";
+      toggle.setAttribute("aria-expanded", String(visible));
+    }
+    showEnded(false);
+    toggle.addEventListener("click", function () {
+      showEnded(toggle.getAttribute("aria-expanded") !== "true");
+    });
+    toolbar.classList.add("schedule-reference-with-toggle");
+    toolbar.appendChild(toggle);
   }
 
   function main() {
