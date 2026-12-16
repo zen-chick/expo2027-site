@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mHatKxiocEgAoQGTzVMjkR/W73cA2X/wiq/P/CfQ6VE=' 'sha256-LwhfbjpfQijN9ApTiWMKfT0P0W+b6hwKKEq+UqwTnTg='; style-src 'sha256-8KrIyRIQLFixl44zAJs4vZ8zhFceYyCYuyYOdGhwtPo='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mHatKxiocEgAoQGTzVMjkR/W73cA2X/wiq/P/CfQ6VE=' 'sha256-aKQbEUxyvs20C+uhdOOqzNuaIz1vzvK6UU0kOr+gNlk='; style-src 'sha256-/LG5bj1jVlUSlV+tbCRO+AWgTK91hGCj/J8ICVxN7H4='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -709,6 +709,12 @@ a { color: var(--main); }
   font-size: var(--type-meta);
   font-weight: 700;
 }
+.survey-date-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+}
 .watchboard-schedule .survey-row[data-ended] :is(time, .survey-date-range, .survey-date-label, .survey-action) {
   color: var(--sub);
 }
@@ -1073,7 +1079,7 @@ a { color: var(--main); }
   background: currentColor;
 }
 .watchboard .news-headline-row .news-meta { line-height: 1.35; }
-.watchboard .news-headline-row :is(.news-kind, .news-source-format, .news-new-badge) {
+.watchboard :is(.news-headline-row .news-kind, .news-headline-row .news-source-format, .news-new-badge) {
   padding-inline: 4px;
   border: 1px solid currentColor;
   border-radius: 3px;
@@ -5899,6 +5905,13 @@ window.EXPO_DATA = {
     }).sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); });
   }
 
+  function recentDateBadge(day, today) {
+    if (!(day <= today && today - day <= 3 * DAY_MS)) return null;
+    var badge = el("span", "news-new-badge", "NEW");
+    badge.title = "表示日から3日以内";
+    return badge;
+  }
+
   function renderHeadlines(container, entries, emptyMessage, { facility = false, social = false, keepColumns = false } = {}) {
     if (!entries.length && !facility && !keepColumns) return showEmpty(container, emptyMessage);
     var columns = el("div", "news-columns");
@@ -5939,11 +5952,8 @@ window.EXPO_DATA = {
       if (social && entry.platform) meta.appendChild(el("span", "news-platform", entry.platform));
       if (entry.scopeLabel) meta.appendChild(el("span", "news-scope", entry.scopeLabel));
       var title = el("span", "news-title");
-      if (watchboardMode && published <= today && today - published <= 3 * DAY_MS) {
-        var newBadge = el("span", "news-new-badge", "NEW");
-        newBadge.title = "公開から3日以内";
-        title.appendChild(newBadge);
-      }
+      var newBadge = watchboardMode && recentDateBadge(published, today);
+      if (newBadge) title.appendChild(newBadge);
       if (watchboardMode && !social) {
         var format = window.EXPO_DATA.sections.newsSourceFormats?.[entry.source_url];
         var formatBadge = el("span", "news-source-format");
@@ -7747,6 +7757,13 @@ DATA.marks.forEach(function(m){
       }
       var title = el(headingTag, "", entry.title);
       if (watchboardMode) {
+        var newBadge = recentDateBadge(dateValue(entry.date), todayValue);
+        if (newBadge && entry.highlight) heading.firstElementChild.appendChild(newBadge);
+        else if (newBadge) {
+          var dateLine = el("div", "survey-date-line");
+          dateLine.append(heading.firstElementChild, newBadge);
+          heading.appendChild(dateLine);
+        }
         if (SCHEDULE_LABELS[state]) heading.appendChild(el("span", "schedule-status-text", SCHEDULE_LABELS[state]));
         var subject = el("div", "survey-subject");
         var action = endStatus || entry.action;
