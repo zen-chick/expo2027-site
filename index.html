@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xV7hL9stm/g4hfZBuD9pxMhb1vzdMKK6SUUE1El+2j0=' 'sha256-H38fkqlXvxzPqH3haTnqQ592IfPrWnYbIn86P1N4jbk='; style-src 'sha256-gMfNsqWyGUYjz7Vu13vPNpVA5Xb+SdicHOx+DU4vFFE='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-y/E9S6OyZ8daGszpACbuNmIxw61gS1CluwlWuKgXG9Y=' 'sha256-aYAiRlMCLRYnYn7eX//tZxPnd8WmGw1NEDnHnAZdz70='; style-src 'sha256-0dJjJhhzuZaFIyEIVXnDgha339zNd+xY6ha84Oga4HA='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -433,6 +433,8 @@ a { color: var(--main); }
   width: fit-content;
   min-height: 32px;
 }
+#blooming .watchboard-subheading:not(:first-child) { margin-block-start: 16px; }
+#blooming .overview-fact .source-link { color: var(--text); }
 .overview-facts {
   margin: 0;
   border-top: 1px solid var(--rule);
@@ -2153,11 +2155,45 @@ body:not(.watchboard) .venue-diagram::before {
   border-color: var(--ok);
   background: var(--active);
 }
-.watchboard .venue-coordinate-diagram .venue-coordinate-zoom {
-  display: none;
-  inline-size: auto;
-  justify-self: end;
-  border-color: var(--rule);
+.venue-map-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  margin-block-end: .4rem;
+  padding-inline: .45rem;
+  background: var(--surface);
+  border-block-end: 1px solid var(--rule);
+}
+.venue-map-selection {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  font-size: .875rem;
+  line-height: 1.4;
+}
+.venue-map-controls { display: flex; flex: none; gap: .25rem; }
+.venue-map-zoom-button {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding-inline: .35rem;
+  border: 1px solid var(--rule);
+  border-radius: .25rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.venue-map-zoom-button:disabled { opacity: .5; cursor: default; }
+.venue-map-layout .venue-coordinate-scroll[data-expanded] { overflow: auto; }
+.venue-map-layout .venue-coordinate-scroll[data-expanded] .venue-coordinate-plane {
+  max-inline-size: none;
+  margin-inline: auto;
+}
+@media (max-width: 799px) {
+  .venue-map-layout .venue-coordinate-scroll[data-expanded] { max-block-size: 58dvh; }
+}
+@media print {
+  .venue-map-toolbar { display: none; }
 }
 @media screen and (min-width: 800px) and (min-height: 480px) {
   .watchboard main:has(> #venue-map:not([hidden])) { container-type: size; }
@@ -2195,11 +2231,8 @@ body:not(.watchboard) .venue-diagram::before {
   .venue-map-layout .venue-coordinate-scroll:not([data-expanded]) .venue-coordinate-plane {
     inline-size: min(100%, calc(100cqb * (var(--venue-map-ratio))));
   }
-  .venue-map-layout .venue-coordinate-scroll[data-expanded] { overflow: auto; }
 }
 @media (max-width: 960px) {
-  .watchboard .venue-coordinate-diagram .venue-coordinate-zoom { display: inline-flex; }
-  .venue-coordinate-scroll[data-expanded] .venue-coordinate-plane { min-inline-size: 880px; }
   .venue-coordinate-scroll:not([data-expanded]) .venue-pin { inline-size: 24px; block-size: 24px; min-height: 24px; }
   .venue-coordinate-scroll:not([data-expanded]) .venue-pin::before { inline-size: 12px; block-size: 12px; border-width: 1.5px; }
   .venue-coordinate-scroll:not([data-expanded]) .venue-pin[data-selected]::before { inline-size: 14px; block-size: 14px; }
@@ -2752,7 +2785,6 @@ button.retry {
 .venue-pin-name[data-point="pavilion-22"] { --label-dy: -6px; }
 /* 印刷（A4想定）：施設名を必ず出し、操作部品は隠す */
 @media print {
-  .venue-coordinate-diagram .venue-coordinate-zoom,
   .venue-coordinate-zones { display: none !important; }
   .venue-coordinate-scroll { overflow: visible; }
   .venue-coordinate-plane {
@@ -4386,6 +4418,89 @@ window.EXPO_DATA = {
     "watchboard": {
       "relatedTabs": {
         "blooming": {
+          "eventSource": {
+            "source_url": "https://expo2027yokohama.or.jp/event/blooming-ring-action/",
+            "source_label": "Blooming RING Action 公式イベント一覧"
+          },
+          "events": [
+            {
+              "date": "2026-12-09",
+              "title": "東京タワーの特別ライトアップ",
+              "venue": "東京タワー・フットタウン2階通路",
+              "distribution": "引換券14:00、リング16:00から。333個限定。",
+              "source_url": "https://expo2027yokohama.or.jp/event/detail/001720.html"
+            },
+            {
+              "date": "2026-11-22",
+              "title": "柏の葉街まるごとフェスティバル",
+              "venue": "千葉県立柏の葉公園",
+              "distribution": "花博ブースで10:00から。",
+              "source_url": "https://www.city.kashiwa.lg.jp/hokubuseibi/kurashi/chiiki/event/kashiwanoha_marugoto_festival.html"
+            },
+            {
+              "date": "2026-10-22",
+              "title": "日比谷公園ガーデニングショー2026",
+              "venue": "都立日比谷公園",
+              "distribution": "花博ブースで10:00から。",
+              "source_url": "https://www.hibiya-gardening-show.com/",
+              "endDate": "2026-10-25"
+            },
+            {
+              "date": "2026-10-10",
+              "title": "EXPO2025 Futures Tour 東京",
+              "venue": "麻布台ヒルズ アリーナ",
+              "distribution": "花博ブースで10:00から。",
+              "source_url": "https://www.expo2025.or.jp/officialblog/expo2025-f-tour1010/",
+              "endDate": "2026-10-11"
+            },
+            {
+              "date": "2026-09-25",
+              "title": "地方創生SDGsフェス",
+              "venue": "東京ビッグサイト 西3ホール",
+              "distribution": "協会ブースで10:00から。",
+              "source_url": "https://future-city.go.jp/sdgs/festival/",
+              "endDate": "2026-09-27"
+            },
+            {
+              "date": "2026-09-12",
+              "title": "EXPO2025 Futures Tour 名古屋",
+              "venue": "KITTE名古屋 1階アトリウム",
+              "distribution": "花博ブースで10:00から。",
+              "source_url": "https://www.expo2025.or.jp/officialblog/expo2025-f-tour0912/",
+              "endDate": "2026-09-13"
+            },
+            {
+              "date": "2026-08-29",
+              "title": "EXPO2025 Futures Tour 金沢",
+              "venue": "金沢フォーラス 1階メインエントランスコート",
+              "distribution": "花博ブースで10:00から。",
+              "source_url": "https://www.expo2025.or.jp/officialblog/expo2025-f-tour0829/",
+              "endDate": "2026-08-30"
+            },
+            {
+              "date": "2026-08-27",
+              "title": "JAPAN DIY HOMECENTER SHOW 2026",
+              "venue": "幕張メッセ 5〜8ホール",
+              "distribution": "花博ブースで9:30から。",
+              "source_url": "https://diy-show.com/",
+              "endDate": "2026-08-29"
+            },
+            {
+              "date": "2026-08-16",
+              "title": "MUFG THE国立DAY",
+              "venue": "国立競技場 場外イベント会場（Eゲート側）",
+              "distribution": "花博ブースで14:00から。",
+              "source_url": "https://www.jleague.jp/special/kokuritsu/2026-27/"
+            },
+            {
+              "date": "2026-08-08",
+              "title": "EXPO2025 Futures Tour 新潟",
+              "venue": "CoCoLo新潟 1階 ガタリウム",
+              "distribution": "花博ブースで10:00から。",
+              "source_url": "https://www.expo2025.or.jp/officialblog/expo2025-f-tour0808/",
+              "endDate": "2026-08-09"
+            }
+          ],
           "label": "Blooming",
           "entries": [
             {
@@ -5643,12 +5758,38 @@ window.EXPO_DATA = {
     var facts = el("dl", "overview-facts");
     entries.forEach(function ([label, ...values]) {
       var row = el("div", "overview-fact");
+      var term = el("dt");
+      term.append(label);
       var detail = el("dd");
       detail.append(...values);
-      row.append(el("dt", "", label), detail);
+      row.append(term, detail);
       facts.appendChild(row);
     });
     return facts;
+  }
+
+  function renderBloomingSchedule(container, tab, today) {
+    var list = el("div");
+    var upcoming = tab.events.filter(function (entry) { return (entry.endDate || entry.date) >= today; })
+      .sort(function (a, b) { return a.date.localeCompare(b.date); });
+    var past = tab.events.filter(function (entry) { return (entry.endDate || entry.date) < today; })
+      .sort(function (a, b) { return b.date.localeCompare(a.date); });
+    function eventRows(entries) {
+      return overviewFactList(entries.map(function (entry) {
+        var when = el("span");
+        when.append(...(entry.endDate ? dateRange(entry.date, entry.endDate) : [dateTime(entry.date)]));
+        var name = sourceLink(entry.source_url, entry.title);
+        return [when, name || entry.title, el("div", "", entry.venue), el("div", "venue-note", entry.distribution)];
+      }));
+    }
+    list.append(el("h3", "watchboard-subheading", "今後の開催"),
+      upcoming.length ? eventRows(upcoming) : el("p", "venue-note", "公式一覧で確認できた開催予定なし。"));
+    if (past.length) {
+      list.append(el("h3", "watchboard-subheading", "開催済み"),
+        eventRows(past));
+    }
+    list.appendChild(sourceLink(tab.eventSource.source_url, tab.eventSource.source_label));
+    container.replaceChildren(list);
   }
 
   function ticketPriceTable(pricing, entries) {
@@ -5869,6 +6010,8 @@ window.EXPO_DATA = {
           renderWatchboardVolunteer(container, data.sections, today);
         } else if (section.id === "news") {
           syncNewsScope = setupCombinedNews(container, data.sections, selectPavilion);
+        } else if (section.id === "blooming" && data.sections.watchboard?.relatedTabs?.blooming?.events) {
+          renderBloomingSchedule(container, data.sections.watchboard.relatedTabs.blooming, today);
         } else if (data.sections.watchboard?.relatedTabs?.[section.id]) {
           var related = data.sections.watchboard.relatedTabs[section.id];
           container.replaceChildren(overviewFactList(related.entries.map(function (entry) {
@@ -6775,22 +6918,55 @@ window.EXPO_DATA = {
       viewport.setAttribute("role", "region");
       viewport.setAttribute("aria-label", "会場エリア図");
       viewport.tabIndex = 0;
-      var zoom = el("button", "venue-zone venue-coordinate-zoom", "地図を拡大");
-      zoom.type = "button";
-      zoom.setAttribute("aria-pressed", "false");
-      zoom.addEventListener("click", function () {
-        var expanded = viewport.toggleAttribute("data-expanded");
-        zoom.setAttribute("aria-pressed", String(expanded));
-        zoom.textContent = expanded ? "全体を表示" : "地図を拡大";
-        if (!expanded) viewport.scrollTo(0, 0);
-      });
+      var toolbar = el("div", "venue-map-toolbar");
+      var selection = el("span", "venue-map-selection", "ピンを選択すると名称を表示");
+      selection.setAttribute("role", "status");
+      var zoomControls = el("div", "venue-map-controls");
+      zoomControls.setAttribute("role", "group");
+      zoomControls.setAttribute("aria-label", "地図の拡大・縮小");
+      var zoomOut = zoomButton("−", "地図を縮小", -1);
+      var zoomIn = zoomButton("+", "地図を拡大", 1);
+      var resetZoom = zoomButton("全体", "地図全体を表示", 0);
+      var scales = [1, 1.6, 2.3, 3.2];
+      var level = 0;
+      var fitWidth;
+      zoomOut.disabled = resetZoom.disabled = true;
+      zoomControls.append(zoomOut, zoomIn, resetZoom);
+      toolbar.append(selection, zoomControls);
+
+      function zoomButton(label, accessibleLabel, step) {
+        var button = el("button", "venue-map-zoom-button", label);
+        button.type = "button";
+        button.setAttribute("aria-label", accessibleLabel);
+        button.title = accessibleLabel;
+        button.addEventListener("click", function () {
+          var previousWidth = plane.offsetWidth;
+          var previousHeight = plane.offsetHeight;
+          var centerX = (viewport.scrollLeft + viewport.clientWidth / 2) / previousWidth;
+          var centerY = (viewport.scrollTop + viewport.clientHeight / 2) / previousHeight;
+          if (!level) fitWidth = previousWidth;
+          level = step ? level + step : 0;
+          viewport.toggleAttribute("data-expanded", level > 0);
+          if (level) {
+            plane.style.inlineSize = Math.round(fitWidth * scales[level]) + "px";
+            viewport.scrollTo(centerX * plane.offsetWidth - viewport.clientWidth / 2,
+              centerY * plane.offsetHeight - viewport.clientHeight / 2);
+          } else {
+            plane.style.removeProperty("inline-size");
+            viewport.scrollTo(0, 0);
+          }
+          zoomOut.disabled = resetZoom.disabled = level === 0;
+          zoomIn.disabled = level === scales.length - 1;
+        });
+        return button;
+      }
       var plane = el("div", "venue-coordinate-plane venue-new-plane");
       viewport.appendChild(plane);
       (function renderVenueMapDrawing() {
         var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
         svg.setAttribute("class", "venue-new-map");
         svg.setAttribute("viewBox", "-90 -22 1052 802");
-        svg.setAttribute("role", "img");
+        svg.setAttribute("role", "group");
         svg.setAttribute("aria-label", "メインゲートは北西端。西GX・東GX・国際・農と食・クラフト・キッズ・テーマ・日本・里山の9区画と施設番号、目印AからIの位置関係を示す模式図");
         plane.appendChild(svg);
 var DATA={"zones": [{"name": "西GXビレッジ", "area": "北エリア", "place": "会場区域の最西端、南北に細長い", "color": "#93bd7d", "verts": [[35.48609, 139.48327], [35.48735, 139.48404], [35.48807, 139.48481], [35.48798, 139.48526], [35.48663, 139.4857], [35.48581, 139.48559], [35.48464, 139.4847], [35.48477, 139.48327]]}, {"name": "東GXビレッジ", "area": "北エリア", "place": "西GXの東、メインゲート／エントランス広場の南、北エリア北西寄り", "color": "#c2dcab", "verts": [[35.48798, 139.48526], [35.48862, 139.48779], [35.48862, 139.48923], [35.48699, 139.48934], [35.48599, 139.48945], [35.48581, 139.48559], [35.48663, 139.4857]]}, {"name": "農と食ビレッジ", "area": "北エリア", "place": "北東から東側の大きな区画、国際ゾーンの東・北東", "color": "#e6cf8a", "verts": [[35.48907, 139.49132], [35.48835, 139.49226], [35.4874, 139.49325], [35.48645, 139.49425], [35.48581, 139.494517], [35.48581, 139.49193], [35.48627, 139.49182], [35.48771, 139.49165], [35.488021, 139.491554], [35.488171, 139.491479], [35.488308, 139.491429], [35.488472, 139.491353], [35.488595, 139.491337], [35.488746, 139.491353]]}, {"name": "国際ゾーン", "area": "北エリア", "place": "北エリア中央、東GXの東、農と食の西、キッズの北", "color": "#8fbdb4", "verts": [[35.48862, 139.48923], [35.48911, 139.49044], [35.48907, 139.49132], [35.488746, 139.491353], [35.488595, 139.491337], [35.488472, 139.491353], [35.488308, 139.491429], [35.488171, 139.491479], [35.488021, 139.491554], [35.48771, 139.49165], [35.48627, 139.49182], [35.48599, 139.48945], [35.48699, 139.48934]]}, {"name": "クラフトビレッジ", "area": "北エリア", "place": "南西部、東GXの南、キッズの西", "color": "#dfb98c", "verts": [[35.48581, 139.48559], [35.48599, 139.48945], [35.48446, 139.48967], [35.48423, 139.4879], [35.48464, 139.4847]]}, {"name": "キッズビレッジ", "area": "北エリア", "place": "北エリア南側中央、国際の南、クラフトの東、テーマの西", "color": "#f0d3a3", "verts": [[35.48599, 139.48945], [35.48627, 139.49182], [35.48581, 139.49193], [35.48428, 139.49188], [35.48446, 139.48967]]}, {"name": "テーマゾーン", "area": "北エリア南東端〜南エリア接続部", "place": "北と南の接続部、キッズの東。中央を長く走る帯にしない", "color": "#e2a06f", "verts": [[35.48581, 139.49193], [35.48581, 139.494517], [35.485722, 139.494718], [35.485558, 139.494751], [35.485394, 139.494617], [35.485257, 139.493881], [35.484765, 139.493781], [35.48419, 139.49414], [35.483725, 139.49455], [35.483452, 139.494751], [35.483287, 139.49455], [35.48324, 139.49364], [35.48428, 139.49188]]}, {"name": "日本ゾーン", "area": "南エリア", "place": "南エリア西から南西側の大きな区画", "color": "#a9c9a0", "verts": [[35.48428, 139.49188], [35.48324, 139.49364], [35.48265, 139.4943], [35.48084, 139.49375], [35.48057, 139.49154], [35.48229, 139.49094], [35.48355, 139.49127]]}, {"name": "里山ビレッジ", "area": "南エリア", "place": "南エリア東から南東側、日本ゾーンの東", "color": "#7cab7f", "verts": [[35.48324, 139.49364], [35.483287, 139.49455], [35.483452, 139.494751], [35.48292, 139.49717], [35.48183, 139.49706], [35.48102, 139.49519], [35.48084, 139.49375], [35.48265, 139.4943]]}], "facs": [{"n": 1, "name": "テーマ館「ねっこ」", "zone": "テーマゾーン", "method": "予約＋並び列", "lat": 35.485301, "lng": 139.49265, "prec": "おおよそ確定", "err": 74, "move": 14.1}, {"n": 2, "name": "屋内出展施設「はなめぐり」", "zone": "テーマゾーン", "method": "予約＋並び列", "lat": 35.484036, "lng": 139.49302, "prec": "おおよそ確定", "err": 139, "move": 78.8}, {"n": 3, "name": "園芸文化館「いろはにわ」", "zone": "日本ゾーン", "method": "予約＋並び列", "lat": 35.48318, "lng": 139.491936, "prec": "おおよそ確定", "err": 146, "move": 85.7}, {"n": 4, "name": "日本政府苑", "zone": "日本ゾーン", "method": "日により異なる", "lat": 35.483079, "lng": 139.493417, "prec": "おおよそ確定", "err": 250, "move": 190.2}, {"n": 5, "name": "null⁴（テトラヌル）", "zone": "里山ビレッジ", "method": "予約＋並び列", "lat": 35.48177, "lng": 139.495907, "prec": "おおよそ確定", "err": 130, "move": 69.9}, {"n": 6, "name": "UR GREEN TABLE", "zone": "里山ビレッジ", "method": "予約＋並び列（屋内は原則予約制）", "lat": 35.482081, "lng": 139.495807, "prec": "おおよそ確定", "err": 128, "move": 67.8}, {"n": 7, "name": "つなぐ横浜フィールド", "zone": "里山ビレッジ", "method": "未発表", "lat": 35.482668, "lng": 139.496278, "prec": "おおよそ確定", "err": 242, "move": 182.2}, {"n": 8, "name": "Vibrant INOCHI Forest かながわ館", "zone": "農と食ビレッジ", "method": "未発表", "lat": 35.488109, "lng": 139.492115, "prec": "おおよそ確定", "err": 115, "move": 54.8}, {"n": 9, "name": "つなぐ横浜館", "zone": "西GXビレッジ", "method": "予約＋並び列", "lat": 35.487327, "lng": 139.484895, "prec": "おおよそ確定", "err": 101, "move": 40.8}, {"n": 10, "name": "とうきゅうグループ館", "zone": "西GXビレッジ", "method": "予約＋並び列", "lat": 35.487608, "lng": 139.485272, "prec": "おおよそ確定", "err": 85, "move": 24.7}, {"n": 11, "name": "KT GROUP Mobi+", "zone": "西GXビレッジ", "method": "完全予約制", "lat": 35.487126, "lng": 139.484158, "prec": "おおよそ確定", "err": 147, "move": 87.2}, {"n": 12, "name": "NTT EAST館「well」", "zone": "西GXビレッジ", "method": "予約＋並び列", "lat": 35.486347, "lng": 139.483889, "prec": "おおよそ確定", "err": 178, "move": 118.3}, {"n": 13, "name": "大林組 モリソラミライ", "zone": "西GXビレッジ", "method": "未発表", "lat": 35.485292, "lng": 139.483666, "prec": "おおよそ確定", "err": 65, "move": 5.4}, {"n": 14, "name": "三菱みんなの未来館", "zone": "西GXビレッジ", "method": "予約＋並び列", "lat": 35.485325, "lng": 139.484974, "prec": "おおよそ確定", "err": 106, "move": 45.6}, {"n": 15, "name": "KAJIMA TREE", "zone": "東GXビレッジ", "method": "予約不要", "lat": 35.488101, "lng": 139.487288, "prec": "おおよそ確定", "err": 75, "move": 15.3}, {"n": 16, "name": "大和ハウスグループ エンドレスハートパーク", "zone": "東GXビレッジ", "method": "予約不要", "lat": 35.487213, "lng": 139.487771, "prec": "おおよそ確定", "err": 131, "move": 71.0}, {"n": 17, "name": "やさしくなりたい。STUDIO", "zone": "東GXビレッジ", "method": "予約不要", "lat": 35.486338, "lng": 139.486537, "prec": "おおよそ確定", "err": 134, "move": 74.3}, {"n": 18, "name": "竹中グループ くるくるく", "zone": "クラフトビレッジ", "method": "予約＋並び列", "lat": 35.485457, "lng": 139.488085, "prec": "おおよそ確定", "err": 166, "move": 106.3}, {"n": 19, "name": "住友林業館「ひゃくの森」", "zone": "クラフトビレッジ", "method": "未発表", "lat": 35.484658, "lng": 139.486143, "prec": "おおよそ確定", "err": 296, "move": 235.6}, {"n": 20, "name": "SOTETSU PARK", "zone": "キッズビレッジ", "method": "予約不要（一部区画は整理券・並び列）", "lat": 35.485695, "lng": 139.49018, "prec": "おおよそ確定", "err": 120, "move": 59.6}, {"n": 21, "name": "シミズ 森のまち", "zone": "キッズビレッジ", "method": "予約＋並び列", "lat": 35.484868, "lng": 139.491483, "prec": "おおよそ確定", "err": 99, "move": 39.3}, {"n": 22, "name": "KAWASAKI NATURE LOOP", "zone": "キッズビレッジ", "method": "予約＋整理券（一部展示）", "lat": null, "lng": null, "prec": "位置未確認", "err": null, "move": null}, {"n": 23, "name": "旅するタネと私", "zone": "農と食ビレッジ", "method": "完全予約制", "lat": 35.488344, "lng": 139.492044, "prec": "区画まで確定", "err": 160, "move": null}, {"n": 24, "name": "JAグループ 「いただきます」を生むチカラ", "zone": "農と食ビレッジ", "method": "未発表", "lat": 35.48782, "lng": 139.491974, "prec": "おおよそ確定", "err": 116, "move": 56.3}, {"n": 25, "name": "HONEY HARMONY GARDEN", "zone": "農と食ビレッジ", "method": "予約不要（混雑時に整理券・入場制限あり）", "lat": 35.487588, "lng": 139.492952, "prec": "おおよそ確定", "err": 100, "move": 39.6}, {"n": 26, "name": "明治グループ「ORAGA VILLAGE 未来のふるさと」", "zone": "農と食ビレッジ", "method": "完全予約制（変更の可能性あり）", "lat": 35.486955, "lng": 139.491951, "prec": "おおよそ確定", "err": 128, "move": 67.8}, {"n": 27, "name": "ヤマザキ「明日の明るい食卓」館", "zone": "農と食ビレッジ", "method": "完全予約制", "lat": 35.487291, "lng": 139.493196, "prec": "おおよそ確定", "err": 193, "move": 133.1}], "marks": [{"s": "A", "name": "メインゲート", "zone": null, "lat": 35.488842, "lng": 139.484928, "prec": "確定寄り", "err": 30, "move": 0.0}, {"s": "B", "name": "エントランス広場", "zone": null, "lat": 35.4891, "lng": 139.484915, "prec": "確定寄り", "err": 187, "move": 157.3}, {"s": "C", "name": "イベントプラザ", "zone": "西GXビレッジ", "lat": 35.485153, "lng": 139.483621, "prec": "おおよそ確定", "err": 69, "move": 9.4}, {"s": "D", "name": "メインホール", "zone": "農と食ビレッジ", "lat": 35.488361, "lng": 139.491775, "prec": "おおよそ確定", "err": 162, "move": 102.0}, {"s": "E", "name": "マクニカ グリーンテック メッセ", "zone": "テーマゾーン", "lat": 35.484766, "lng": 139.493667, "prec": "おおよそ確定", "err": 117, "move": 56.6}, {"s": "F", "name": "フェスティバルステージ", "zone": "テーマゾーン", "lat": 35.484766, "lng": 139.493667, "prec": "おおよそ確定", "err": 204, "move": 144.0}, {"s": "G", "name": "TAISEI GREEN TERRACE", "zone": "国際ゾーン", "lat": 35.488422, "lng": 139.489753, "prec": "区画まで確定", "err": 170, "move": null}, {"s": "H", "name": "ワールドプラザ", "zone": "国際ゾーン", "lat": 35.488301, "lng": 139.490548, "prec": "おおよそ確定", "err": 157, "move": 96.7}, {"s": "I", "name": "グローバルコモンズ", "zone": "国際ゾーン", "lat": 35.486493, "lng": 139.490493, "prec": "おおよそ確定", "err": 141, "move": 80.9}], "outer": [[35.48465, 139.48318], [35.48463, 139.48403], [35.48436, 139.4847], [35.4843, 139.48644], [35.48401, 139.49106], [35.48323, 139.49106], [35.48269, 139.49062], [35.48082, 139.49074], [35.48024, 139.49125], [35.48054, 139.49343], [35.4808, 139.49503], [35.48088, 139.49606], [35.48169, 139.49735], [35.48289, 139.49807], [35.48395, 139.49786], [35.48453, 139.49769], [35.48319, 139.49593], [35.48467, 139.49352], [35.48562, 139.49353], [35.48563, 139.49507], [35.48587, 139.49515], [35.48607, 139.49492], [35.48684, 139.49401], [35.48735, 139.49337], [35.48791, 139.49279], [35.48837, 139.49242], [35.48959, 139.49182], [35.48946, 139.49169], [35.48929, 139.49088], [35.48925, 139.48541], [35.48887, 139.48482], [35.48614, 139.48318]]};
@@ -7506,7 +7682,7 @@ DATA.marks.forEach(function(m){
           });
         });
       })();
-      diagram.append(zoom, viewport);
+      diagram.append(toolbar, viewport);
     } else if (!mapNumbers) venueMap.bands.forEach(function (band) {
       var row = el("div", "venue-band");
       var tiles = el("div", "venue-zones");
@@ -7678,6 +7854,11 @@ DATA.marks.forEach(function(m){
         if (selected) button.setAttribute("aria-current", "true");
         else button.removeAttribute("aria-current");
       });
+      var selection = mapContainer.querySelector(".venue-map-selection");
+      var marker = selectedLandmark ? selectedLandmark.dataset.mapLandmark : selectedPin?.dataset.mapNumber;
+      var selectedName = selectedLandmark ? selectedLandmark.dataset.mapLandmarkName : name;
+      if (selection) selection.textContent = selectedName ?
+        [marker, selectedName].filter(Boolean).join(" · ") : "ピンを選択すると名称を表示";
       if (selectedPin && trigger && mapDirectory.contains(trigger)) {
         selectedPin.scrollIntoView({ block: "nearest", inline: "nearest" });
         selectedPin.focus({ preventScroll: true });
