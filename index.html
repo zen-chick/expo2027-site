@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Fkxin1fykPssfAMkl+sVNVJNcpHEXu/BmkkkOuVZ2Fw=' 'sha256-3mQrNtOLDWUNWj/eQm1g18owYDzrfgBpSYT+8iQYa30='; style-src 'sha256-yUwTXBmyOoKtUV4wGBXv3ryy7HvWfM6Mqq8j5sDD51I='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Fkxin1fykPssfAMkl+sVNVJNcpHEXu/BmkkkOuVZ2Fw=' 'sha256-dFk6AS7slAF/wLLh81kBhVglLcO60VXZoWDNojXRyf0='; style-src 'sha256-yUwTXBmyOoKtUV4wGBXv3ryy7HvWfM6Mqq8j5sDD51I='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -6058,7 +6058,7 @@ window.EXPO_DATA = {
         } else if (data.sections.watchboard?.relatedTabs?.[section.id]) {
           var related = data.sections.watchboard.relatedTabs[section.id];
           container.replaceChildren(overviewFactList(related.entries.map(function (entry) {
-            return [entry.title, entry.note, sourceLink(entry.source_url, entry.source_label)];
+            return [sourceLink(entry.source_url, entry.title, entry.source_label) || entry.title, entry.note];
           })));
         } else {
           var selectEntry = renderSection(container, section.id, data.sections, function (entry) {
