@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Fkxin1fykPssfAMkl+sVNVJNcpHEXu/BmkkkOuVZ2Fw=' 'sha256-sLVt7peMsQCqerQ6/AFzH8RXxjos4DHOTBOvb1R8twY='; style-src 'sha256-yUwTXBmyOoKtUV4wGBXv3ryy7HvWfM6Mqq8j5sDD51I='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Fkxin1fykPssfAMkl+sVNVJNcpHEXu/BmkkkOuVZ2Fw=' 'sha256-3mQrNtOLDWUNWj/eQm1g18owYDzrfgBpSYT+8iQYa30='; style-src 'sha256-yUwTXBmyOoKtUV4wGBXv3ryy7HvWfM6Mqq8j5sDD51I='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -6270,8 +6270,8 @@ window.EXPO_DATA = {
         formatBadge.append(icon("document"), formatLabel);
         title.appendChild(formatBadge);
       }
-      if (facility || social || (watchboardMode && entry.kind === "NEWS")) title.appendChild(sourceLink(entry.source_url, entry.title));
-      else title.append(entry.title);
+      var articleLink = watchboardMode && sourceLink(entry.source_url, entry.title);
+      title.append(articleLink || entry.title);
       row.replaceChildren(date, meta, title);
       item.appendChild(row);
       newsList.appendChild(item);
