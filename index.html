@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FgkqExp8Vdl9H77W5iKH+eELGA6KRC2HgDN/LQXaYGw=' 'sha256-JwLi5Sx6zFLoclVeXpcYGvWIf3+iFjKX5LayzNVfLOA='; style-src 'sha256-meTFz9d13IAEdNDFfyOZar6a3+FE0BgzhnVnNZFKqSk='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FgkqExp8Vdl9H77W5iKH+eELGA6KRC2HgDN/LQXaYGw=' 'sha256-EqVaD+JNYfZyVYH4TEjJoIh9BbnGKMXMbM/FWgigXWA='; style-src 'sha256-rf+iVWllfMtB2CUKde24kXc/yOUdGV5dSMhRlaUTmKI='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -2208,7 +2208,9 @@ body:not(.watchboard) .venue-diagram::before {
   margin-inline: auto;
 }
 @media (max-width: 799px) {
-  .venue-map-layout .venue-coordinate-scroll[data-expanded] { max-block-size: 58dvh; }
+  .venue-map-layout .venue-coordinate-scroll[data-expanded] {
+    max-block-size: min(58dvh, var(--venue-map-fit-height, 58dvh));
+  }
 }
 @media print {
   .venue-map-toolbar { display: none; }
@@ -6975,7 +6977,10 @@ window.EXPO_DATA = {
           var previousHeight = plane.offsetHeight;
           var centerX = level ? (viewport.scrollLeft + viewport.clientWidth / 2) / previousWidth : .5;
           var centerY = level ? (viewport.scrollTop + viewport.clientHeight / 2) / previousHeight : .5;
-          if (!level) fitWidth = previousWidth;
+          if (!level) {
+            fitWidth = previousWidth;
+            viewport.style.setProperty("--venue-map-fit-height", viewport.clientHeight + "px");
+          }
           level = step ? level + step : 0;
           viewport.toggleAttribute("data-expanded", level > 0);
           if (level) {
@@ -6984,6 +6989,7 @@ window.EXPO_DATA = {
               centerY * plane.offsetHeight - viewport.clientHeight / 2);
           } else {
             plane.style.removeProperty("inline-size");
+            viewport.style.removeProperty("--venue-map-fit-height");
             viewport.scrollTo(0, 0);
           }
           zoomOut.disabled = resetZoom.disabled = level === 0;
