@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mHatKxiocEgAoQGTzVMjkR/W73cA2X/wiq/P/CfQ6VE=' 'sha256-KIg/UAEaA+NWK7BJ52lChua+G4UD/WQrjHHaPbDatNc='; style-src 'sha256-8KrIyRIQLFixl44zAJs4vZ8zhFceYyCYuyYOdGhwtPo='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mHatKxiocEgAoQGTzVMjkR/W73cA2X/wiq/P/CfQ6VE=' 'sha256-DS/bunlCN/9J6GuXIOg6hF2hHnjoB8Pe81yxP6uzIW8='; style-src 'sha256-8KrIyRIQLFixl44zAJs4vZ8zhFceYyCYuyYOdGhwtPo='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -6360,7 +6360,7 @@ window.EXPO_DATA = {
   function setupSocialNews(container, posts, emptyMessage, toolbar, facilityOptions) {
     var criteria = facilityOptions ? [newsScopeFilter(facilityOptions, "全投稿")] : [];
     setupNewsSearch(container, "SNS投稿を検索", emptyMessage, criteria, {
-      social: true, toolbar: toolbar, period: newsPeriodFilter(container.id)
+      social: true, toolbar: toolbar, period: newsPeriodFilter(container.id), showKinds: Boolean(facilityOptions)
     })(
       facilityOptions ? posts.map(withNewsScope) : posts
     );
