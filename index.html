@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mHatKxiocEgAoQGTzVMjkR/W73cA2X/wiq/P/CfQ6VE=' 'sha256-fuleS3UPfuXZ+XxYjAaPwa5H1tDIKdLQIklIHVFm39k='; style-src 'sha256-L44W/hgHiOv4uNnYFq/kHKqANyP3wul2nVRBZxu8YEw='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mHatKxiocEgAoQGTzVMjkR/W73cA2X/wiq/P/CfQ6VE=' 'sha256-KIg/UAEaA+NWK7BJ52lChua+G4UD/WQrjHHaPbDatNc='; style-src 'sha256-8KrIyRIQLFixl44zAJs4vZ8zhFceYyCYuyYOdGhwtPo='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -757,6 +757,41 @@ a { color: var(--main); }
   padding: 0;
   border: 0;
 }
+.facility-news-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  border-block-end: 1px solid var(--rule);
+}
+.facility-news-toolbar .news-channel-tabs { margin-block-end: 0; border: 0; }
+.news-reading-tools:not([hidden]) {
+  --news-control-height: 44px;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  inline-size: min(100%, 22rem);
+  min-inline-size: 0;
+  margin-inline-start: auto;
+  padding-block: 3px;
+}
+.news-reading-tools .news-period-menu { inset-inline: 0 auto; }
+.watchboard .news-search-category-bar .news-search-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 8px;
+}
+.watchboard .news-search-category-bar .news-search-options > :is(.news-filters, .news-selects) {
+  display: flex;
+  flex-wrap: wrap;
+  inline-size: auto;
+  min-inline-size: 0;
+}
+.news-search-category-bar .news-select { inline-size: min(100%, 18rem); }
+.news-search-category-bar .news-selects { margin-inline-start: auto; }
 @media screen and (min-height: 480px) {
   #news > .section-content {
     display: flex;
@@ -778,7 +813,7 @@ a { color: var(--main); }
     scrollbar-gutter: stable;
     outline-offset: -2px;
   }
-  :is(#news .news-search-results, #pavilion-detail .facility-news [role="tabpanel"]) .news-columns {
+  :is(#news, #pavilion-detail) .news-search-results .news-columns {
     position: sticky;
     inset-block-start: 0;
     z-index: 1;
@@ -1287,10 +1322,16 @@ a { color: var(--main); }
     flex-direction: column;
     min-block-size: 0;
   }
-  #pavilion-detail :is(.venue-back, .card > h3, .facility-progress, .facility-details, .news-channel-tabs) {
+  #pavilion-detail :is(.venue-back, .card > h3, .facility-progress, .facility-details, .facility-news-toolbar) {
     flex-shrink: 0;
   }
-  #pavilion-detail .facility-news [role="tabpanel"] {
+  #pavilion-detail .facility-news [role="tabpanel"]:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+  }
+  #pavilion-detail .facility-news :is(.news-search, .news-search-status) { flex-shrink: 0; }
+  #pavilion-detail .facility-news .news-search-results {
     min-block-size: 0;
     overflow-y: auto;
     overscroll-behavior-y: contain;
@@ -5288,14 +5329,17 @@ window.EXPO_DATA = {
     if (publicView || articles.length || !viewing.reviewedOnly) {
       var news = el("div", "facility-news");
       if (publicView) {
-        var [headlines, xPanel] = appendNewsTabs(news, "pavilion-news", entry.title + "の新着情報");
-        headlines.tabIndex = 0;
-        renderHeadlines(headlines, prepareHeadlines(articles.filter(function (article) {
+        var tabBar = el("div", "facility-news-toolbar");
+        news.appendChild(tabBar);
+        var [headlines, xPanel, articleTools, postTools] = appendNewsTabs(news, "pavilion-news", entry.title + "の新着情報", tabBar);
+        setupNewsSearch(headlines, "記事を検索", noPavilionNews, [], {
+          toolbar: articleTools, period: newsPeriodFilter(headlines.id, ""), showKinds: false
+        })(articles.filter(function (article) {
           return article.kind !== "X";
-        })), noPavilionNews, { facility: true });
+        }));
         setupSocialNews(xPanel, articles.filter(function (article) {
           return article.kind === "X";
-        }), "この施設のSNS掲載情報なし");
+        }), "この施設のSNS掲載情報なし", postTools);
       } else {
         news.appendChild(el("h4", "facility-subheading", "新着情報"));
         var legacyHeadlines = el("div");
@@ -5938,14 +5982,16 @@ window.EXPO_DATA = {
     updateLayout(wideFilterLayout);
   }
 
-  function setupNewsSearch(container, label, emptyMessage, criteria = [], { social = false } = {}) {
+  function setupNewsSearch(container, label, emptyMessage, criteria = [], { social = false, toolbar, period, showKinds = true } = {}) {
     var publicView = watchboardMode;
+    if (period) criteria = [...criteria, period];
     var icons = social ? socialIcons : newsIcons;
     var itemLabel = social ? "投稿" : "記事";
     var controls = el("div", "news-search");
     if (social) controls.classList.add("news-search-social");
-    controls.setAttribute("role", "search");
-    controls.setAttribute("aria-label", label);
+    var searchRegion = toolbar || controls;
+    searchRegion.setAttribute("role", "search");
+    searchRegion.setAttribute("aria-label", label);
     var searchField = el("div", "news-search-field");
     var query = el("input");
     query.type = "search";
@@ -5972,7 +6018,7 @@ window.EXPO_DATA = {
     filters.setAttribute("aria-label", itemLabel + "の種類");
     var activeKind = "";
     var entries = [];
-    var buttons = ["", ...icons.keys()].map(function (kind) {
+    var buttons = (showKinds ? ["", ...icons.keys()] : []).map(function (kind) {
       var button = el("button", "news-filter");
       button.type = "button";
       if (publicView && kind) button.dataset.newsKind = icons.get(kind);
@@ -5988,29 +6034,38 @@ window.EXPO_DATA = {
     status.setAttribute("role", "status");
     var headlines = el("div", "news-search-results");
     var topLevelNews = publicView && Boolean(container.closest("#news"));
-    if (topLevelNews) {
+    var facilityNews = publicView && Boolean(container.closest(".facility-news"));
+    if (topLevelNews || facilityNews) {
       headlines.tabIndex = 0;
       headlines.setAttribute("role", "region");
       headlines.setAttribute("aria-label", itemLabel + "の一覧");
     }
     var options = el("div", "news-search-options");
-    options.append(filters, searchField);
+    if (showKinds) options.appendChild(filters);
+    if (!toolbar) options.appendChild(searchField);
     if (!publicView) controls.appendChild(el("p", "news-search-label", "フィルター・検索"));
-    if (criteria.length) {
+    var lowerCriteria = toolbar ? criteria.filter(function (criterion) { return criterion !== period; }) : criteria;
+    criteria.forEach(function (criterion) { criterion.input.addEventListener("change", update); });
+    if (lowerCriteria.length) {
       var selects = el("div", "news-selects");
-      criteria.forEach(function (criterion) {
-        selects.appendChild(criterion.field);
-        criterion.input.addEventListener("change", update);
-      });
+      lowerCriteria.forEach(function (criterion) { selects.appendChild(criterion.field); });
       if (publicView) {
         controls.classList.add("news-search-with-filters");
-        options.insertBefore(selects, searchField);
+        options.insertBefore(selects, toolbar ? null : searchField);
       } else {
         controls.appendChild(selects);
       }
     }
-    controls.appendChild(options);
-    container.append(controls, status, headlines);
+    if (toolbar) {
+      toolbar.append(period.field, searchField);
+      controls.classList.add("news-search-category-bar");
+    }
+    if (options.childElementCount) {
+      controls.appendChild(options);
+      container.appendChild(controls);
+    }
+    if (!facilityNews || showKinds) container.appendChild(status);
+    container.appendChild(headlines);
 
     function update() {
       var search = searchableText(query.value);
@@ -6034,7 +6089,7 @@ window.EXPO_DATA = {
       if (status.textContent !== resultCount) status.textContent = resultCount;
       var noResults = (filtering ? "条件に一致する" : "この期間の") + itemLabel + "なし";
       renderHeadlines(headlines, filtered, entries.length ? noResults : emptyMessage, {
-        facility: social, social: social, keepColumns: topLevelNews
+        facility: facilityNews || social, social: social, keepColumns: topLevelNews
       });
     }
 
@@ -6079,12 +6134,11 @@ window.EXPO_DATA = {
     });
   });
 
-  function newsPeriodFilter(id = "news") {
+  function newsPeriodFilter(id = "news", defaultPeriod = "month") {
     var todayDate = todayIso();
     var today = dateValue(todayDate);
-    var defaultPeriod = "month";
     var presets = new Map([
-      ["week", "7日間"], [defaultPeriod, "1か月"], ["quarter", "3か月"],
+      ["week", "7日間"], ["month", "1か月"], ["quarter", "3か月"],
       ["half", "6か月"], ["", "全期間"]
     ]);
     var starts = {
@@ -6232,8 +6286,16 @@ window.EXPO_DATA = {
     tabs.append(articlesTab, postsTab);
     tabContainer.appendChild(tabs);
     container.append(articles, posts);
-    connectTabs(tabs, [articles, posts], id + "-channel", false);
-    return [articles, posts];
+    var tools = watchboardMode ? [el("div", "news-reading-tools news-search-with-filters"),
+      el("div", "news-reading-tools news-search-with-filters")] : [];
+    tabContainer.append(...tools);
+    connectTabs(tabs, [articles, posts], id + "-channel", false, function (index) {
+      tools.forEach(function (group, position) {
+        group.hidden = position !== index;
+        if (group.hidden) group.querySelector(".news-period-select")?.removeAttribute("open");
+      });
+    });
+    return [articles, posts, ...tools];
   }
 
   function setupCombinedNews(container, sections, selectPavilion) {
@@ -6245,9 +6307,7 @@ window.EXPO_DATA = {
     var scopeFilter = newsScopeFilter(facilityOptions, watchboardMode ? "全記事" : "すべての記事");
     var scope = scopeFilter.input;
     var criteria = [scopeFilter];
-    if (watchboardMode) {
-      criteria.push(newsPeriodFilter());
-    } else {
+    if (!watchboardMode) {
       var names = Array.from(new Set(headlines.map(function (article) { return article.publisher; }).filter(Boolean)))
         .sort(function (a, b) { return a.localeCompare(b, "ja"); });
       var [publisherField, publisher] = newsSelect("発信元", [["", "すべての発信元"], ...names.map(function (name) { return [name, name]; })], true);
@@ -6260,9 +6320,11 @@ window.EXPO_DATA = {
       tabContainer.classList.add("news-reference");
       container.appendChild(tabContainer);
     }
-    var [newsPanel, xPanel] = appendNewsTabs(container, "news", "新着情報の表示切り替え", tabContainer);
-    setupSocialNews(xPanel, sections.pavilionXNews || [], "掲載中のSNS投稿なし", facilityOptions);
-    var updateHeadlines = setupNewsSearch(newsPanel, "新着情報を検索", "掲載準備中", criteria);
+    var [newsPanel, xPanel, articleTools, postTools] = appendNewsTabs(container, "news", "新着情報の表示切り替え", tabContainer);
+    setupSocialNews(xPanel, sections.pavilionXNews || [], "掲載中のSNS投稿なし", postTools, facilityOptions);
+    var updateHeadlines = setupNewsSearch(newsPanel, "新着情報を検索", "掲載準備中", criteria, {
+      toolbar: articleTools, period: watchboardMode ? newsPeriodFilter() : undefined
+    });
     updateHeadlines(headlines);
 
     scope.addEventListener("change", function () {
@@ -6295,10 +6357,11 @@ window.EXPO_DATA = {
     } };
   }
 
-  function setupSocialNews(container, posts, emptyMessage, facilityOptions) {
-    var period = newsPeriodFilter(container.id);
-    var criteria = facilityOptions ? [newsScopeFilter(facilityOptions, "全投稿"), period] : [period];
-    setupNewsSearch(container, "SNS投稿を検索", emptyMessage, criteria, { social: true })(
+  function setupSocialNews(container, posts, emptyMessage, toolbar, facilityOptions) {
+    var criteria = facilityOptions ? [newsScopeFilter(facilityOptions, "全投稿")] : [];
+    setupNewsSearch(container, "SNS投稿を検索", emptyMessage, criteria, {
+      social: true, toolbar: toolbar, period: newsPeriodFilter(container.id)
+    })(
       facilityOptions ? posts.map(withNewsScope) : posts
     );
   }
