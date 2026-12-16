@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mHatKxiocEgAoQGTzVMjkR/W73cA2X/wiq/P/CfQ6VE=' 'sha256-RF83k5vE+XuHVJZaPHU4n0jtHhxJaw3SzsKRGNe71Tk='; style-src 'sha256-rDgsfyHr40xlAdPTotqjTmJmZKZeYDewcgVOj22yIzY='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xV7hL9stm/g4hfZBuD9pxMhb1vzdMKK6SUUE1El+2j0=' 'sha256-H38fkqlXvxzPqH3haTnqQ592IfPrWnYbIn86P1N4jbk='; style-src 'sha256-gMfNsqWyGUYjz7Vu13vPNpVA5Xb+SdicHOx+DU4vFFE='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -428,6 +428,11 @@ a { color: var(--main); }
 }
 .watchboard .guide-entry :is(.entry-date, .entry-status) { margin: 0; font-size: 13px; }
 .watchboard .guide-entry .note, .watchboard .survey-row > p { margin: 4px 0 0; }
+.related-expo-panel .overview-fact .source-link {
+  display: flex;
+  width: fit-content;
+  min-height: 32px;
+}
 .overview-facts {
   margin: 0;
   border-top: 1px solid var(--rule);
@@ -1399,7 +1404,7 @@ a { color: var(--main); }
     font-size: clamp(11px, 3.6vw, var(--type-compact));
     white-space: nowrap;
   }
-  .watchboard-navigation .watchboard-tabs a:nth-child(n+5) { grid-column: span 4; }
+  .watchboard-navigation .watchboard-tabs:not(:has(a[href="#expo2025"])) a:nth-child(n+5) { grid-column: span 4; }
   .watchboard-navigation .watchboard-tabs a[href="#watchboard-sources"] { grid-column: 9 / span 2; justify-content: center; }
   .tab-order-toggle { grid-column: 11 / -1; justify-self: end; }
 }
@@ -4379,6 +4384,54 @@ window.EXPO_DATA = {
       }
     ],
     "watchboard": {
+      "relatedTabs": {
+        "blooming": {
+          "label": "Blooming",
+          "entries": [
+            {
+              "title": "Blooming RING Action",
+              "note": "関連イベントなどで配布するリングを身に着け、GREEN×EXPO 2027を応援する参加型企画。",
+              "source_url": "https://expo2027yokohama.or.jp/bloomingring/",
+              "source_label": "企画の公式ページ"
+            },
+            {
+              "title": "対象イベント・配布会場",
+              "note": "対象イベントの日程・会場・配布時間は協会の一覧に掲載。",
+              "source_url": "https://expo2027yokohama.or.jp/event/blooming-ring-action/",
+              "source_label": "公式イベント一覧"
+            }
+          ]
+        },
+        "expo2025": {
+          "label": "EXPO2025",
+          "entries": [
+            {
+              "title": "大阪・関西万博",
+              "note": "2025年4月13日〜10月13日に大阪・夢洲で開催。",
+              "source_url": "https://www.expo2025.or.jp/overview/",
+              "source_label": "大阪・関西万博の公式概要"
+            },
+            {
+              "title": "大屋根リングの木材",
+              "note": "大屋根リングの木材を、横浜の出展施設「KAJIMA TREE」に再利用。",
+              "source_url": "https://www.kajima.co.jp/news/info/20261102.html",
+              "source_label": "鹿島建設の発表"
+            },
+            {
+              "title": "はなめぐり",
+              "note": "大阪・関西万博のウーマンズ パビリオンと、ドバイ万博の日本館の構造材を活用。",
+              "source_url": "https://expo2027yokohama.or.jp/news/detail/001571.html",
+              "source_label": "協会の施設発表"
+            },
+            {
+              "title": "ミャクミャク",
+              "note": "大阪・関西万博の公式キャラクターが、GREEN×EXPO 2027のスペシャルサポーターに就任。",
+              "source_url": "https://www.expo2025.or.jp/news/news-20261203-01/",
+              "source_label": "大阪・関西万博協会の発表"
+            }
+          ]
+        }
+      },
       "ticketPricing": {
         "rates": [
           [
@@ -5094,6 +5147,9 @@ window.EXPO_DATA = {
       ["pavilions", "パビリオン"],
       ["schedule", "スケジュール"],
       ["volunteer-board", "ボランティア"],
+      ...Object.entries(sections.watchboard.relatedTabs || {}).map(function ([id, tab]) {
+        return [id, tab.label];
+      }),
       ["venue-map", "マップ"],
       ["watchboard-sources", "出典"]
     ].forEach(function ([id, label]) {
@@ -5137,6 +5193,16 @@ window.EXPO_DATA = {
     [overviewPanel, schedulePanel, volunteerPanel, document.getElementById("news")].forEach(function (panel) {
       panel.classList.add("independent-panel");
       panel.tabIndex = 0;
+    });
+    Object.entries(sections.watchboard.relatedTabs || {}).forEach(function ([id, tab]) {
+      var panel = el("section", "independent-panel related-expo-panel");
+      panel.id = id;
+      panel.tabIndex = 0;
+      var heading = el("h2", "", tab.label);
+      heading.id = id + "-heading";
+      panel.setAttribute("aria-labelledby", heading.id);
+      panel.append(heading, el("div", "section-content"));
+      mapPanel.before(panel);
     });
 
     var sourcePanel = el("section", "watchboard-sources");
@@ -5803,6 +5869,11 @@ window.EXPO_DATA = {
           renderWatchboardVolunteer(container, data.sections, today);
         } else if (section.id === "news") {
           syncNewsScope = setupCombinedNews(container, data.sections, selectPavilion);
+        } else if (data.sections.watchboard?.relatedTabs?.[section.id]) {
+          var related = data.sections.watchboard.relatedTabs[section.id];
+          container.replaceChildren(overviewFactList(related.entries.map(function (entry) {
+            return [entry.title, entry.note, sourceLink(entry.source_url, entry.source_label)];
+          })));
         } else {
           var selectEntry = renderSection(container, section.id, data.sections, function (entry) {
             if (syncNewsScope) syncNewsScope(entry);
