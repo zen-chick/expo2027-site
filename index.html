@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-y/E9S6OyZ8daGszpACbuNmIxw61gS1CluwlWuKgXG9Y=' 'sha256-aYAiRlMCLRYnYn7eX//tZxPnd8WmGw1NEDnHnAZdz70='; style-src 'sha256-0dJjJhhzuZaFIyEIVXnDgha339zNd+xY6ha84Oga4HA='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FgkqExp8Vdl9H77W5iKH+eELGA6KRC2HgDN/LQXaYGw=' 'sha256-kC+FacQtkERGWkKiAUebGoJQYd5/wBl2iGbHWsIaOAw='; style-src 'sha256-WokbjAL4KmavWY6yeB7aOPH734GZA0WeNwHXGY9Vg7E='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -432,6 +432,16 @@ a { color: var(--main); }
   display: flex;
   width: fit-content;
   min-height: 32px;
+}
+.blooming-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 6px var(--row-inset);
+  background: var(--section-band);
+  border-bottom: 1px solid var(--rule);
 }
 #blooming .watchboard-subheading:not(:first-child) { margin-block-start: 16px; }
 #blooming .overview-fact .source-link { color: var(--text); }
@@ -4420,7 +4430,8 @@ window.EXPO_DATA = {
         "blooming": {
           "eventSource": {
             "source_url": "https://expo2027yokohama.or.jp/event/blooming-ring-action/",
-            "source_label": "Blooming RING Action 公式イベント一覧"
+            "source_label": "Blooming RING Action 公式イベント一覧",
+            "checked": "2026-12-16"
           },
           "events": [
             {
@@ -5769,11 +5780,13 @@ window.EXPO_DATA = {
   }
 
   function renderBloomingSchedule(container, tab, today) {
-    var list = el("div");
-    var upcoming = tab.events.filter(function (entry) { return (entry.endDate || entry.date) >= today; })
-      .sort(function (a, b) { return a.date.localeCompare(b.date); });
-    var past = tab.events.filter(function (entry) { return (entry.endDate || entry.date) < today; })
-      .sort(function (a, b) { return b.date.localeCompare(a.date); });
+    var groups = { active: [], upcoming: [], past: [] };
+    tab.events.forEach(function (entry) {
+      if (entry.date > today) groups.upcoming.push(entry);
+      else if ((entry.endDate || entry.date) >= today) groups.active.push(entry);
+      else groups.past.push(entry);
+    });
+    function byDate(a, b) { return a.date.localeCompare(b.date); }
     function eventRows(entries) {
       return overviewFactList(entries.map(function (entry) {
         var when = el("span");
@@ -5782,14 +5795,24 @@ window.EXPO_DATA = {
         return [when, name || entry.title, el("div", "", entry.venue), el("div", "venue-note", entry.distribution)];
       }));
     }
-    list.append(el("h3", "watchboard-subheading", "今後の開催"),
-      upcoming.length ? eventRows(upcoming) : el("p", "venue-note", "公式一覧で確認できた開催予定なし。"));
-    if (past.length) {
-      list.append(el("h3", "watchboard-subheading", "開催済み"),
-        eventRows(past));
+    var source = el("div", "blooming-source");
+    source.appendChild(sourceLink(tab.eventSource.source_url, tab.eventSource.source_label));
+    if (tab.eventSource.checked) {
+      var checked = el("span", "venue-note");
+      checked.append("確認日 ", dateTime(tab.eventSource.checked));
+      source.appendChild(checked);
     }
-    list.appendChild(sourceLink(tab.eventSource.source_url, tab.eventSource.source_label));
-    container.replaceChildren(list);
+    var schedule = [source];
+    if (groups.active.length) {
+      schedule.push(el("h3", "watchboard-subheading", "開催中"), eventRows(groups.active.sort(byDate)));
+    }
+    schedule.push(el("h3", "watchboard-subheading", "開催予定"), groups.upcoming.length ?
+      eventRows(groups.upcoming.sort(byDate)) : el("p", "venue-note", "公式一覧に今後の開催予定の掲載なし。"));
+    if (groups.past.length) {
+      schedule.push(el("h3", "watchboard-subheading", "開催済み（直近" + groups.past.length + "件）"),
+        eventRows(groups.past.sort(function (a, b) { return byDate(b, a); })));
+    }
+    container.replaceChildren(...schedule);
   }
 
   function ticketPriceTable(pricing, entries) {
