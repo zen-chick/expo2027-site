@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0V9sybY3fDjfLgIximuRohPPHZJHejDavQPYOpotMJE=' 'sha256-D/AqG+mdTHG2eBfPT54sooCIhdOm6bgJqLANCzrOPJw='; style-src 'sha256-Az0neEZRopSaF0adyfruai+sme2tuu4IM++zwbLRWf8='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mHatKxiocEgAoQGTzVMjkR/W73cA2X/wiq/P/CfQ6VE=' 'sha256-fuleS3UPfuXZ+XxYjAaPwa5H1tDIKdLQIklIHVFm39k='; style-src 'sha256-L44W/hgHiOv4uNnYFq/kHKqANyP3wul2nVRBZxu8YEw='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -1564,6 +1564,13 @@ main > section > h2 {
   clip-path: polygon(0 36%, 38% 36%, 100% 8%, 100% 81%, 43% 61%, 59% 100%, 39% 100%, 20% 64%, 0 64%);
 }
 .news-publisher { color: var(--text); }
+:is(.news-publisher, .facility-official-link).source-link {
+  display: inline;
+  min-height: 0;
+  min-width: 0;
+  text-underline-offset: 3px;
+}
+.facility-official-link { color: inherit; }
 .news-scope { flex-basis: 100%; color: var(--sub); }
 .news-headlines li > :is(.source-link, .news-headline-row) {
   display: flex;
@@ -2768,6 +2775,42 @@ window.EXPO_DATA = {
   "openingDate": "2027-03-19",
   "closingDate": "2027-09-26",
   "sections": {
+    "newsPublisherPages": {
+      "ATC": "https://www.ecoplaza.gr.jp/20261218-20/",
+      "Crew": "https://crewinc.io/",
+      "FNNプライムオンライン": "https://www.fnn.jp/",
+      "GREEN×EXPO協会": "https://expo2027yokohama.or.jp/news/",
+      "KTグループ": "https://greenexpo2027ktgroup.jp/",
+      "NTT東日本": "https://www.ntt-east.co.jp/greenexpo2027/",
+      "R.E.port": "https://www.re-port.net/",
+      "TSP太陽": "https://www.tsp-taiyo.co.jp/",
+      "UR都市機構": "https://www.ur-net.go.jp/greenexpo2027/",
+      "bitFlyer Holdings": "https://about.bitflyer.com/ja/news-release",
+      "null⁴": "https://expo2027.digitalnatureandarts.or.jp/",
+      "やさしくなりたい。STUDIO": "https://yasashikunaritai.studio/",
+      "サカタのタネ": "https://corporate.sakataseed.co.jp/greenexpo2027/",
+      "タウンニュース": "https://www.townnews.co.jp/",
+      "ダイイチ": "https://www.un-daiichi.co.jp/news/",
+      "テーマ館「ねっこ」": "https://themedpavilion.expo2027yokohama.or.jp/",
+      "ヨコハマ経済新聞": "https://www.hamakei.com/",
+      "三菱グループ": "https://www.mitsubishi.com/ja/greenexpo2027/",
+      "丸兆": "https://honeyharmonygarden.jp/",
+      "国土交通省": "https://www.mlit.go.jp/toshi/park/news_00001.html",
+      "園芸文化館「いろはにわ」": "https://horticulturalpavilion.expo2027yokohama.or.jp/",
+      "大和ハウス工業": "https://www.daiwahouse.co.jp/greenexpo2027/",
+      "大林組 モリソラミライ": "https://expo2027yokohama.obayashi.co.jp/",
+      "山崎製パン": "https://www.yamazakipan.co.jp/greenexpo2027/",
+      "川崎市": "https://green-for-all-kawasaki.jp/green-expo/",
+      "建設通信新聞": "https://www.kensetsunews.com/",
+      "日本政府苑": "https://expo2027-japan.go.jp/",
+      "東急グループ": "https://tokyugroup-greenexpo2027.jp/",
+      "横浜市": "https://www.city.yokohama.lg.jp/city-info/seisaku/torikumi/engeihaku/",
+      "清水建設": "https://www.shimz.co.jp/special/greenexpo2027/",
+      "相鉄グループ": "https://sotetsu-expo2027.com/",
+      "竹中グループ くるくるく": "https://www.takenaka.co.jp/greenexpo2027/",
+      "竹中工務店": "https://www.takenaka.co.jp/greenexpo2027/",
+      "鹿島建設": "https://www.kajima.co.jp/sp_contents/expo2027yokohama/"
+    },
     "viewing": {
       "reviewedOnly": true,
       "facilities": {
@@ -3626,6 +3669,7 @@ window.EXPO_DATA = {
         "venueArea": "east-gx",
         "note": "大屋根リングの木材を再利用した木造タワー。",
         "source_url": "https://www.kajima.co.jp/news/info/20261102.html",
+        "official_url": "https://www.kajima.co.jp/sp_contents/expo2027yokohama/",
         "progress": [
           {
             "phase": "建設",
@@ -3753,6 +3797,7 @@ window.EXPO_DATA = {
         "venueArea": "kids",
         "note": "清水建設が出展する木造施設。",
         "source_url": "https://www.shimz.co.jp/information/others/20260721.html",
+        "official_url": "https://www.shimz.co.jp/special/greenexpo2027/",
         "progress": [
           {
             "phase": "建設",
@@ -5338,6 +5383,10 @@ window.EXPO_DATA = {
       }
       var heading = el(headingTag);
       var original = publisher && sourceLink(entry.source_url, entry.title);
+      if (watchboardMode && entry.progress) {
+        original = sourceLink(entry.official_url || entry.source_url, entry.title, "施設の公式案内");
+        if (original) original.classList.add("facility-official-link");
+      }
       heading.append(original || entry.title);
       header.appendChild(heading);
       if (entry.status) card.appendChild(el("p", "entry-status", entry.status));
@@ -5836,7 +5885,13 @@ window.EXPO_DATA = {
       }
       var meta = el("span", "news-meta");
       if (entry.kind) meta.appendChild(newsBadge(entry.kind, icons));
-      if (entry.publisher) meta.appendChild(el("span", "news-publisher", entry.publisher));
+      if (entry.publisher) {
+        var publisherLink = watchboardMode && sourceLink(
+          window.EXPO_DATA.sections.newsPublisherPages?.[entry.publisher], entry.publisher, "発信元の案内ページ");
+        var publisher = publisherLink || el("span", "", entry.publisher);
+        publisher.classList.add("news-publisher");
+        meta.appendChild(publisher);
+      }
       if (social && entry.platform) meta.appendChild(el("span", "news-platform", entry.platform));
       if (entry.scopeLabel) meta.appendChild(el("span", "news-scope", entry.scopeLabel));
       var title = el("span", "news-title");
