@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Fkxin1fykPssfAMkl+sVNVJNcpHEXu/BmkkkOuVZ2Fw=' 'sha256-dFk6AS7slAF/wLLh81kBhVglLcO60VXZoWDNojXRyf0='; style-src 'sha256-yUwTXBmyOoKtUV4wGBXv3ryy7HvWfM6Mqq8j5sDD51I='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Fkxin1fykPssfAMkl+sVNVJNcpHEXu/BmkkkOuVZ2Fw=' 'sha256-0ec3FgKb4CdmjxkszkEhBI1oIDJmV4xLfzDwh+16KOc='; style-src 'sha256-ChnoWnSuLVKmlGJ7xJ8/dqRh6GvBpx9GSUDSbGcwWcU='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -90,6 +90,7 @@ a { color: var(--main); }
 .site-labels { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; }
 .site-labels p, #updated { margin: 0; }
 #updated { margin-inline-start: 6px; font-size: 13px; white-space: nowrap; }
+#updated .site-update-time { display: block; text-align: end; line-height: 1.2; }
 .hero-copy { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 16px; }
 .hero-copy h1 { font-size: clamp(24px, 4vw, 42px); margin: 0; line-height: 1.2; }
 .hero-copy h1 a { color: inherit; text-decoration: none; }
@@ -6073,8 +6074,14 @@ window.EXPO_DATA = {
 
     var updated = document.getElementById("updated");
     var updateDate = dateTime(data && data.updated);
-    if (updateDate) updated.replaceChildren("更新：", updateDate);
-    else updated.textContent = "更新：不明";
+    if (updateDate) {
+      updated.replaceChildren("更新：", updateDate);
+      if (["7:00", "19:00"].includes(data.updatedTime)) {
+        var updateTime = el("time", "site-update-time", data.updatedTime);
+        updateTime.dateTime = updateDate.dateTime + "T" + data.updatedTime.padStart(5, "0") + "+09:00";
+        updated.appendChild(updateTime);
+      }
+    } else updated.textContent = "更新：不明";
 
     if (!data) {
       document.getElementById("countdown").textContent = "開幕までの日数を表示できない";
