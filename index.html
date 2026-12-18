@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ELD7nIVRl2RiTojb0jZZBrH8TqoTqInHOTLxVzW3jvI=' 'sha256-09xC5PEfUL2LU3UkgkobrApWLpZkOULV9/p5aX6zs6k='; style-src 'sha256-sZYkJhNW8QxehIDKrS+HjjYS8SPD7mHjXDaS6FfXgBI='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ELD7nIVRl2RiTojb0jZZBrH8TqoTqInHOTLxVzW3jvI=' 'sha256-L+alMyr7FdbVbInt5DuBC9YL8oyl0muFBGXnkKKMcEo='; style-src 'sha256-kuO6Emx9Bq4G+jdpZtJncKeBmEmaTz6o18FtVdciBrU='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -799,8 +799,9 @@ a { color: var(--main); }
 .facility-news-toolbar .news-channel-tabs { margin-block-end: 0; border: 0; }
 .news-reading-tools:not([hidden]) {
   --news-control-height: 44px;
+  position: relative;
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-columns: max-content max-content minmax(0, 1fr);
   align-items: center;
   gap: 6px;
   inline-size: min(100%, 22rem);
@@ -808,7 +809,26 @@ a { color: var(--main); }
   margin-inline-start: auto;
   padding-block: 3px;
 }
-.news-reading-tools .news-period-menu { inset-inline: 0 auto; }
+.news-reading-tools .news-period-select { position: static; }
+.news-reading-tools .news-period-menu { inset-inline: 0 auto; inline-size: min(18rem, 100%); }
+.news-recent-filter {
+  min-inline-size: 44px;
+  min-block-size: var(--news-control-height);
+  padding-inline: 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--accent-amber);
+  font: inherit;
+  font-size: var(--type-label);
+  font-weight: 700;
+  cursor: pointer;
+}
+.news-recent-filter:is(:hover, [aria-pressed="true"]) {
+  border-color: var(--accent-amber);
+  background: color-mix(in srgb, var(--accent-amber) 14%, var(--surface));
+}
+.news-recent-filter[aria-pressed="true"] { box-shadow: inset 0 -2px var(--accent-amber); }
 .watchboard .news-search-category-bar .news-search-options {
   display: flex;
   flex-wrap: wrap;
@@ -6254,8 +6274,12 @@ window.EXPO_DATA = {
     }).sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); });
   }
 
+  function isRecentNewsDate(day, today) {
+    return day <= today && today - day <= 3 * DAY_MS;
+  }
+
   function recentDateBadge(day, today) {
-    if (!(day <= today && today - day <= 3 * DAY_MS)) return null;
+    if (!isRecentNewsDate(day, today)) return null;
     var badge = el("span", "news-new-badge", "NEW");
     badge.title = "表示日から3日以内";
     return badge;
@@ -6415,8 +6439,18 @@ window.EXPO_DATA = {
         controls.appendChild(selects);
       }
     }
+    var newOnly = false;
+    var newFilter;
     if (toolbar) {
-      toolbar.append(period.field, searchField);
+      newFilter = el("button", "news-recent-filter", "NEW");
+      newFilter.type = "button";
+      newFilter.title = "3日以内の" + itemLabel + "に絞り込む";
+      newFilter.setAttribute("aria-label", newFilter.title);
+      newFilter.addEventListener("click", function () {
+        newOnly = !newOnly;
+        update();
+      });
+      toolbar.append(newFilter, period.field, searchField);
       controls.classList.add("news-search-category-bar");
     }
     if (options.childElementCount) {
@@ -6429,13 +6463,16 @@ window.EXPO_DATA = {
     function update() {
       var search = searchableText(query.value);
       var words = search ? search.split(/\s+/u) : [];
+      var today = newOnly ? dateValue(todayIso()) : null;
       var filtered = entries.filter(function (entry) {
         var content = searchableText([entry.title, entry.publisher, entry.scopeLabel, entry.platform, ...articleFacilities(entry)].join(" "));
         return (!activeKind || entry.kind === activeKind) &&
+          (!newOnly || isRecentNewsDate(dateValue(entry.date), today)) &&
           criteria.every(function (criterion) { return !criterion.input.value || criterion.matches(entry); }) &&
           words.every(function (word) { return content.includes(word); });
       });
-      var filtering = Boolean(activeKind || search || criteria.some(function (criterion) {
+      newFilter?.setAttribute("aria-pressed", String(newOnly));
+      var filtering = Boolean(activeKind || newOnly || search || criteria.some(function (criterion) {
         return criterion.input.value !== (criterion.defaultValue || "");
       }));
       clear.hidden = !filtering;
@@ -6458,6 +6495,7 @@ window.EXPO_DATA = {
     query.addEventListener("compositionend", update);
     clear.addEventListener("click", function () {
       activeKind = "";
+      newOnly = false;
       query.value = "";
       criteria.forEach(function (criterion) {
         if (criterion.reset) criterion.reset();
