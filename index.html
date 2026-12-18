@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ELD7nIVRl2RiTojb0jZZBrH8TqoTqInHOTLxVzW3jvI=' 'sha256-cdUCebW6mrUUbQ3qGqSPA9MmhDXsuwqSiqqLILtRbP4='; style-src 'sha256-zfLCu2cGrcY2DvGYbh+ngquNghDm/934ecz9aG7LeXM='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ELD7nIVRl2RiTojb0jZZBrH8TqoTqInHOTLxVzW3jvI=' 'sha256-qrEd9MqtpyaWq6w2LEwI5r3VIcai4ZHyeQUxqgUAJDU='; style-src 'sha256-ba2oekTMmgqUebdZTcx4MNDwwEODh15UXnOFq4IWxeY='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -2214,9 +2214,24 @@ body:not(.watchboard) .venue-diagram::before {
 .venue-map-controls {
   display: flex;
   align-items: center;
-  flex: 0 0 clamp(6.75rem, 36%, 11rem);
+  flex: 0 0 clamp(12.5rem, 47%, 15rem);
   gap: .4rem;
 }
+.venue-map-zoom-button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: .25rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.venue-map-zoom-button:enabled:hover { background: var(--active); }
+.venue-map-zoom-button:disabled { opacity: .5; cursor: default; }
 .venue-map-zoom {
   flex: 1;
   min-inline-size: 0;
@@ -7125,13 +7140,29 @@ window.EXPO_DATA = {
       zoom.setAttribute("aria-label", "地図の拡大率");
       var zoomValue = el("span", "venue-map-zoom-value");
       zoomValue.setAttribute("aria-hidden", "true");
+      var zoomOut = zoomStepButton("−", "地図を縮小", -1);
+      var zoomIn = zoomStepButton("+", "地図を拡大", 1);
       var scale = 1;
       var fitWidth;
       updateZoomLabel();
-      zoomControls.append(zoom, zoomValue);
+      zoomControls.append(zoomOut, zoom, zoomIn, zoomValue);
       toolbar.append(selection, zoomControls);
 
+      function zoomStepButton(symbol, label, direction) {
+        var button = el("button", "venue-map-zoom-button", symbol);
+        button.type = "button";
+        button.setAttribute("aria-label", label);
+        button.addEventListener("click", function () {
+          if (direction < 0) zoom.stepDown();
+          else zoom.stepUp();
+          zoom.dispatchEvent(new Event("input"));
+        });
+        return button;
+      }
+
       function updateZoomLabel() {
+        zoomOut.disabled = zoom.value === zoom.min;
+        zoomIn.disabled = zoom.value === zoom.max;
         var label = zoom.value + "%";
         zoomValue.textContent = label;
         zoom.setAttribute("aria-valuetext", zoom.value === zoom.min ? "全体表示 " + label : label);
