@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ELD7nIVRl2RiTojb0jZZBrH8TqoTqInHOTLxVzW3jvI=' 'sha256-qvtLlYk6SeOm2Ah78sKfY9EvjATN+BiUp6OBqg6UrK0='; style-src 'sha256-EVRJHVx/TMuy//FILCHpaAPhJVLs19VxuWMdySKqvfk='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ELD7nIVRl2RiTojb0jZZBrH8TqoTqInHOTLxVzW3jvI=' 'sha256-RJHxX8sZ6bpHg6iWp1LouD6IE6kLKpEYuLH238QFL2g='; style-src 'sha256-EVRJHVx/TMuy//FILCHpaAPhJVLs19VxuWMdySKqvfk='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -6324,12 +6324,14 @@ window.EXPO_DATA = {
     return articles.flatMap(function (article) {
       if (dateValue(article.date) > today) return [];
       var url = safeUrl(article.source_url);
-      if (!url) return [];
       if (social) {
-        var socialKind = article.socialKind === "現地レポート" ? "その他" : article.socialKind;
-        return [{ ...article, source_url: url, kind: socialIcons.has(socialKind) ? socialKind : "",
-          platform: article.platform || (article.kind === "X" ? "X" : "") }];
+        if (article.aggregate === true) {
+          return [{ ...article, source_url: "", kind: "その他", publisher: "SNS集計", platform: "" }];
+        }
+        if (article.officialRelease !== true || article.socialKind !== "公式" || !url) return [];
+        return [{ ...article, source_url: url, kind: "公式", platform: article.platform || "X" }];
       }
+      if (!url) return [];
       var host = new URL(url).hostname;
       var kind = article.kind === "X" ? "X" : host === "prtimes.jp" || host === "www.prtimes.jp" ? "PR TIMES" :
         article.kind === "NEWS" ? "NEWS" : "公式";
@@ -6352,8 +6354,8 @@ window.EXPO_DATA = {
     if (!entries.length && !facility && !keepColumns) return showEmpty(container, emptyMessage);
     var columns = el("div", "news-columns");
     columns.setAttribute("aria-hidden", "true");
-    columns.append(el("span", "", social ? "投稿日" : "公開日"), el("span", "", "区分・発信元"),
-      el("span", "", social ? "投稿の要点" : "見出し"));
+    columns.append(el("span", "", "公開日"), el("span", "", "区分・発信元"),
+      el("span", "", social ? "発表・集計の要点" : "見出し"));
     if (!entries.length) {
       container.replaceChildren(columns, el("p", "news-empty", emptyMessage));
       return;
@@ -6364,7 +6366,7 @@ window.EXPO_DATA = {
     var recentFrom = today - NEAR_DAYS * DAY_MS;
     var icons = social ? socialIcons : newsIcons;
     entries.forEach(function (entry) {
-      var row = watchboardMode ? el("div", "news-headline-row") : sourceLink(entry.source_url, entry.title);
+      var row = watchboardMode || !entry.source_url ? el("div", "news-headline-row") : sourceLink(entry.source_url, entry.title);
       if (watchboardMode && icons.has(entry.kind)) row.dataset.newsKind = icons.get(entry.kind);
       var item = el("li");
       var date = el("span", "news-date");
@@ -6379,7 +6381,7 @@ window.EXPO_DATA = {
       var meta = el("span", "news-meta");
       if (entry.kind) meta.appendChild(newsBadge(entry.kind, icons));
       if (entry.publisher) {
-        var publisherLink = watchboardMode && sourceLink(
+        var publisherLink = watchboardMode && !entry.aggregate && sourceLink(
           window.EXPO_DATA.sections.newsPublisherPages?.[entry.publisher], entry.publisher, "発信元の案内ページ");
         var publisher = publisherLink || el("span", "", entry.publisher);
         publisher.classList.add("news-publisher");
@@ -6400,6 +6402,12 @@ window.EXPO_DATA = {
       }
       var articleLink = watchboardMode && sourceLink(entry.source_url, entry.title);
       title.append(articleLink || entry.title);
+      if (social && entry.aggregate) {
+        var period = dateRange(entry.periodStart, entry.periodEnd);
+        title.appendChild(el("small", "news-scope", period.map(function (part) {
+          return part.textContent || part;
+        }).join("") + "・" + entry.postCount + "件"));
+      }
       row.replaceChildren(date, meta, title);
       item.appendChild(row);
       newsList.appendChild(item);
