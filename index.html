@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ELD7nIVRl2RiTojb0jZZBrH8TqoTqInHOTLxVzW3jvI=' 'sha256-L+alMyr7FdbVbInt5DuBC9YL8oyl0muFBGXnkKKMcEo='; style-src 'sha256-kuO6Emx9Bq4G+jdpZtJncKeBmEmaTz6o18FtVdciBrU='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ELD7nIVRl2RiTojb0jZZBrH8TqoTqInHOTLxVzW3jvI=' 'sha256-JHblqyOfZY0ForvRriBUMn8K2RP/ANPHdiwgcajFCMc='; style-src 'sha256-kuO6Emx9Bq4G+jdpZtJncKeBmEmaTz6o18FtVdciBrU='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -5321,6 +5321,7 @@ window.EXPO_DATA = {
     [viewingUnpublished, ["未発表", "calendarPending"]]
   ]);
   var watchboardMode = false;
+  var pavilionNewsPeriod = {};
 
   function setupWatchboard(sections) {
     document.body.classList.add("watchboard");
@@ -5651,13 +5652,13 @@ window.EXPO_DATA = {
         news.appendChild(tabBar);
         var [headlines, xPanel, articleTools, postTools] = appendNewsTabs(news, "pavilion-news", entry.title + "の新着情報", tabBar);
         setupNewsSearch(headlines, "記事を検索", noPavilionNews, [], {
-          toolbar: articleTools, period: newsPeriodFilter(headlines.id), showKinds: false
+          toolbar: articleTools, period: newsPeriodFilter(headlines.id, pavilionNewsPeriod, news), showKinds: false
         })(articles.filter(function (article) {
           return article.kind !== "X";
         }));
         setupSocialNews(xPanel, articles.filter(function (article) {
           return article.kind === "X";
-        }), "この施設のSNS掲載情報なし", postTools);
+        }), "この施設のSNS掲載情報なし", postTools, undefined, news);
       } else {
         news.appendChild(el("h4", "facility-subheading", "新着情報"));
         var legacyHeadlines = el("div");
@@ -6439,7 +6440,7 @@ window.EXPO_DATA = {
         controls.appendChild(selects);
       }
     }
-    var newOnly = false;
+    var newOnly = Boolean(toolbar);
     var newFilter;
     if (toolbar) {
       newFilter = el("button", "news-recent-filter", "NEW");
@@ -6531,7 +6532,7 @@ window.EXPO_DATA = {
     });
   });
 
-  function newsPeriodFilter(id = "news") {
+  function newsPeriodFilter(id = "news", state = {}, sharedRegion) {
     var todayDate = todayIso();
     var today = dateValue(todayDate);
     var defaultPeriod = "month";
@@ -6545,7 +6546,6 @@ window.EXPO_DATA = {
       quarter: monthsAgo(3),
       half: monthsAgo(6)
     };
-    var customRange;
     var field = el("details", "news-period-select");
     var toggle = el("summary", "news-period-toggle");
     var selectedLabel = el("span");
@@ -6586,11 +6586,12 @@ window.EXPO_DATA = {
     dateForm.append(startLabel, endLabel, submit);
     menu.append(choices, custom, dateForm);
     field.append(toggle, menu, value);
-    setPeriod(defaultPeriod);
+    renderPeriod(state.key ?? defaultPeriod);
+    sharedRegion?.addEventListener("pavilion-period-change", syncPeriod);
 
     custom.addEventListener("click", function () {
       if (dateForm.hidden) {
-        var range = value.value === "custom" ? customRange : [starts[value.value] ?? starts.month, today];
+        var range = value.value === "custom" ? state.range : [starts[value.value] ?? starts.month, today];
         start.value = new Date(range[0]).toISOString().slice(0, 10);
         end.value = new Date(range[1]).toISOString().slice(0, 10);
         end.setCustomValidity("");
@@ -6607,7 +6608,7 @@ window.EXPO_DATA = {
         end.reportValidity();
         return;
       }
-      customRange = [dateValue(start.value), dateValue(end.value)];
+      state.range = [dateValue(start.value), dateValue(end.value)];
       apply("custom");
     });
     field.addEventListener("keydown", function (event) {
@@ -6622,17 +6623,28 @@ window.EXPO_DATA = {
 
     return { field: field, input: value, defaultValue: defaultPeriod, reset: function () {
       setPeriod(defaultPeriod);
-      close();
     }, matches: function (article) {
       var published = dateValue(article.date);
-      var [from, through] = value.value === "custom" ? customRange : [starts[value.value], today];
+      var [from, through] = value.value === "custom" ? state.range : [starts[value.value], today];
       return published >= from && published <= through;
     } };
 
+    function syncPeriod() {
+      renderPeriod(state.key);
+      close();
+      value.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
     function setPeriod(key) {
+      state.key = key;
+      if (sharedRegion) sharedRegion.dispatchEvent(new Event("pavilion-period-change"));
+      else syncPeriod();
+    }
+
+    function renderPeriod(key) {
       value.value = key;
       var selected = key === "custom"
-        ? customRange.map(function (day) { return japaneseDate.format(day); }).join("〜")
+        ? state.range.map(function (day) { return japaneseDate.format(day); }).join("〜")
         : presets.get(key);
       selectedLabel.textContent = key === "custom" ? "指定期間" : selected;
       toggle.setAttribute("aria-label", "掲載期間 " + selected);
@@ -6652,9 +6664,7 @@ window.EXPO_DATA = {
 
     function apply(key) {
       setPeriod(key);
-      close();
       toggle.focus({ preventScroll: true });
-      value.dispatchEvent(new Event("change", { bubbles: true }));
     }
 
     function monthsAgo(months) {
@@ -6755,10 +6765,12 @@ window.EXPO_DATA = {
     } };
   }
 
-  function setupSocialNews(container, posts, emptyMessage, toolbar, facilityOptions) {
+  function setupSocialNews(container, posts, emptyMessage, toolbar, facilityOptions, sharedRegion) {
     var criteria = facilityOptions ? [newsScopeFilter(facilityOptions, "全投稿")] : [];
     setupNewsSearch(container, "SNS投稿を検索", emptyMessage, criteria, {
-      social: true, toolbar: toolbar, period: newsPeriodFilter(container.id), showKinds: Boolean(facilityOptions)
+      social: true, toolbar: toolbar,
+      period: newsPeriodFilter(container.id, sharedRegion ? pavilionNewsPeriod : undefined, sharedRegion),
+      showKinds: Boolean(facilityOptions)
     })(
       facilityOptions ? posts.map(withNewsScope) : posts
     );
