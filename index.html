@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ELD7nIVRl2RiTojb0jZZBrH8TqoTqInHOTLxVzW3jvI=' 'sha256-0ec3FgKb4CdmjxkszkEhBI1oIDJmV4xLfzDwh+16KOc='; style-src 'sha256-ChnoWnSuLVKmlGJ7xJ8/dqRh6GvBpx9GSUDSbGcwWcU='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ELD7nIVRl2RiTojb0jZZBrH8TqoTqInHOTLxVzW3jvI=' 'sha256-09xC5PEfUL2LU3UkgkobrApWLpZkOULV9/p5aX6zs6k='; style-src 'sha256-uG1USwzDcnO2XlJNsAsCg39e6FFO78DbL8k7QpjRjk8='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -435,17 +435,6 @@ a { color: var(--main); }
   width: fit-content;
   min-height: 32px;
 }
-.blooming-source {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 16px;
-  padding: 6px var(--row-inset);
-  background: var(--section-band);
-  border-bottom: 1px solid var(--rule);
-}
-#blooming .blooming-source { margin-block-end: 8px; }
 #blooming .survey-subject .source-link { color: inherit; }
 .overview-facts {
   margin: 0;
@@ -5868,13 +5857,6 @@ window.EXPO_DATA = {
   }
 
   function renderBloomingSchedule(container, tab, sources, today) {
-    var source = el("div", "blooming-source");
-    source.appendChild(sourceLink(tab.eventSource.source_url, tab.eventSource.source_label));
-    if (tab.eventSource.checked) {
-      var checked = el("span", "venue-note");
-      checked.append("確認日 ", dateTime(tab.eventSource.checked));
-      source.appendChild(checked);
-    }
     var dates = el("div", "watchboard-schedule");
     var records = tab.events.map(function (entry) {
       return { ...entry, action: "開催", endState: "日程終了", titleUrl: entry.source_url,
@@ -5884,7 +5866,7 @@ window.EXPO_DATA = {
     if (!dates.querySelector(".survey-list:not(.survey-ended-list)")) {
       dates.prepend(el("p", "venue-note", "公式一覧で確認できた開催予定なし。"));
     }
-    container.replaceChildren(source, dates);
+    container.replaceChildren(dates);
     setupEndedToggle(container);
   }
 
