@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ELD7nIVRl2RiTojb0jZZBrH8TqoTqInHOTLxVzW3jvI=' 'sha256-qrEd9MqtpyaWq6w2LEwI5r3VIcai4ZHyeQUxqgUAJDU='; style-src 'sha256-ba2oekTMmgqUebdZTcx4MNDwwEODh15UXnOFq4IWxeY='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ELD7nIVRl2RiTojb0jZZBrH8TqoTqInHOTLxVzW3jvI=' 'sha256-qvtLlYk6SeOm2Ah78sKfY9EvjATN+BiUp6OBqg6UrK0='; style-src 'sha256-EVRJHVx/TMuy//FILCHpaAPhJVLs19VxuWMdySKqvfk='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -2876,7 +2876,6 @@ button.retry {
 }
 .venue-new-map { display: block; inline-size: 100%; block-size: auto; }
 .venue-new-map #bg { fill: var(--bg); }
-.venue-new-map :is(#paths, #entrance-gap) { fill: var(--section-band); }
 .venue-new-map text { font-family: inherit; }
 .venue-new-map .zlabel, .venue-new-map .glabel {
   fill: var(--text);
@@ -7481,6 +7480,11 @@ var outerD=frameContourD(true);
    表示チェックでは「外周の枠」として単独でも形を確認できる
    （単独表示では入口の抜きも消え、枠が途切れなく見える） */
 var innerD=frameContourD(false);
+el("path",{d:innerD,fill:PAPER,id:"venue-interior"},LY.bg);
+var boundary=el("clipPath",{id:"venue-boundary-clip"},el("defs",{},svg));
+el("path",{d:outerD},boundary);
+LY.paths.setAttribute("clip-path","url(#venue-boundary-clip)");
+LY.entrance.setAttribute("clip-path","url(#venue-boundary-clip)");
 el("path",{d:outerD+" "+innerD,fill:DEEP,stroke:"none",
   "fill-rule":"evenodd",id:"outer-frame"},LY.outerline);
 
