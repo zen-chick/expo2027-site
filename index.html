@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'sha256-iIDZdEzWHtTzMV/q4IFnWwJatYlg/1ebrwQnAIDxpKk=' 'sha256-/ig+UYdQWeJBSrdMOakSW1W1W9U8yqmGGAdGnhsxggE='; style-src 'sha256-QnK5RsOVdHRco904LSD88JI1pYBw6fZrss1FHsCh4vA='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'sha256-VdBk3+QZMJhMeGVqwAsCnWVHzbX5uVHenE5orTDvXSE=' 'sha256-i+JW7WYKSo8qaXikv9uIfhnHxs6bWN0OfnmBmU7fkVY='; style-src 'sha256-+zqwMVwPW9/Sf2XHvSDSmCawdhu/ZPZEcdRr2HspEvM='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
 :root {
   color-scheme: light dark;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   --type-body: 0.9375rem;
   --type-compact: 0.875rem;
   --type-meta: 0.8125rem;
@@ -437,6 +439,10 @@ a { color: var(--main); }
   }
   .watchboard :is(.page-content, .independent-panel):focus-visible { outline-offset: -2px; }
 }
+@media (max-width: 599px) {
+  .watchboard .page-content,
+  .watchboard main > .independent-panel { scrollbar-gutter: auto; }
+}
 .watchboard :is(.venue-heading, .news-columns) {
   margin: 0;
   padding: 6px var(--row-inset);
@@ -466,6 +472,19 @@ a { color: var(--main); }
   width: fit-content;
   min-height: 32px;
 }
+.expo-legacy-group .overview-fact .source-link {
+  display: inline;
+  width: auto;
+  min-height: 0;
+}
+.expo-legacy-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin-block-start: 4px;
+  font-size: var(--type-meta);
+}
+.expo-legacy-links a { display: inline-flex; align-items: center; min-block-size: 32px; }
 #blooming .survey-subject .source-link { color: inherit; }
 .overview-facts {
   margin: 0;
@@ -814,7 +833,10 @@ a { color: var(--main); }
   gap: 0 12px;
   padding-block-end: 0;
 }
-.news-reference .schedule-legend { flex: 1 1 max-content; }
+.news-reference .schedule-legend { flex: 1 1 max-content; min-inline-size: 0; }
+@media (max-width: 599px) {
+  .news-reference .schedule-legend { flex-basis: 100%; }
+}
 .news-reference .news-channel-tabs {
   margin: 0 0 0 auto;
   padding: 0;
@@ -966,7 +988,7 @@ a { color: var(--main); }
 .watchboard .news-search-with-filters input::-webkit-search-cancel-button {
   appearance: none;
 }
-@media (min-width: 800px) and (pointer: fine) {
+@media (min-width: 800px) {
   .watchboard .news-search-with-filters {
     --news-toolbar-padding: 3px;
     --news-control-height: calc(var(--toolbar-height) - 2 * var(--news-toolbar-padding) - 2px);
@@ -1024,7 +1046,7 @@ a { color: var(--main); }
   gap: 6px;
 }
 .news-period-options { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.news-period-menu :is(button, input[type="date"]) {
+.news-period-menu :is(button, .news-period-dates input) {
   min-inline-size: 0;
   min-block-size: 44px;
   padding-inline: 6px;
@@ -1049,6 +1071,7 @@ a { color: var(--main); }
 .news-period-custom { inline-size: 100%; margin-block-start: 6px; }
 .news-period-dates { margin-block-start: 8px; }
 .news-period-dates label { display: grid; gap: 3px; min-inline-size: 0; font-size: var(--type-meta); }
+.news-period-dates input { inline-size: 100%; appearance: none; font-variant-numeric: tabular-nums; }
 .news-period-dates button { grid-column: 1 / -1; }
 @media (max-width: 360px) {
   .news-period-dates:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
@@ -1658,16 +1681,32 @@ main > section > h2 {
   .news-selects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .news-select {
+  position: relative;
   display: grid;
   min-width: 0;
   gap: 4px;
   font-size: 14px;
 }
+.news-select::after {
+  position: absolute;
+  inset-inline-end: 11px;
+  inset-block-end: calc((var(--news-control-height, 44px) - 7px) / 2 + 2px);
+  width: 7px;
+  height: 7px;
+  border-inline-end: 1px solid currentColor;
+  border-block-end: 1px solid currentColor;
+  content: "";
+  pointer-events: none;
+  transform: rotate(45deg);
+}
 .news-select select {
+  appearance: none;
   width: 100%;
   min-width: 0;
-  min-height: 44px;
-  padding: 4px 8px;
+  block-size: var(--news-control-height, 44px);
+  min-height: 0;
+  padding: 4px 25px 4px 8px;
+  text-overflow: ellipsis;
   color: var(--text);
   background: var(--surface);
   border: 1px solid var(--border);
@@ -4729,30 +4768,175 @@ window.EXPO_DATA = {
         },
         "expo-legacy": {
           "label": "EXPOlegacy",
-          "entries": [
+          "groups": [
             {
-              "title": "大阪・関西万博",
-              "note": "2025年4月13日〜10月13日に大阪・夢洲で開催。",
-              "source_url": "https://www.expo2025.or.jp/overview/",
-              "source_label": "大阪・関西万博の公式概要"
+              "title": "GREEN×EXPO 2027への継承",
+              "entries": [
+                {
+                  "title": "大屋根リング → KAJIMA TREE",
+                  "note": "大阪・関西万博の木材を補修・加工し、横浜の木造タワーの構造材に活用。",
+                  "source_url": "https://www.kajima.co.jp/sp_contents/expo2027yokohama/features/articles02/",
+                  "source_label": "鹿島建設 大屋根リングの再利用",
+                  "links": [
+                    [
+                      "map-place-pavilion-14",
+                      "KAJIMA TREEの位置"
+                    ],
+                    [
+                      "news",
+                      "新着情報"
+                    ]
+                  ]
+                },
+                {
+                  "title": "大屋根リング → かながわ館・シミズ 森のまち",
+                  "note": "かながわ館の屋外庭園では花壇やデッキに活用。シミズ 森のまちもリング材を再利用予定。",
+                  "source_url": "https://bie-bureauinternationaldesexpos.bie-paris.org/site/en/latest/blog/entry/five-components-of-expo-2025-osaka-kansai-that-will-make-an-appearance-at-horticultural-expo-2027-yokohama",
+                  "source_label": "BIE 大阪・関西万博から横浜へ引き継がれる5つの事例",
+                  "links": [
+                    [
+                      "map-place-pavilion-24",
+                      "かながわ館の位置"
+                    ],
+                    [
+                      "map-place-pavilion-19",
+                      "シミズ 森のまちの位置"
+                    ]
+                  ]
+                },
+                {
+                  "title": "ドバイ万博日本館・ウーマンズ パビリオン → はなめぐり",
+                  "note": "ドバイ万博日本館と大阪・関西万博ウーマンズ パビリオンで使われた構造材を、横浜の屋内出展施設に再利用。",
+                  "source_url": "https://expo2027yokohama.or.jp/news/detail/001571.html",
+                  "source_label": "GREEN×EXPO協会 屋内出展施設の発表",
+                  "links": [
+                    [
+                      "map-place-pavilion-03",
+                      "はなめぐりの位置"
+                    ]
+                  ]
+                },
+                {
+                  "title": "アイルランド館・UTAGE → メインゲート・会場内レストラン",
+                  "note": "アイルランド館の木製外装材をメインゲートとレストランに再利用予定。レストランにはUTAGEの天井に使われた構造部材も活用。",
+                  "source_url": "https://bie-bureauinternationaldesexpos.bie-paris.org/site/en/latest/blog/entry/five-components-of-expo-2025-osaka-kansai-that-will-make-an-appearance-at-horticultural-expo-2027-yokohama",
+                  "source_label": "BIE 大阪・関西万博から横浜へ引き継がれる5つの事例",
+                  "links": [
+                    [
+                      "map-place-main-gate",
+                      "メインゲートの位置"
+                    ]
+                  ]
+                },
+                {
+                  "title": "イタリア館の屋上庭園 → 横浜のイタリア館",
+                  "note": "大阪・関西万博の屋上庭園を再構成して再利用。横浜のイタリア館は農と食ビレッジ6A区画。",
+                  "source_url": "https://italy-greenexpo2027yokohama.jp/italy-at-green-expo/",
+                  "source_label": "イタリア館 公式施設案内"
+                },
+                {
+                  "title": "ノモの国 → やさしくなりたい。STUDIO",
+                  "note": "大阪・関西万博のパナソニックグループパビリオン「ノモの国」を、東邦レオの横浜出展に再利用。",
+                  "source_url": "https://expo2027yokohama.or.jp/learn-enjoy/village-theme",
+                  "source_label": "GREEN×EXPO協会 Village出展案内",
+                  "links": [
+                    [
+                      "map-place-pavilion-16",
+                      "STUDIOの位置"
+                    ],
+                    [
+                      "pavilions",
+                      "パビリオン一覧"
+                    ]
+                  ]
+                },
+                {
+                  "title": "null² → null⁴",
+                  "note": "大阪・関西万博の展示体験とコンセプトを継承。横浜では里山ビレッジに出展。",
+                  "source_url": "https://expo2027yokohama.or.jp/assets/docs/news/07_dai42kairijikaisiryouissiki.pdf#page=39",
+                  "source_label": "GREEN×EXPO協会 第42回理事会資料（PDF）",
+                  "links": [
+                    [
+                      "map-place-pavilion-05",
+                      "null⁴の位置"
+                    ]
+                  ]
+                },
+                {
+                  "title": "ミャクミャク → スペシャルサポーター",
+                  "note": "大阪・関西万博の公式キャラクターが、GREEN×EXPO 2027のスペシャルサポーターに就任。",
+                  "source_url": "https://www.expo2025.or.jp/news/news-20261203-01/",
+                  "source_label": "大阪・関西万博協会の発表",
+                  "links": [
+                    [
+                      "schedule",
+                      "花博のスケジュール"
+                    ]
+                  ]
+                },
+                {
+                  "title": "未来につなぐ万博展 → Blooming RING Action",
+                  "note": "大阪・関西万博の巡回展で横浜花博を紹介。福岡・札幌・仙台で応援企画を実施し、PRブースではボランティア募集も案内。",
+                  "source_url": "https://prtimes.jp/main/html/rd/p/000000072.000097656.html",
+                  "source_label": "GREEN×EXPO協会 メモリアルキャラバン出展発表",
+                  "links": [
+                    [
+                      "blooming",
+                      "Bloomingの開催案内"
+                    ],
+                    [
+                      "volunteer-board",
+                      "ボランティア案内"
+                    ]
+                  ]
+                }
+              ]
             },
             {
-              "title": "大屋根リングの木材",
-              "note": "大屋根リングの木材を、横浜の出展施設「KAJIMA TREE」に再利用。",
-              "source_url": "https://www.kajima.co.jp/news/info/20261102.html",
-              "source_label": "鹿島建設の発表"
+              "title": "過去の万博と会場跡",
+              "entries": [
+                {
+                  "title": "2025 大阪・関西万博",
+                  "note": "大阪・夢洲で開催。会期は2025年4月13日〜10月13日。",
+                  "source_url": "https://www.expo2025.or.jp/overview/",
+                  "source_label": "大阪・関西万博の公式概要"
+                },
+                {
+                  "title": "2005 愛・地球博 → 愛・地球博記念公園",
+                  "note": "愛知県の長久手会場跡地をモリコロパークとして整備。",
+                  "source_url": "https://aichinow.pref.aichi.jp/spots/detail/27/",
+                  "source_label": "愛知県公式観光サイト 愛・地球博記念公園"
+                },
+                {
+                  "title": "1990 花の万博 → 花博記念公園鶴見緑地",
+                  "note": "大阪・鶴見緑地で開催。跡地の公園には国際庭園の跡地や茶室が残る。",
+                  "source_url": "https://www.tsurumi-ryokuchi.jp/facility/yamanoarea.html",
+                  "source_label": "花博記念公園鶴見緑地 山のエリア",
+                  "links": [
+                    [
+                      "overview",
+                      "GREEN×EXPO 2027の開催概要"
+                    ]
+                  ]
+                },
+                {
+                  "title": "1970 大阪万博 → 万博記念公園",
+                  "note": "太陽の塔を大阪府吹田市の会場跡地に保存。塔の内部展示も再生・公開。",
+                  "source_url": "https://www.expo70-park.jp/cause/expo/tower-of-sun/",
+                  "source_label": "万博記念公園 太陽の塔"
+                }
+              ]
             },
             {
-              "title": "はなめぐり",
-              "note": "大阪・関西万博のウーマンズ パビリオンと、ドバイ万博の日本館の構造材を活用。",
-              "source_url": "https://expo2027yokohama.or.jp/news/detail/001571.html",
-              "source_label": "協会の施設発表"
-            },
-            {
-              "title": "ミャクミャク",
-              "note": "大阪・関西万博の公式キャラクターが、GREEN×EXPO 2027のスペシャルサポーターに就任。",
-              "source_url": "https://www.expo2025.or.jp/news/news-20261203-01/",
-              "source_label": "大阪・関西万博協会の発表"
+              "title": "横浜会場外への再利用",
+              "entries": [
+                {
+                  "title": "大屋根リングの木材 → 石川県珠洲市",
+                  "note": "令和6年能登半島地震の復興公営住宅（仮称・大谷町団地）での活用事業。",
+                  "source_url": "https://www.city.suzu.lg.jp/soshiki/5/23677.html",
+                  "source_label": "珠洲市 復興公営住宅整備事業"
+                }
+              ]
             }
           ]
         }
@@ -6136,6 +6320,27 @@ window.EXPO_DATA = {
     return facts;
   }
 
+  function renderExpoLegacy(container, groups) {
+    container.replaceChildren(...groups.map(function (group) {
+      var section = el("section", "watchboard-guide-group expo-legacy-group");
+      section.appendChild(el("h3", "watchboard-subheading", group.title));
+      section.appendChild(overviewFactList(group.entries.map(function (entry) {
+        var values = [sourceLink(entry.source_url, entry.title, entry.source_label) || entry.title, entry.note];
+        if (entry.links?.length) {
+          var related = el("div", "expo-legacy-links");
+          entry.links.forEach(function ([id, title]) {
+            var link = el("a", "", title);
+            link.href = "#" + id;
+            related.appendChild(link);
+          });
+          values.push(related);
+        }
+        return values;
+      })));
+      return section;
+    }));
+  }
+
   function renderBloomingSchedule(container, tab, sources, today) {
     var dates = el("div", "watchboard-schedule");
     var records = tab.events.map(function (entry) {
@@ -6376,7 +6581,8 @@ window.EXPO_DATA = {
           renderBloomingSchedule(container, data.sections.watchboard.relatedTabs.blooming, data.sections.survey.sources, today);
         } else if (data.sections.watchboard?.relatedTabs?.[section.id]) {
           var related = data.sections.watchboard.relatedTabs[section.id];
-          container.replaceChildren(overviewFactList(related.entries.map(function (entry) {
+          if (related.groups) renderExpoLegacy(container, related.groups);
+          else container.replaceChildren(overviewFactList(related.entries.map(function (entry) {
             return [sourceLink(entry.source_url, entry.title, entry.source_label) || entry.title, entry.note];
           })));
         } else {
@@ -6837,7 +7043,9 @@ window.EXPO_DATA = {
     var start = el("input");
     var end = el("input");
     [start, end].forEach(function (input) {
-      input.type = "date";
+      input.type = "text";
+      input.inputMode = "numeric";
+      input.placeholder = "YYYY-MM-DD";
       input.required = true;
     });
     startLabel.appendChild(start);
@@ -6851,26 +7059,44 @@ window.EXPO_DATA = {
     renderPeriod(state.key ?? defaultPeriod);
     sharedRegion?.addEventListener("pavilion-period-change", syncPeriod);
 
+    function periodDate(input) {
+      var value = input.value.normalize("NFKC").trim().replace(
+        /^(\d{4})[-/]?(\d{2})[-/]?(\d{2})$/, "$1-$2-$3"
+      );
+      var date = dateValue(value);
+      input.setCustomValidity(!Number.isFinite(date) ? "日付は8桁で入力してください（例 20261221）。" :
+        date > today ? "今日以前の日付を入力してください。" : "");
+      return date;
+    }
+
+    function clearDateErrors() {
+      start.setCustomValidity("");
+      end.setCustomValidity("");
+    }
+
     custom.addEventListener("click", function () {
       if (dateForm.hidden) {
         var range = value.value === "custom" ? state.range : [starts[value.value] ?? starts.month, today];
         start.value = new Date(range[0]).toISOString().slice(0, 10);
         end.value = new Date(range[1]).toISOString().slice(0, 10);
-        end.setCustomValidity("");
+        clearDateErrors();
       }
       dateForm.hidden = !dateForm.hidden;
       custom.setAttribute("aria-expanded", String(!dateForm.hidden));
       if (!dateForm.hidden) start.focus();
     });
-    dateForm.addEventListener("input", function () { end.setCustomValidity(""); });
+    dateForm.addEventListener("input", clearDateErrors);
     dateForm.addEventListener("submit", function (event) {
       event.preventDefault();
-      if (end.value < start.value) {
+      var from = periodDate(start);
+      var through = periodDate(end);
+      if (!start.reportValidity() || !end.reportValidity()) return;
+      if (through < from) {
         end.setCustomValidity("終了日は開始日以降の日付を指定してください。");
         end.reportValidity();
         return;
       }
-      state.range = [dateValue(start.value), dateValue(end.value)];
+      state.range = [from, through];
       apply("custom");
     });
     field.addEventListener("keydown", function (event) {
@@ -6900,7 +7126,6 @@ window.EXPO_DATA = {
         quarter: monthsAgo(3),
         half: monthsAgo(6)
       };
-      start.max = end.max = todayDate;
     }
 
     function syncPeriod() {
@@ -8624,6 +8849,23 @@ DATA.marks.forEach(function(m){
     function fromHash() {
       var hash = location.hash.slice(1);
       if (hash === "main") return;
+      var place = watchboardMode && /^map-place-([a-z0-9-]+)$/.exec(hash);
+      if (place) {
+        select("venue-map");
+        var coordinates = window.EXPO_DATA.sections.venueMap.coordinates;
+        var point = [...(coordinates?.facilities || []), ...(coordinates?.landmarks || [])].find(function (entry) {
+          return entry.id === place[1];
+        });
+        var pin = point && [...document.querySelectorAll("#venue-map :is([data-map-facility], [data-map-landmark])")].find(function (entry) {
+          return (entry.dataset.mapFacility || entry.dataset.mapLandmarkName) === point.name;
+        });
+        if (pin) {
+          pin.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+          pin.scrollIntoView({ block: "nearest", inline: "nearest" });
+          pin.focus({ preventScroll: true });
+        }
+        return;
+      }
       if (watchboardMode && hash.startsWith("watchboard-source-")) {
         var row = document.getElementById(hash);
         if (row) {
