@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'sha256-VdBk3+QZMJhMeGVqwAsCnWVHzbX5uVHenE5orTDvXSE=' 'sha256-i+JW7WYKSo8qaXikv9uIfhnHxs6bWN0OfnmBmU7fkVY='; style-src 'sha256-+zqwMVwPW9/Sf2XHvSDSmCawdhu/ZPZEcdRr2HspEvM='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'sha256-VdBk3+QZMJhMeGVqwAsCnWVHzbX5uVHenE5orTDvXSE=' 'sha256-48iaEs0CoMqUQ9CrgZsxCsSyQ60IuwIH5jEXGreO3Js='; style-src 'sha256-iYcvcH2j/0iCtTTcGzAvsr8zNnBZ5MZ+ozfFCoOrCq0='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -94,12 +94,14 @@ a { color: var(--main); }
 #updated { margin-inline-start: 6px; font-size: 13px; white-space: nowrap; }
 .site-updates { display: flex; align-items: center; gap: 4px; position: relative; }
 .news-refresh {
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   flex: none;
-  inline-size: 44px;
+  min-inline-size: 44px;
   block-size: 44px;
-  padding: 0;
+  padding: 0 7px;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: transparent;
@@ -108,7 +110,8 @@ a { color: var(--main); }
 }
 .news-refresh:hover { background: var(--active); }
 .news-refresh[aria-busy="true"] { opacity: .7; cursor: progress; }
-.news-refresh .ui-icon { width: 18px; height: 18px; }
+.news-refresh .ui-icon { flex: none; width: 16px; height: 16px; }
+.news-refresh-label { font-size: .75rem; font-weight: 600; line-height: 1; }
 .news-refresh-status:not(:empty) {
   position: absolute;
   z-index: 10;
@@ -1529,6 +1532,7 @@ main > section > h2 {
     margin-bottom: 8px;
     gap: 2px 5px;
   }
+  .news-refresh { flex-direction: column; inline-size: 44px; gap: 2px; padding: 0; }
   .site-labels { grid-column: 1 / -1; gap: 0 5px; }
   .site-labels p, #updated { font-size: 12px; }
   #updated { margin-inline-start: 4px; }
@@ -5644,9 +5648,9 @@ window.EXPO_DATA = {
     var group = el("div", "site-updates");
     var button = el("button", "news-refresh");
     button.type = "button";
-    button.title = "新着情報を更新";
+    button.title = "公開済みの新着情報を確認";
     button.setAttribute("aria-label", button.title);
-    button.appendChild(icon("refresh"));
+    button.append(icon("refresh"), el("span", "news-refresh-label", "更新"));
     var status = el("span", "news-refresh-status");
     status.setAttribute("role", "status");
     updated.before(group);
@@ -5680,10 +5684,13 @@ window.EXPO_DATA = {
       if (busy) return;
       busy = true;
       button.setAttribute("aria-busy", "true");
-      if (manual) report("");
+      if (manual) report("公開済みの新着情報を確認中…");
+      var controller = new AbortController();
+      var timeout = setTimeout(function () { controller.abort(); }, 10000);
       try {
         var url = new URL(location.pathname, location.origin);
-        var response = await fetch(url, { cache: "no-store", mode: "same-origin", signal: AbortSignal.timeout(10000) });
+        url.searchParams.set("refresh", String(Date.now()));
+        var response = await fetch(url, { cache: "no-store", mode: "same-origin", signal: controller.signal });
         if (!response.ok) throw new Error("Published page unavailable");
         var markup = await response.text();
         var snapshot = /<script id="expo-public-data">\s*window\.EXPO_DATA\s*=\s*([\s\S]*?);\s*<\/script>/.exec(markup);
@@ -5709,6 +5716,7 @@ window.EXPO_DATA = {
       } catch (error) {
         if (manual) report("更新できませんでした。再度お試しください");
       } finally {
+        clearTimeout(timeout);
         busy = false;
         button.removeAttribute("aria-busy");
       }
