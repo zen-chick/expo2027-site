@@ -1,11 +1,20 @@
 <!doctype html>
-<html lang="ja">
+<html lang="ja" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'sha256-VdBk3+QZMJhMeGVqwAsCnWVHzbX5uVHenE5orTDvXSE=' 'sha256-48iaEs0CoMqUQ9CrgZsxCsSyQ60IuwIH5jEXGreO3Js='; style-src 'sha256-iYcvcH2j/0iCtTTcGzAvsr8zNnBZ5MZ+ozfFCoOrCq0='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'sha256-VdBk3+QZMJhMeGVqwAsCnWVHzbX5uVHenE5orTDvXSE=' 'sha256-uppZP0AB9Lh2ErgtYD20o6yqBVHpi06tEwOoW2Y0zkI='; style-src 'sha256-QwE4OuMs8BMvAnnhMqX3M5fgs1irjSEKFEHbqkJzJsY='; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
+<link rel="icon" href="data:,">
 <style>
+@font-face {
+  font-family: "Expo Guide JP";
+  src: url("./fonts/expo-guide-jp.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
 :root {
   color-scheme: light dark;
@@ -39,9 +48,11 @@ body {
   min-height: 100vh;
   background: var(--bg);
   color: var(--text);
-  font-family: "Noto Sans JP", "Hiragino Sans", Meiryo, "Yu Gothic", sans-serif;
+  font-family: "Expo Guide JP", "Noto Sans JP", "Hiragino Sans", Meiryo, "Yu Gothic", sans-serif;
   font-size: 1rem;
   line-height: 1.6;
+  line-break: strict;
+  text-spacing-trim: space-all;
   overflow-wrap: anywhere;
 }
 
@@ -71,7 +82,9 @@ p { margin: 0 0 8px; }
 
 .sub { font-size: 14px; color: var(--sub); }
 time, .countdown, .index-date { font-variant-numeric: tabular-nums; }
-button, input, select { font-family: inherit; }
+button, input, select { margin: 0; font-family: inherit; line-height: inherit; }
+button, input[type="search"], .news-select select { appearance: none; -webkit-appearance: none; }
+button::-moz-focus-inner { border: 0; padding: 0; }
 
 a { color: var(--main); }
 :where(a, button, input, select, summary, main):focus-visible {
@@ -158,10 +171,9 @@ a { color: var(--main); }
   border-radius: 6px;
   background: var(--surface);
   color: var(--text);
-  font: 18px/20px "Segoe UI Symbol", sans-serif;
   cursor: pointer;
 }
-.theme-toggle span { width: 20px; height: 20px; text-align: center; }
+.theme-toggle .ui-icon { inline-size: 20px; block-size: 20px; }
 .theme-toggle:is(:hover, :active) { background: var(--active); }
 .theme-sun, .theme-toggle[aria-pressed="true"] .theme-moon { display: none; }
 .theme-toggle[aria-pressed="true"] .theme-sun { display: block; }
@@ -423,18 +435,17 @@ a { color: var(--main); }
     min-block-size: 0;
     overflow-y: auto;
     overscroll-behavior-y: none;
-    scrollbar-gutter: stable both-edges;
+    scrollbar-width: none;
   }
   .watchboard .page-content:has(> .independent-panel:not([hidden])) {
     overflow: hidden;
-    scrollbar-gutter: auto;
   }
   .watchboard main > .independent-panel {
     max-inline-size: none;
     block-size: 100%;
     overflow-y: auto;
     overscroll-behavior-y: contain;
-    scrollbar-gutter: stable both-edges;
+    scrollbar-width: none;
   }
   .watchboard .independent-panel > .section-content {
     max-inline-size: var(--content-width);
@@ -442,9 +453,9 @@ a { color: var(--main); }
   }
   .watchboard :is(.page-content, .independent-panel):focus-visible { outline-offset: -2px; }
 }
-@media (max-width: 599px) {
-  .watchboard .page-content,
-  .watchboard main > .independent-panel { scrollbar-gutter: auto; }
+.watchboard :is(.news-search-results, .venue-panes) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
 }
 .watchboard :is(.venue-heading, .news-columns) {
   margin: 0;
@@ -1509,6 +1520,11 @@ a { color: var(--main); }
 @media (max-width: 480px) {
   .watchboard .news-search-with-filters .news-filter { padding-inline: 3px; font-size: 12px; white-space: nowrap; }
 }
+@media (max-width: 599px) {
+  .watchboard :is(.news-search-field input, .news-select select, .news-period-dates input) {
+    font-size: 1rem;
+  }
+}
 
 main section {
   padding: 16px 0 8px;
@@ -2177,8 +2193,10 @@ body:not(.watchboard) .venue-diagram::before {
   overflow-x: auto;
   overflow-y: hidden;
 }
+.venue-coordinate-diagram { grid-template-columns: minmax(0, 1fr); }
 .venue-map-layout {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px 16px;
   align-items: start;
 }
@@ -2211,6 +2229,7 @@ body:not(.watchboard) .venue-diagram::before {
   margin-inline: auto 0;
 }
 .venue-map-layout .venue-coordinate-scroll:not([data-expanded]) .venue-coordinate-plane {
+  inline-size: 100%;
   margin-inline: auto;
 }
 .watchboard .venue-coordinate-plane .venue-band {
@@ -2288,8 +2307,12 @@ body:not(.watchboard) .venue-diagram::before {
 .venue-map-controls {
   display: flex;
   align-items: center;
-  flex: 0 0 clamp(12.5rem, 47%, 15rem);
+  flex: 0 0 clamp(12rem, 47%, 15rem);
   gap: .4rem;
+}
+@media (max-width: 599px) {
+  .venue-map-toolbar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .venue-map-selection { padding-block-start: 4px; }
 }
 .venue-map-zoom-button {
   display: grid;
@@ -2311,8 +2334,37 @@ body:not(.watchboard) .venue-diagram::before {
   min-inline-size: 0;
   min-block-size: 44px;
   margin: 0;
-  accent-color: var(--ok);
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  background: transparent;
   cursor: pointer;
+}
+.venue-map-zoom::-webkit-slider-runnable-track {
+  block-size: 4px;
+  border-radius: 2px;
+  background: var(--border);
+}
+.venue-map-zoom::-moz-range-track {
+  block-size: 4px;
+  border-radius: 2px;
+  background: var(--border);
+}
+.venue-map-zoom::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  inline-size: 16px;
+  block-size: 16px;
+  margin-block-start: -6px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ok);
+}
+.venue-map-zoom::-moz-range-thumb {
+  inline-size: 16px;
+  block-size: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ok);
 }
 .venue-map-zoom-value {
   flex: 0 0 4ch;
@@ -2980,10 +3032,7 @@ button.retry {
       <span id="countdown-growth" class="countdown-growth" role="img"></span>
     </p>
     <p class="sub" id="updated">更新：読込中</p>
-    <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="ダークモード" title="明暗を切り替え" hidden>
-      <span class="theme-moon" aria-hidden="true">☾</span>
-      <span class="theme-sun" aria-hidden="true">☀︎</span>
-    </button>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="ダークモード" title="明暗を切り替え" hidden></button>
   </div>
 </header>
 
@@ -5537,6 +5586,8 @@ window.EXPO_DATA = {
     arrowUp: "M12 19V5m-6 6 6-6 6 6",
     filter: "M4 6h16 M7 12h10 M10 18h4",
     refresh: "M20 6v5h-5m4.7-.5A8 8 0 0 0 6 6m-2 12v-5h5m-4.7.5A8 8 0 0 0 18 18",
+    sun: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0-5v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4m0-12.8L17 7M7 17l-1.4 1.4",
+    moon: "M20.5 15.4A8.5 8.5 0 0 1 8.6 3.5 9 9 0 1 0 20.5 15.4Z",
     search: "M16 16l5 5 M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0",
     clear: "M6 6l12 12 M18 6L6 18",
     document: "M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6m-6 4h6",
@@ -5945,6 +5996,11 @@ window.EXPO_DATA = {
       status.textContent = "初期順に戻しました";
     });
     cancel.addEventListener("click", function () { dialog.close(); });
+    dialog.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      dialog.close();
+    });
     var pressedBackdrop = false;
     dialog.addEventListener("pointerdown", function (event) {
       pressedBackdrop = isBackdrop(event);
@@ -8930,16 +8986,20 @@ DATA.marks.forEach(function(m){
   function setupTheme() {
     var root = document.documentElement;
     var toggle = document.getElementById("theme-toggle");
-    var system = window.matchMedia("(prefers-color-scheme: dark)");
+    var sun = icon("sun");
+    var moon = icon("moon");
+    sun.classList.add("theme-sun");
+    moon.classList.add("theme-moon");
+    toggle.replaceChildren(moon, sun);
     var storageKey = "hanahaku-guide-theme";
     var saved;
 
-    try { saved = localStorage.getItem(storageKey); } catch (e) { /* Keep the system theme if storage is unavailable. */ }
-    var selected = saved === "light" || saved === "dark" ? saved : null;
+    try { saved = localStorage.getItem(storageKey); } catch (e) { /* Keep the default theme if storage is unavailable. */ }
+    var selected = saved === "light" ? "light" : "dark";
 
     function update() {
-      if (selected) root.dataset.theme = selected;
-      toggle.setAttribute("aria-pressed", String(selected ? selected === "dark" : system.matches));
+      root.dataset.theme = selected;
+      toggle.setAttribute("aria-pressed", String(selected === "dark"));
     }
 
     toggle.addEventListener("click", function () {
@@ -8947,7 +9007,6 @@ DATA.marks.forEach(function(m){
       update();
       try { localStorage.setItem(storageKey, selected); } catch (e) { /* This page can still change theme. */ }
     });
-    system.addEventListener("change", update);
     update();
     toggle.hidden = false;
   }
