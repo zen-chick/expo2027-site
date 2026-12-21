@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iIDZdEzWHtTzMV/q4IFnWwJatYlg/1ebrwQnAIDxpKk=' 'sha256-jt2V7LAEMLUjBF2+3htg1H4DVl/RVDcRi8x+APBfh6w='; style-src 'sha256-EVRJHVx/TMuy//FILCHpaAPhJVLs19VxuWMdySKqvfk='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'sha256-iIDZdEzWHtTzMV/q4IFnWwJatYlg/1ebrwQnAIDxpKk=' 'sha256-/ig+UYdQWeJBSrdMOakSW1W1W9U8yqmGGAdGnhsxggE='; style-src 'sha256-QnK5RsOVdHRco904LSD88JI1pYBw6fZrss1FHsCh4vA='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <style>
 /* 紙に近い中立色を基調に、案内の強調に緑を使う。 */
@@ -90,6 +90,37 @@ a { color: var(--main); }
 .site-labels { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; }
 .site-labels p, #updated { margin: 0; }
 #updated { margin-inline-start: 6px; font-size: 13px; white-space: nowrap; }
+.site-updates { display: flex; align-items: center; gap: 4px; position: relative; }
+.news-refresh {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.news-refresh:hover { background: var(--active); }
+.news-refresh[aria-busy="true"] { opacity: .7; cursor: progress; }
+.news-refresh .ui-icon { width: 18px; height: 18px; }
+.news-refresh-status:not(:empty) {
+  position: absolute;
+  z-index: 10;
+  inset-block-start: calc(100% + 3px);
+  inset-inline-end: 0;
+  inline-size: max-content;
+  max-inline-size: 13rem;
+  padding: 5px 9px;
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: .75rem;
+}
 #updated .site-update-time { display: block; text-align: end; line-height: 1.2; }
 .hero-copy { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 16px; }
 .hero-copy h1 { font-size: clamp(24px, 4vw, 42px); margin: 0; line-height: 1.2; }
@@ -2949,7 +2980,7 @@ button.retry {
 </main>
 
 <noscript><p class="state">この画面の表示にはJavaScriptが必要。</p></noscript>
-<script>
+<script id="expo-public-data">
 window.EXPO_DATA = {
   "draft": true,
   "updated": "2026-12-18",
@@ -5317,6 +5348,7 @@ window.EXPO_DATA = {
     settings: "M10 3h4l.5 2.6 2 .9 2.4-.9 2 3.5-1.9 1.8v2.2l1.9 1.8-2 3.5-2.4-.9-2 .9L14 21h-4l-.5-2.6-2-.9-2.4.9-2-3.5L5 13.1v-2.2L3.1 9.1l2-3.5 2.4.9 2-.9L10 3Z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
     arrowUp: "M12 19V5m-6 6 6-6 6 6",
     filter: "M4 6h16 M7 12h10 M10 18h4",
+    refresh: "M20 6v5h-5m4.7-.5A8 8 0 0 0 6 6m-2 12v-5h5m-4.7.5A8 8 0 0 0 18 18",
     search: "M16 16l5 5 M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0",
     clear: "M6 6l12 12 M18 6L6 18",
     document: "M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6m-6 4h6",
@@ -5409,6 +5441,104 @@ window.EXPO_DATA = {
   var pavilionArticleFilters = {};
   var pavilionSocialFilters = {};
 
+  function renderUpdatedDate(data) {
+    var updated = document.getElementById("updated");
+    var updateDate = dateTime(data && data.updated);
+    if (updateDate) {
+      updated.replaceChildren("更新：", updateDate);
+      if (["7:00", "19:00"].includes(data.updatedTime)) {
+        var updateTime = el("time", "site-update-time", data.updatedTime);
+        updateTime.dateTime = updateDate.dateTime + "T" + data.updatedTime.padStart(5, "0") + "+09:00";
+        updated.appendChild(updateTime);
+      }
+    } else updated.textContent = "更新：不明";
+
+  }
+
+  function setupPublishedNewsRefresh(data) {
+    var updated = document.getElementById("updated");
+    var group = el("div", "site-updates");
+    var button = el("button", "news-refresh");
+    button.type = "button";
+    button.title = "新着情報を更新";
+    button.setAttribute("aria-label", button.title);
+    button.appendChild(icon("refresh"));
+    var status = el("span", "news-refresh-status");
+    status.setAttribute("role", "status");
+    updated.before(group);
+    group.append(updated, button, status);
+
+    var articleKeys = ["news", "pavilionNews", "pavilionSourceNews", "pavilionXNews"];
+    var keys = [...articleKeys, "newsPublisherPages", "newsSourceFormats"];
+    var nextCheck;
+    var timer;
+    var messageTimer;
+    var busy = false;
+
+    function checkTime() {
+      var now = new Date();
+      if (nextCheck !== undefined && now.getTime() >= nextCheck) refresh(false);
+      var date = todayIso(now);
+      var morning = Date.parse(date + "T07:00:00+09:00");
+      var evening = Date.parse(date + "T19:00:00+09:00");
+      nextCheck = [morning, evening, morning + DAY_MS].find(function (time) { return time > now.getTime(); });
+      clearTimeout(timer);
+      timer = setTimeout(checkTime, Math.max(0, nextCheck - Date.now()));
+    }
+
+    function report(message) {
+      clearTimeout(messageTimer);
+      status.textContent = message;
+      if (message) messageTimer = setTimeout(function () { status.textContent = ""; }, 4500);
+    }
+
+    async function refresh(manual) {
+      if (busy) return;
+      busy = true;
+      button.setAttribute("aria-busy", "true");
+      if (manual) report("");
+      try {
+        var url = new URL(location.pathname, location.origin);
+        var response = await fetch(url, { cache: "no-store", mode: "same-origin", signal: AbortSignal.timeout(10000) });
+        if (!response.ok) throw new Error("Published page unavailable");
+        var markup = await response.text();
+        var snapshot = /<script id="expo-public-data">\s*window\.EXPO_DATA\s*=\s*([\s\S]*?);\s*<\/script>/.exec(markup);
+        if (!snapshot) throw new Error("Published news unavailable");
+        var latest = JSON.parse(snapshot[1]);
+        if (!Number.isFinite(dateValue(latest.updated)) ||
+            !articleKeys.every(function (key) { return Array.isArray(latest.sections?.[key]); })) {
+          throw new Error("Invalid published news");
+        }
+        var changed = keys.some(function (key) {
+          return JSON.stringify(data.sections[key]) !== JSON.stringify(latest.sections[key]);
+        });
+        if (changed) {
+          keys.forEach(function (key) { data.sections[key] = latest.sections[key]; });
+          document.querySelectorAll("#news .section-content, .facility-news, #watchboard-sources").forEach(function (panel) {
+            panel.dispatchEvent(new Event("published-news-updated"));
+          });
+        }
+        data.updated = latest.updated;
+        data.updatedTime = latest.updatedTime;
+        renderUpdatedDate(data);
+        if (manual) report(changed ? "新着情報を更新しました" : "公開済みの新着情報に変更なし");
+      } catch (error) {
+        if (manual) report("更新できませんでした。再度お試しください");
+      } finally {
+        busy = false;
+        button.removeAttribute("aria-busy");
+      }
+    }
+
+    button.addEventListener("click", function () { refresh(true); });
+    checkTime();
+    window.addEventListener("focus", checkTime);
+    window.addEventListener("pageshow", checkTime);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) checkTime();
+    });
+  }
+
   function scheduleNewsFilterReset() {
     var nextReset = morningUpdateAfter(new Date());
     var timer;
@@ -5455,9 +5585,6 @@ window.EXPO_DATA = {
         number: watchboardSources.size + 1, label: label || href, date: date
       });
     }
-    Object.values(sections.survey.sources).forEach(function (source) {
-      addSource(source.url, source.label, source.published);
-    });
     function scan(value) {
       if (!value || typeof value !== "object") return;
       if (value.source_url) {
@@ -5469,10 +5596,6 @@ window.EXPO_DATA = {
       });
       Object.values(value).forEach(scan);
     }
-    scan(sections);
-    addSource(sections.venueMap.overviewUrl, "協会トップページの会場図");
-    addSource(sections.venueMap.educationUrl, "協会「教育旅行」会場エリアマップ");
-    addSource(sections.venueMap.eventMapUrl, "協会 イベントカレンダー・催事施設マップ（PDF）");
 
     var nav = el("nav", "watchboard-tabs");
     nav.setAttribute("aria-label", "表示の切り替え");
@@ -5549,18 +5672,32 @@ window.EXPO_DATA = {
     sourceHeading.id = "watchboard-sources-heading";
     sourcePanel.setAttribute("aria-labelledby", sourceHeading.id);
     var sourceList = el("ol");
-    watchboardSources.forEach(function (source, url) {
-      var row = el("li");
-      row.id = "watchboard-source-" + source.number;
-      var content = el("div", "watchboard-source-content");
-      var link = sourceLink(url, new URL(url).hostname, source.label);
-      var published = dateTime(source.date);
-      content.appendChild(el("span", "watchboard-source-title", source.label));
-      if (published) content.appendChild(published);
-      content.appendChild(link);
-      row.append(el("span", "watchboard-source-number", "[" + source.number + "]"), content);
-      sourceList.appendChild(row);
-    });
+    renderSources();
+    sourcePanel.addEventListener("published-news-updated", renderSources);
+
+    function renderSources() {
+      watchboardSources.clear();
+      Object.values(sections.survey.sources).forEach(function (source) {
+        addSource(source.url, source.label, source.published);
+      });
+      scan(sections);
+      addSource(sections.venueMap.overviewUrl, "協会トップページの会場図");
+      addSource(sections.venueMap.educationUrl, "協会「教育旅行」会場エリアマップ");
+      addSource(sections.venueMap.eventMapUrl, "協会 イベントカレンダー・催事施設マップ（PDF）");
+      sourceList.replaceChildren();
+      watchboardSources.forEach(function (source, url) {
+        var row = el("li");
+        row.id = "watchboard-source-" + source.number;
+        var content = el("div", "watchboard-source-content");
+        var link = sourceLink(url, new URL(url).hostname, source.label);
+        var published = dateTime(source.date);
+        content.appendChild(el("span", "watchboard-source-title", source.label));
+        if (published) content.appendChild(published);
+        content.appendChild(link);
+        row.append(el("span", "watchboard-source-number", "[" + source.number + "]"), content);
+        sourceList.appendChild(row);
+      });
+    }
     sourcePanel.append(sourceHeading, sourceList);
     document.querySelector("main").appendChild(sourcePanel);
   }
@@ -5768,15 +5905,19 @@ window.EXPO_DATA = {
         var tabBar = el("div", "facility-news-toolbar");
         news.appendChild(tabBar);
         var [headlines, xPanel, articleTools, postTools] = appendNewsTabs(news, "pavilion-news", entry.title + "の新着情報", tabBar);
-        setupNewsSearch(headlines, "記事を検索", noPavilionNews, [], {
+        var updateArticles = setupNewsSearch(headlines, "記事を検索", noPavilionNews, [], {
           toolbar: articleTools, period: newsPeriodFilter(headlines.id, pavilionNewsPeriod, news),
           showKinds: false, filterState: pavilionArticleFilters
-        })(articles.filter(function (article) {
-          return article.kind !== "X";
-        }));
-        setupSocialNews(xPanel, articles.filter(function (article) {
-          return article.kind === "X";
-        }), "この施設のSNS掲載情報なし", postTools, undefined, news);
+        });
+        var updatePosts = setupSocialNews(xPanel, [], "この施設のSNS掲載情報なし", postTools, undefined, news);
+        function updateFacilityNews(entries) {
+          updateArticles(entries.filter(function (article) { return article.kind !== "X"; }));
+          updatePosts(entries.filter(function (article) { return article.kind === "X"; }));
+        }
+        updateFacilityNews(articles);
+        news.addEventListener("published-news-updated", function () {
+          updateFacilityNews(articlesForFacility(facilityNewsEntries(window.EXPO_DATA.sections), entry));
+        });
       } else {
         news.appendChild(el("h4", "facility-subheading", "新着情報"));
         var legacyHeadlines = el("div");
@@ -6249,16 +6390,8 @@ window.EXPO_DATA = {
       }
     });
 
-    var updated = document.getElementById("updated");
-    var updateDate = dateTime(data && data.updated);
-    if (updateDate) {
-      updated.replaceChildren("更新：", updateDate);
-      if (["7:00", "19:00"].includes(data.updatedTime)) {
-        var updateTime = el("time", "site-update-time", data.updatedTime);
-        updateTime.dateTime = updateDate.dateTime + "T" + data.updatedTime.padStart(5, "0") + "+09:00";
-        updated.appendChild(updateTime);
-      }
-    } else updated.textContent = "更新：不明";
+    renderUpdatedDate(data);
+    if (watchboardMode && /^https?:$/.test(location.protocol)) setupPublishedNewsRefresh(data);
 
     if (!data) {
       document.getElementById("countdown").textContent = "開幕までの日数を表示できない";
@@ -6871,11 +7004,16 @@ window.EXPO_DATA = {
       container.appendChild(tabContainer);
     }
     var [newsPanel, xPanel, articleTools, postTools] = appendNewsTabs(container, "news", "新着情報の表示切り替え", tabContainer);
-    setupSocialNews(xPanel, sections.pavilionXNews || [], "掲載中のSNS投稿なし", postTools, facilityOptions);
+    var updatePosts = setupSocialNews(xPanel, sections.pavilionXNews || [], "掲載中のSNS投稿なし", postTools, facilityOptions);
     var updateHeadlines = setupNewsSearch(newsPanel, "新着情報を検索", "掲載準備中", criteria, {
       toolbar: articleTools, period: watchboardMode ? newsPeriodFilter() : undefined
     });
     updateHeadlines(headlines);
+    container.addEventListener("published-news-updated", function () {
+      headlines = [...sections.news, ...sections.pavilionNews].map(withNewsScope);
+      updateHeadlines(headlines);
+      updatePosts(sections.pavilionXNews);
+    });
 
     scope.addEventListener("change", function () {
       var facility = sections.pavilions.find(function (entry) { return entry.title === scope.value; });
@@ -6909,13 +7047,20 @@ window.EXPO_DATA = {
 
   function setupSocialNews(container, posts, emptyMessage, toolbar, facilityOptions, sharedRegion) {
     var criteria = facilityOptions ? [newsScopeFilter(facilityOptions, "全投稿")] : [];
-    setupNewsSearch(container, "SNS投稿を検索", emptyMessage, criteria, {
+    var update = setupNewsSearch(container, "SNS投稿を検索", emptyMessage, criteria, {
       social: true, toolbar: toolbar,
       period: newsPeriodFilter(container.id, sharedRegion ? pavilionNewsPeriod : undefined, sharedRegion),
       showKinds: Boolean(facilityOptions), filterState: sharedRegion ? pavilionSocialFilters : undefined
-    })(
-      facilityOptions ? posts.map(withNewsScope) : posts
-    );
+    });
+    function refresh(entries) {
+      update(facilityOptions ? entries.map(withNewsScope) : entries);
+    }
+    refresh(posts);
+    return refresh;
+  }
+
+  function facilityNewsEntries(sections) {
+    return [...sections.pavilionNews, ...sections.news, ...(sections.pavilionSourceNews || []), ...(sections.pavilionXNews || [])];
   }
 
   function pavilionGroups(entries) {
@@ -8106,7 +8251,6 @@ DATA.marks.forEach(function(m){
       })
     };
     var viewing = { ...sections.viewing, source: sections.survey.sources.viewing, optionalFacilityFacts };
-    var facilityNews = [...sections.pavilionNews, ...sections.news, ...(sections.pavilionSourceNews || []), ...(sections.pavilionXNews || [])];
     var current, lastTrigger, facilities, selectedMapName;
     var splitLayout = window.matchMedia("(min-width: 800px)");
     var mapContainer = document.querySelector("#venue-map .section-content");
@@ -8225,7 +8369,7 @@ DATA.marks.forEach(function(m){
 
     function showFacility(entry, trigger) {
       if (current !== entry) {
-        renderEntries(results, [entry], facilityNews, viewing);
+        renderEntries(results, [entry], facilityNewsEntries(sections), viewing);
         var heading = results.querySelector("h3");
         heading.id = "pavilion-detail-heading";
         heading.tabIndex = -1;
