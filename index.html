@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'sha256-VdBk3+QZMJhMeGVqwAsCnWVHzbX5uVHenE5orTDvXSE=' 'sha256-uppZP0AB9Lh2ErgtYD20o6yqBVHpi06tEwOoW2Y0zkI='; style-src 'sha256-QwE4OuMs8BMvAnnhMqX3M5fgs1irjSEKFEHbqkJzJsY='; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'sha256-XYuuAYK+FyepKYtizZ6bMZjBgYpQXD0ld+7mlLbozkE=' 'sha256-sVRiZL8oOmXkLE+KmJiy/tG2dioO/J4TshBgoU3TF3E='; style-src 'sha256-doDuUbEL3BtKvQraxgbHJ13mxz9mS50whpoOvq7z/R4='; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <link rel="icon" href="data:,">
 <style>
@@ -864,6 +864,13 @@ a { color: var(--main); }
   border-block-end: 1px solid var(--rule);
 }
 .facility-news-toolbar .news-channel-tabs { margin-block-end: 0; border: 0; }
+.facility-news-channels { display: flex; align-items: center; }
+.facility-news-channels .facility-note-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
 .news-reading-tools:not([hidden]) {
   --news-control-height: 44px;
   position: relative;
@@ -3837,6 +3844,7 @@ window.EXPO_DATA = {
       },
       {
         "title": "null⁴（テトラヌル）",
+        "noteProfile": "https://note.com/ochyai",
         "group": "主催者展示・日本政府苑",
         "venueArea": "satoyama",
         "source_url": "https://expo2027.digitalnatureandarts.or.jp/",
@@ -6152,7 +6160,8 @@ window.EXPO_DATA = {
       if (publicView) {
         var tabBar = el("div", "facility-news-toolbar");
         news.appendChild(tabBar);
-        var [headlines, xPanel, articleTools, postTools] = appendNewsTabs(news, "pavilion-news", entry.title + "の新着情報", tabBar);
+        var noteLink = entry.noteProfile && sourceLink(entry.noteProfile, "note", "落合陽一氏のnote");
+        var [headlines, xPanel, articleTools, postTools] = appendNewsTabs(news, "pavilion-news", entry.title + "の新着情報", tabBar, noteLink);
         var updateArticles = setupNewsSearch(headlines, "記事を検索", noPavilionNews, [], {
           toolbar: articleTools, period: newsPeriodFilter(headlines.id, pavilionNewsPeriod, news),
           showKinds: false, filterState: pavilionArticleFilters
@@ -7242,7 +7251,7 @@ window.EXPO_DATA = {
 
   }
 
-  function appendNewsTabs(container, id, label, tabContainer = container) {
+  function appendNewsTabs(container, id, label, tabContainer = container, noteLink) {
     var articles = el("div");
     articles.id = id + "-articles";
     var posts = el("div");
@@ -7256,7 +7265,15 @@ window.EXPO_DATA = {
     postsTab.type = "button";
     postsTab.append(icon("socialPosts"), "SNS");
     tabs.append(articlesTab, postsTab);
-    tabContainer.appendChild(tabs);
+    if (noteLink) {
+      var channels = el("div", "facility-news-channels");
+      noteLink.classList.add("category-tab", "facility-note-link");
+      noteLink.title = "落合陽一氏のnote（別のタブ）";
+      channels.append(tabs, noteLink);
+      tabContainer.appendChild(channels);
+    } else {
+      tabContainer.appendChild(tabs);
+    }
     container.append(articles, posts);
     var tools = watchboardMode ? [el("div", "news-reading-tools news-search-with-filters"),
       el("div", "news-reading-tools news-search-with-filters")] : [];
