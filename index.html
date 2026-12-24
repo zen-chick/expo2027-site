@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'sha256-D6p7L+sgkcZmfyLuZjFTqSBeI2WC86oLx7RbTLIoI58=' 'sha256-sVRiZL8oOmXkLE+KmJiy/tG2dioO/J4TshBgoU3TF3E='; style-src 'sha256-doDuUbEL3BtKvQraxgbHJ13mxz9mS50whpoOvq7z/R4='; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'sha256-hwTOA/PYTvlYZ3j8fxlmVvQseEuUMUSpoKkabRK6AjY=' 'sha256-3cZnIp4MOqogflD8K4tnVD2sxDc5HNB2O2IgP7K9kwc='; style-src 'sha256-QwE4OuMs8BMvAnnhMqX3M5fgs1irjSEKFEHbqkJzJsY='; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <link rel="icon" href="data:,">
 <style>
@@ -864,13 +864,6 @@ a { color: var(--main); }
   border-block-end: 1px solid var(--rule);
 }
 .facility-news-toolbar .news-channel-tabs { margin-block-end: 0; border: 0; }
-.facility-news-channels { display: flex; align-items: center; }
-.facility-news-channels .facility-note-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-}
 .news-reading-tools:not([hidden]) {
   --news-control-height: 44px;
   position: relative;
@@ -3844,7 +3837,26 @@ window.EXPO_DATA = {
       },
       {
         "title": "null⁴（テトラヌル）",
-        "noteProfile": "https://note.com/ochyai",
+        "noteArticles": [
+          {
+            "date": "2026-09-18",
+            "title": "丸の内で語った花博とnullの移設構想",
+            "publisher": "落合陽一",
+            "source_url": "https://note.com/ochyai/n/n57f0835b55a3"
+          },
+          {
+            "date": "2026-09-14",
+            "title": "里山ビレッジで制作するnull⁴の構想を紹介",
+            "publisher": "落合陽一",
+            "source_url": "https://note.com/ochyai/n/nc687a3e41d39"
+          },
+          {
+            "date": "2026-03-19",
+            "title": "大阪・関西万博のnull²から横浜のnull⁴へ",
+            "publisher": "落合陽一",
+            "source_url": "https://note.com/ochyai/n/n1723e1e646b8"
+          }
+        ],
         "group": "主催者展示・日本政府苑",
         "venueArea": "satoyama",
         "source_url": "https://expo2027.digitalnatureandarts.or.jp/",
@@ -5572,6 +5584,9 @@ window.EXPO_DATA = {
     ],
     "pavilionXNews": [],
     "newsSourceFormats": {
+      "https://note.com/ochyai/n/n1723e1e646b8": "HTML",
+      "https://note.com/ochyai/n/n57f0835b55a3": "HTML",
+      "https://note.com/ochyai/n/nc687a3e41d39": "HTML",
       "https://bitflyer.com/pub/20261204-Expo2027-null4-Sponsorship-ja.pdf": "PDF",
       "https://corporate.sakataseed.co.jp/greenexpo2027/interview02/": "HTML",
       "https://expo2027-japan.go.jp/columns/206/": "HTML",
@@ -6225,8 +6240,7 @@ window.EXPO_DATA = {
       if (publicView) {
         var tabBar = el("div", "facility-news-toolbar");
         news.appendChild(tabBar);
-        var noteLink = entry.noteProfile && sourceLink(entry.noteProfile, "note", "落合陽一氏のnote");
-        var [headlines, xPanel, articleTools, postTools] = appendNewsTabs(news, "pavilion-news", entry.title + "の新着情報", tabBar, noteLink);
+        var [headlines, xPanel, articleTools, postTools] = appendNewsTabs(news, "pavilion-news", entry.title + "の新着情報", tabBar, entry.noteArticles);
         var updateArticles = setupNewsSearch(headlines, "記事を検索", noPavilionNews, [], {
           toolbar: articleTools, period: newsPeriodFilter(headlines.id, pavilionNewsPeriod, news),
           showKinds: false, filterState: pavilionArticleFilters
@@ -7316,7 +7330,7 @@ window.EXPO_DATA = {
 
   }
 
-  function appendNewsTabs(container, id, label, tabContainer = container, noteLink) {
+  function appendNewsTabs(container, id, label, tabContainer = container, noteArticles) {
     var articles = el("div");
     articles.id = id + "-articles";
     var posts = el("div");
@@ -7330,20 +7344,24 @@ window.EXPO_DATA = {
     postsTab.type = "button";
     postsTab.append(icon("socialPosts"), "SNS");
     tabs.append(articlesTab, postsTab);
-    if (noteLink) {
-      var channels = el("div", "facility-news-channels");
-      noteLink.classList.add("category-tab", "facility-note-link");
-      noteLink.title = "落合陽一氏のnote（別のタブ）";
-      channels.append(tabs, noteLink);
-      tabContainer.appendChild(channels);
-    } else {
-      tabContainer.appendChild(tabs);
+    var panels = [articles, posts];
+    if (noteArticles?.length) {
+      var noteTab = el("button", "category-tab", "note");
+      noteTab.type = "button";
+      tabs.appendChild(noteTab);
+      var notePanel = el("div");
+      notePanel.id = id + "-note";
+      var noteResults = el("div", "news-search-results");
+      renderHeadlines(noteResults, noteArticles, "掲載記事なし", { facility: true });
+      notePanel.appendChild(noteResults);
+      panels.push(notePanel);
     }
-    container.append(articles, posts);
+    tabContainer.appendChild(tabs);
+    container.append(...panels);
     var tools = watchboardMode ? [el("div", "news-reading-tools news-search-with-filters"),
       el("div", "news-reading-tools news-search-with-filters")] : [];
     tabContainer.append(...tools);
-    connectTabs(tabs, [articles, posts], id + "-channel", false, function (index) {
+    connectTabs(tabs, panels, id + "-channel", false, function (index) {
       tools.forEach(function (group, position) {
         group.hidden = position !== index;
         if (group.hidden) group.querySelector(".news-period-select")?.removeAttribute("open");
