@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'sha256-hwTOA/PYTvlYZ3j8fxlmVvQseEuUMUSpoKkabRK6AjY=' 'sha256-3cZnIp4MOqogflD8K4tnVD2sxDc5HNB2O2IgP7K9kwc='; style-src 'sha256-QwE4OuMs8BMvAnnhMqX3M5fgs1irjSEKFEHbqkJzJsY='; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'sha256-hwTOA/PYTvlYZ3j8fxlmVvQseEuUMUSpoKkabRK6AjY=' 'sha256-kXNI1JrKqkhcPXU4Nm25ZbaJS8w/DmhJjFWR3iMMw+U='; style-src 'sha256-QwE4OuMs8BMvAnnhMqX3M5fgs1irjSEKFEHbqkJzJsY='; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <link rel="icon" href="data:,">
 <style>
@@ -5765,6 +5765,7 @@ window.EXPO_DATA = {
   ]);
   var watchboardMode = false;
   var pavilionNewsPeriod = {};
+  var pavilionSocialPeriod = {};
   var pavilionArticleFilters = {};
   var pavilionSocialFilters = {};
 
@@ -5879,6 +5880,8 @@ window.EXPO_DATA = {
         nextReset = morningUpdateAfter(now);
         delete pavilionNewsPeriod.key;
         delete pavilionNewsPeriod.range;
+        delete pavilionSocialPeriod.key;
+        delete pavilionSocialPeriod.range;
         delete pavilionArticleFilters.newOnly;
         delete pavilionSocialFilters.newOnly;
         document.querySelectorAll(".news-reading-tools[role=search]").forEach(function (toolbar) {
@@ -6242,7 +6245,7 @@ window.EXPO_DATA = {
         news.appendChild(tabBar);
         var [headlines, xPanel, articleTools, postTools] = appendNewsTabs(news, "pavilion-news", entry.title + "の新着情報", tabBar, entry.noteArticles);
         var updateArticles = setupNewsSearch(headlines, "記事を検索", noPavilionNews, [], {
-          toolbar: articleTools, period: newsPeriodFilter(headlines.id, pavilionNewsPeriod, news),
+          toolbar: articleTools, period: newsPeriodFilter(headlines.id, pavilionNewsPeriod, ""),
           showKinds: false, filterState: pavilionArticleFilters
         });
         var updatePosts = setupSocialNews(xPanel, [], "この施設のSNS掲載情報なし", postTools, undefined, news);
@@ -6884,7 +6887,7 @@ window.EXPO_DATA = {
       }
       if (!url) return [];
       var host = new URL(url).hostname;
-      var kind = article.kind === "X" ? "X" : host === "prtimes.jp" || host === "www.prtimes.jp" ? "PR TIMES" :
+      var kind = article.kind === "X" || article.kind === "note" ? article.kind : host === "prtimes.jp" || host === "www.prtimes.jp" ? "PR TIMES" :
         article.kind === "NEWS" ? "NEWS" : "公式";
       return [{ ...article, source_url: url, kind: kind }];
     }).sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); });
@@ -6990,6 +6993,7 @@ window.EXPO_DATA = {
   function setupNewsSearch(container, label, emptyMessage, criteria = [], { social = false, toolbar, period, showKinds = true, filterState = {} } = {}) {
     var publicView = watchboardMode;
     if (period) criteria = [...criteria, period];
+    var defaultNewOnly = social && Boolean(toolbar);
     var icons = social ? socialIcons : newsIcons;
     var itemLabel = social ? "投稿" : "記事";
     var controls = el("div", "news-search");
@@ -7068,7 +7072,7 @@ window.EXPO_DATA = {
       newFilter.title = "3日以内の" + itemLabel + "に絞り込む";
       newFilter.setAttribute("aria-label", newFilter.title);
       newFilter.addEventListener("click", function () {
-        filterState.newOnly = !(filterState.newOnly ?? true);
+        filterState.newOnly = !(filterState.newOnly ?? defaultNewOnly);
         update();
       });
       toolbar.append(newFilter, period.field, searchField);
@@ -7082,7 +7086,7 @@ window.EXPO_DATA = {
     container.appendChild(headlines);
 
     function update() {
-      var newOnly = filterState.newOnly ?? Boolean(toolbar);
+      var newOnly = filterState.newOnly ?? defaultNewOnly;
       var search = searchableText(query.value);
       var words = search ? search.split(/\s+/u) : [];
       var today = newOnly ? dateValue(todayIso()) : null;
@@ -7115,7 +7119,7 @@ window.EXPO_DATA = {
       if (!event.isComposing) update();
     });
     query.addEventListener("compositionend", update);
-    toolbar?.addEventListener("news-morning-reset", function () { resetFilters(true); });
+    toolbar?.addEventListener("news-morning-reset", function () { resetFilters(defaultNewOnly); });
     clear.addEventListener("click", function () {
       resetFilters(false);
       query.focus();
@@ -7158,10 +7162,9 @@ window.EXPO_DATA = {
     });
   });
 
-  function newsPeriodFilter(id = "news", state = {}, sharedRegion) {
+  function newsPeriodFilter(id = "news", state = {}, defaultPeriod = "month") {
     var today;
     var starts;
-    var defaultPeriod = "month";
     var presets = new Map([
       ["week", "7日間"], ["month", "1か月"], ["quarter", "3か月"],
       ["half", "6か月"], ["", "全期間"]
@@ -7209,7 +7212,6 @@ window.EXPO_DATA = {
     field.append(toggle, menu, value);
     refreshPeriodDates();
     renderPeriod(state.key ?? defaultPeriod);
-    sharedRegion?.addEventListener("pavilion-period-change", syncPeriod);
 
     function periodDate(input) {
       var value = input.value.normalize("NFKC").trim().replace(
@@ -7289,8 +7291,7 @@ window.EXPO_DATA = {
 
     function setPeriod(key) {
       state.key = key;
-      if (sharedRegion) sharedRegion.dispatchEvent(new Event("pavilion-period-change"));
-      else syncPeriod();
+      syncPeriod();
     }
 
     function renderPeriod(key) {
@@ -7374,7 +7375,7 @@ window.EXPO_DATA = {
     if (!Array.isArray(sections.pavilions) || !Array.isArray(sections.pavilionNews) || !Array.isArray(sections.news)) {
       throw new TypeError("Invalid news data");
     }
-    var headlines = [...sections.news, ...sections.pavilionNews].map(withNewsScope);
+    var headlines = publishedArticles(sections).map(withNewsScope);
     var facilityOptions = sections.pavilions.map(function (entry) { return [entry.title, entry.title]; });
     var scopeFilter = newsScopeFilter(facilityOptions, watchboardMode ? "全記事" : "すべての記事");
     var scope = scopeFilter.input;
@@ -7395,11 +7396,11 @@ window.EXPO_DATA = {
     var [newsPanel, xPanel, articleTools, postTools] = appendNewsTabs(container, "news", "新着情報の表示切り替え", tabContainer);
     var updatePosts = setupSocialNews(xPanel, sections.pavilionXNews || [], "掲載中のSNS投稿なし", postTools, facilityOptions);
     var updateHeadlines = setupNewsSearch(newsPanel, "新着情報を検索", "掲載準備中", criteria, {
-      toolbar: articleTools, period: watchboardMode ? newsPeriodFilter() : undefined
+      toolbar: articleTools, period: watchboardMode ? newsPeriodFilter("news", {}, "") : undefined
     });
     updateHeadlines(headlines);
     container.addEventListener("published-news-updated", function () {
-      headlines = [...sections.news, ...sections.pavilionNews].map(withNewsScope);
+      headlines = publishedArticles(sections).map(withNewsScope);
       updateHeadlines(headlines);
       updatePosts(sections.pavilionXNews);
     });
@@ -7438,7 +7439,7 @@ window.EXPO_DATA = {
     var criteria = facilityOptions ? [newsScopeFilter(facilityOptions, "全投稿")] : [];
     var update = setupNewsSearch(container, "SNS投稿を検索", emptyMessage, criteria, {
       social: true, toolbar: toolbar,
-      period: newsPeriodFilter(container.id, sharedRegion ? pavilionNewsPeriod : undefined, sharedRegion),
+      period: newsPeriodFilter(container.id, sharedRegion ? pavilionSocialPeriod : undefined),
       showKinds: Boolean(facilityOptions), filterState: sharedRegion ? pavilionSocialFilters : undefined
     });
     function refresh(entries) {
@@ -7448,8 +7449,25 @@ window.EXPO_DATA = {
     return refresh;
   }
 
+  function publishedArticles(sections) {
+    var noteArticles = sections.pavilions.flatMap(function (facility) {
+      return (facility.noteArticles || []).map(function (article) {
+        return { ...article, facility: facility.title, kind: "note" };
+      });
+    });
+    var byUrl = new Map();
+    [...sections.news, ...sections.pavilionNews, ...(sections.pavilionSourceNews || []), ...noteArticles].forEach(function (article) {
+      var url = safeUrl(article.source_url);
+      if (!url) return;
+      var existing = byUrl.get(url);
+      var facilities = new Set([...articleFacilities(existing || {}), ...articleFacilities(article)]);
+      byUrl.set(url, { ...(existing || article), source_url: url, facilities: [...facilities] });
+    });
+    return [...byUrl.values()];
+  }
+
   function facilityNewsEntries(sections) {
-    return [...sections.pavilionNews, ...sections.news, ...(sections.pavilionSourceNews || []), ...(sections.pavilionXNews || [])];
+    return [...publishedArticles(sections), ...(sections.pavilionXNews || [])];
   }
 
   function pavilionGroups(entries) {
