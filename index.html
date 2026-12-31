@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'sha256-4BPcLuHMAHH26tgccOFoWubRIJr3oDS30hcufiCimVU=' 'sha256-uL7xJp6rMLP5ffIKUYc16na3E4Ro+tW9A3fQZlPl4Tw='; style-src 'sha256-ipkkcbf3FoHTOAJpp73I23YUGIErsC3m5hLvdozNaGs='; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'sha256-4BPcLuHMAHH26tgccOFoWubRIJr3oDS30hcufiCimVU=' 'sha256-smkB/7dKpMzE1bcfgoG4ASoVBYR8QzcZ7NiiV1ntL3s='; style-src 'sha256-ipkkcbf3FoHTOAJpp73I23YUGIErsC3m5hLvdozNaGs='; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <link rel="icon" href="data:,">
 <style>
@@ -2977,9 +2977,6 @@ button.retry {
     </p>
     <div class="site-updates">
       <p class="sub" id="updated">更新：読込中</p>
-      <a class="news-refresh news-collect" href="https://github.com/login?return_to=%2Fzen-chick%2Fexpo2027%2Factions%2Fworkflows%2Fnews-candidates.yml" target="_blank" rel="noopener noreferrer" aria-label="GitHubで手動取得を開く（運営者用）" title="GitHubにログインして手動取得（Run workflow）">
-        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6v5h-5m4.7-.5A8 8 0 0 0 6 6m-2 12v-5h5m-4.7.5A8 8 0 0 0 18 18"/></svg>
-      </a>
     </div>
     <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="ダークモード" title="明暗を切り替え" hidden></button>
   </div>
@@ -10769,27 +10766,15 @@ window.EXPO_DATA = {
   }
 
   function setupPublishedNewsRefresh(data) {
-    var updated = document.getElementById("updated");
-    var group = updated.parentElement;
-    var button = el("button", "news-refresh");
-    button.type = "button";
-    button.title = "公開済みの新着情報を確認";
-    button.setAttribute("aria-label", button.title);
-    button.append(el("span", "news-refresh-label", "表示更新"));
-    var status = el("span", "news-refresh-status");
-    status.setAttribute("role", "status");
-    group.append(button, status);
-
     var articleKeys = ["news", "pavilionNews", "pavilionSourceNews", "pavilionXNews"];
     var keys = [...articleKeys, "newsPublisherPages", "newsSourceFormats"];
     var nextCheck;
     var timer;
-    var messageTimer;
     var busy = false;
 
     function checkTime() {
       var now = new Date();
-      if (nextCheck !== undefined && now.getTime() >= nextCheck) refresh(false);
+      if (nextCheck !== undefined && now.getTime() >= nextCheck) refresh();
       var date = todayIso(now);
       var morning = Date.parse(date + "T07:00:00+09:00");
       var evening = Date.parse(date + "T19:00:00+09:00");
@@ -10798,17 +10783,9 @@ window.EXPO_DATA = {
       timer = setTimeout(checkTime, Math.max(0, nextCheck - Date.now()));
     }
 
-    function report(message) {
-      clearTimeout(messageTimer);
-      status.textContent = message;
-      if (message) messageTimer = setTimeout(function () { status.textContent = ""; }, 4500);
-    }
-
-    async function refresh(manual) {
+    async function refresh() {
       if (busy) return;
       busy = true;
-      button.setAttribute("aria-busy", "true");
-      if (manual) report("公開済みの新着情報を確認中…");
       var controller = new AbortController();
       var timeout = setTimeout(function () { controller.abort(); }, 10000);
       try {
@@ -10836,17 +10813,14 @@ window.EXPO_DATA = {
         data.updated = latest.updated;
         data.updatedTime = latest.updatedTime;
         renderUpdatedDate(data);
-        if (manual) report(changed ? "新着情報を更新しました" : "公開済みの新着情報に変更なし");
       } catch (error) {
-        if (manual) report("更新できませんでした。再度お試しください");
+        // Retry on the next scheduled check.
       } finally {
         clearTimeout(timeout);
         busy = false;
-        button.removeAttribute("aria-busy");
       }
     }
 
-    button.addEventListener("click", function () { refresh(true); });
     checkTime();
     window.addEventListener("focus", checkTime);
     window.addEventListener("pageshow", checkTime);
