@@ -1,0 +1,77 @@
+# Install as .github/workflows/pages-release.yml in expo2027-site after the owner approves the cutover.
+name: 校正済みサイトを公開
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_sha256:
+        description: 校正で確認した候補版のSHA-256
+        type: string
+        required: true
+      previous_sha256:
+        description: 校正に使った公開中の版のSHA-256
+        type: string
+        required: true
+      proof_run:
+        description: 管理リポジトリの校正Actions実行ID
+        type: string
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: expo-site-pages
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: 校正用のSHA-256と公開中の版を照合
+        shell: bash
+        env:
+          CANDIDATE: ${{ inputs.candidate_sha256 }}
+          PREVIOUS: ${{ inputs.previous_sha256 }}
+          PROOF_RUN: ${{ inputs.proof_run }}
+        run: |
+          [[ "$CANDIDATE" =~ ^[a-f0-9]{64}$ && "$PREVIOUS" =~ ^[a-f0-9]{64}$ && "$PROOF_RUN" =~ ^[0-9]+$ ]]
+          curl --fail --silent --show-error --max-time 30 'https://zen-chick.github.io/expo2027-site/' --output "$RUNNER_TEMP/previous.html"
+          printf '%s  %s\n' "$PREVIOUS" "$RUNNER_TEMP/previous.html" | sha256sum --check
+          printf '%s  %s\n' "$CANDIDATE" index.html | sha256sum --check
+          mkdir pages-output
+          cp index.html pages-output/
+          cp -R fonts pages-output/
+          {
+            printf '## 公開承認の確認\n\n[管理用リポジトリの校正結果](https://github.com/zen-chick/expo2027/actions/runs/%s)\n\n' "$PROOF_RUN"
+            printf '候補版 `%s`\n\n公開中 `%s`\n' "$CANDIDATE" "$PREVIOUS"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        with:
+          path: pages-output
+
+  publish:
+    needs: prepare
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: 承認待ちの間に公開中の版が変わっていないか確認
+        shell: bash
+        env:
+          PREVIOUS: ${{ inputs.previous_sha256 }}
+        run: |
+          curl --fail --silent --show-error --max-time 30 'https://zen-chick.github.io/expo2027-site/' --output "$RUNNER_TEMP/previous.html"
+          printf '%s  %s\n' "$PREVIOUS" "$RUNNER_TEMP/previous.html" | sha256sum --check
+      - name: GitHub Pagesへ配信
+        id: deploy
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
