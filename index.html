@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'sha256-ZC3XHn7CYVlQ0Fo4GsqMyvLlNQtrdslF8gP5EpyCwQI=' 'sha256-ikzsVdvEah+ioNlonTXdJFo2lWLHmp8b+NCeV/r98rU='; style-src 'sha256-zH9TSfheG84TlTYYOY9Cqx0g9jw4M8i2W/QsCVapi5M='; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'sha256-ZC3XHn7CYVlQ0Fo4GsqMyvLlNQtrdslF8gP5EpyCwQI=' 'sha256-oofc3a8dCrHM/FeTUvs/8Kh1wxW+GqjdOJ3IGV6xJeA='; style-src 'sha256-721EKzh33bVGBwET3MOWNXvbB/DFDXAy1uNSKqlcXSI='; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <link rel="icon" href="data:,">
 <style>
@@ -2959,7 +2959,18 @@ button.retry {
 .venue-coordinate-plane [data-point="nippon-life-botanical-garden"] { left: 66.8%; top: 46%; }
 .venue-coordinate-plane [data-point="suntory-green-go-round"] { left: 53.4%; top: 20.8%; }
 
-.expo-legacy-browser .legacy-proportional-map { aspect-ratio: 650 / 450; }
+.expo-legacy-browser .legacy-proportional-map { aspect-ratio:650 / 510; touch-action:pan-y; }
+.expo-legacy-browser .legacy-proportional-map.is-zoomed { touch-action:none; cursor:grab; }
+.expo-legacy-browser .legacy-proportional-map.is-dragging { cursor:grabbing; }
+.expo-legacy-browser .legacy-proportional-map .pin[hidden] { display:none; }
+.expo-legacy-browser .legacy-map-controls { display:flex; flex-wrap:wrap; gap:6px; margin-block-end:8px; }
+.expo-legacy-browser .legacy-map-controls button { min-height:44px; padding-inline:10px; }
+.expo-legacy-browser .legacy-map-controls button:disabled { opacity:.55; }
+.expo-legacy-browser .legacy-related-actions { display:inline-flex; gap:4px; margin-inline-start:6px; vertical-align:middle; }
+.expo-legacy-browser .legacy-related-actions button { width:44px; height:44px; display:inline-grid; place-items:center; }
+.expo-legacy-browser .legacy-related-actions button[aria-expanded="true"] { color:var(--main); border-color:var(--main); }
+.expo-legacy-browser .legacy-related-actions svg { width:19px; height:19px; }
+.expo-legacy-browser .legacy-related-detail { margin-block:5px 12px; }
 .expo-legacy-browser .legacy-genres, .expo-legacy-browser .legacy-filters, .international-tabs {
   display:flex; flex-wrap:wrap; gap:6px; padding:6px 0; align-items:center;
 }
@@ -12051,7 +12062,7 @@ window.EXPO_DATA = {
     const labels = [["", "すべて"], ["architecture", "施設・建築"], ["food", "食・店舗"],
       ["exhibits", "展示・モニュメント"], ["materials", "資材・部材"]];
     const width = 650;
-    const height = 450;
+    const height = 510;
     const browser = el("div", "expo-legacy-browser");
     const tabs = el("div", "tabs");
     tabs.setAttribute("aria-label", "EXPOlegacy");
@@ -12085,13 +12096,53 @@ window.EXPO_DATA = {
       const theme = themes[year];
       const facts = overviewFactList([["会期", ...dateRange(...theme.dates)], ["会場", theme.venue], ["区分", theme.classification]]);
       const list = el("ul", "legacy-related");
-      for (const record of theme.records) {
+      for (const id of theme.records) {
+        const record = records.find(entry => entry.id === id);
+        if (!record) continue;
         const item = el("li");
-        item.appendChild(linkTo("item-" + record, records.find(entry => entry.id === record).title));
+        const actions = el("span", "legacy-related-actions");
+        const details = el("div", "legacy-related-detail");
+        details.id = "legacy-detail-" + year + "-" + id;
+        details.hidden = true;
+        const point = locations[record.place];
+        const sections = [
+          ["移設履歴", "M3 11a9 9 0 1 1 3 7 M3 5v6h6 M12 7v5l3 2",
+            [["元の展示・資材", record.origin], ["移設・活用先", record.destination]]],
+          ["現在の場所・観覧状況", "M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0 M14 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0",
+            [["所在地", point ? point.label + "・" + point.site : record.destination],
+              ["状況", record.status || "未確認"]]]
+        ];
+        for (const [label, shape, facts] of sections) {
+          const button = el("button");
+          const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          const path = document.createElementNS(svg.namespaceURI, "path");
+          svg.setAttribute("viewBox", "0 0 24 24");
+          svg.setAttribute("aria-hidden", "true");
+          svg.setAttribute("fill", "none");
+          svg.setAttribute("stroke", "currentColor");
+          svg.setAttribute("stroke-width", "1.7");
+          path.setAttribute("d", shape);
+          svg.appendChild(path);
+          button.appendChild(svg);
+          button.type = "button";
+          button.title = label;
+          button.setAttribute("aria-label", label + "：" + record.title);
+          button.setAttribute("aria-controls", details.id);
+          button.setAttribute("aria-expanded", "false");
+          button.addEventListener("click", function () {
+            const expand = button.getAttribute("aria-expanded") === "false";
+            for (const action of actions.children) action.setAttribute("aria-expanded", String(expand && action === button));
+            details.hidden = !expand;
+            if (expand) details.replaceChildren(overviewFactList(facts), el("p", "", record.note),
+              sources([[record.source_url, record.source_label || "原典"], ...(record.additionalSources || [])]));
+          });
+          actions.appendChild(button);
+        }
+        item.append(record.title, actions, details);
         list.appendChild(item);
       }
       panels[index].append(el("h3", "watchboard-subheading", theme.title), facts,
-        el("p", "", theme.note), sources(theme.links), el("h4", "", "mapの関連項目"), list, linkTo("map", "mapを開く"));
+        el("p", "", theme.note), sources(theme.links), el("h4", "", "関連項目"), list);
     }
 
     const filters = el("div", "legacy-filters");
@@ -12119,9 +12170,20 @@ window.EXPO_DATA = {
     canvas.height = height;
     canvas.setAttribute("aria-hidden", "true");
     const pins = el("div", "pins");
+    map.tabIndex = 0;
+    map.setAttribute("role", "region");
+    map.setAttribute("aria-label", "日本の移設先地図。拡大後は矢印キーで移動");
     map.append(canvas, pins);
+    const controls = el("div", "legacy-map-controls");
+    const zoomIn = el("button", "", "拡大");
+    const zoomOut = el("button", "", "縮小");
+    const reset = el("button", "", "全体表示");
+    for (const button of [zoomIn, zoomOut, reset]) {
+      button.type = "button";
+      controls.appendChild(button);
+    }
     const mapColumn = el("div");
-    mapColumn.append(map, el("p", "map-note", "ピンは所在地の目安。南西諸島は右下の小地図に表示。"),
+    mapColumn.append(controls, map, el("p", "map-note", "ピンは所在地の目安。拡大後はドラッグまたは矢印キーで移動。"),
       sources(data.mapSources));
     const guide = el("label", "legacy-places", "表示する場所");
     const locationsSelect = el("select");
@@ -12179,21 +12241,84 @@ window.EXPO_DATA = {
       ]), el("p", "", entry.note), refs);
       return article;
     }
+    const zoomLevels = [1, 1.5, 2.25, 3.375, 5, 7.5];
+    let zoomIndex = 0;
+    let panX = 0;
+    let panY = 0;
+    let drag;
+    let markerButtons = [];
+
     function project(x, y) {
-      if (x < 205 && y > 380) return [x * .73 + 445, (y - 380) * .73 + 352];
-      return [x * .81 + 72, y * 1.19 + 8];
+      const zoom = zoomLevels[zoomIndex];
+      return [(x * .90 + (width - 660 * .90) / 2) * zoom + panX,
+        (y * .90 + (height - 510 * .90) / 2) * zoom + panY];
     }
+    function zoomTo(next) {
+      const ratio = zoomLevels[next] / zoomLevels[zoomIndex];
+      panX = width / 2 - (width / 2 - panX) * ratio;
+      panY = height / 2 - (height / 2 - panY) * ratio;
+      zoomIndex = next;
+      updateMap();
+    }
+    function reveal(id) {
+      const point = locations[id];
+      if (!point || !zoomIndex) return;
+      const [x, y] = project(point.x * 6.6, point.y * 5.1);
+      panX += width / 2 - x;
+      panY += height / 2 - y;
+      updateMap();
+    }
+    function updateMap() {
+      const extra = zoomLevels[zoomIndex] - 1;
+      panX = Math.max(-width * extra, Math.min(0, panX));
+      panY = Math.max(-height * extra, Math.min(0, panY));
+      map.classList.toggle("is-zoomed", zoomIndex > 0);
+      zoomOut.disabled = zoomIndex === 0;
+      zoomIn.disabled = zoomIndex === zoomLevels.length - 1;
+      const markers = markerButtons.map(function ([id, pin]) {
+        const point = locations[id];
+        const [x, y] = project(point.x * 6.6, point.y * 5.1);
+        const [dx, dy] = offsets[id] || [0, 0];
+        pin.style.left = (x + dx) * 100 / width + "%";
+        pin.style.top = (y + dy) * 100 / height + "%";
+        pin.hidden = x + dx < 12 || x + dx > width - 12 || y + dy < 12 || y + dy > height - 12;
+        return [x, y, dx, dy];
+      });
+      draw(markers);
+    }
+    zoomIn.addEventListener("click", () => zoomTo(zoomIndex + 1));
+    zoomOut.addEventListener("click", () => zoomTo(zoomIndex - 1));
+    reset.addEventListener("click", () => zoomTo(0));
+    map.addEventListener("keydown", function (event) {
+      const step = { ArrowLeft: [48, 0], ArrowRight: [-48, 0], ArrowUp: [0, 48], ArrowDown: [0, -48] }[event.key];
+      if (!step || !zoomIndex) return;
+      event.preventDefault();
+      panX += step[0];
+      panY += step[1];
+      updateMap();
+    });
+    map.addEventListener("pointerdown", function (event) {
+      if (!zoomIndex || !event.isPrimary || event.button !== 0 || event.target.closest("button")) return;
+      drag = [event.clientX, event.clientY, panX, panY];
+      map.setPointerCapture(event.pointerId);
+      map.classList.add("is-dragging");
+    });
+    map.addEventListener("pointermove", function (event) {
+      if (!drag || !map.hasPointerCapture(event.pointerId)) return;
+      panX = drag[2] + (event.clientX - drag[0]) * width / map.clientWidth;
+      panY = drag[3] + (event.clientY - drag[1]) * height / map.clientHeight;
+      updateMap();
+    });
+    map.addEventListener("lostpointercapture", function () {
+      drag = undefined;
+      map.classList.remove("is-dragging");
+    });
+
     function draw(markers) {
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
       ctx.clearRect(0, 0, width, height);
-      ctx.fillStyle = "#1b322a";
-      ctx.fillRect(441, 325, 172, 111);
       ctx.strokeStyle = "#789889";
-      ctx.strokeRect(441.5, 325.5, 171, 110);
-      ctx.fillStyle = "#e1ece5";
-      ctx.font = "15px sans-serif";
-      ctx.fillText("南西諸島", 452, 348);
       ctx.fillStyle = "#426451";
       for (const ring of data.mapRings) {
         ctx.beginPath();
@@ -12236,31 +12361,29 @@ window.EXPO_DATA = {
       const visible = matches.filter(entry => !place || entry.place === place || district(entry) === place);
       count.textContent = matches.length + "件" + (place ? "・選択した場所に" + visible.length + "件" : "");
       detail.replaceChildren(...(visible.length ? visible.map(card) : [el("p", "state", "該当する項目なし")]));
-      const markers = [];
       pins.replaceChildren();
-      keys.forEach(function (id, index) {
-        const point = locations[id];
-        const [x, y] = project(point.x * 6.6, point.y * 5.1);
-        const [dx, dy] = offsets[id] || [0, 0];
-        markers.push([x, y, dx, dy]);
+      markerButtons = keys.map(function (id, index) {
         const pin = el("button", "pin");
         pin.type = "button";
         pin.dataset.location = id;
         pin.appendChild(el("span", "", String(index + 1)));
         pin.setAttribute("aria-label", choices[index][1]);
         pin.setAttribute("aria-pressed", String(id === place));
-        pin.style.left = (x + dx) * 100 / width + "%";
-        pin.style.top = (y + dy) * 100 / height + "%";
         pin.addEventListener("click", function () {
           place = place === id ? "" : id;
           paint();
           pins.querySelector('[data-location="' + id + '"]').focus({ preventScroll: true });
         });
         pins.appendChild(pin);
+        return [id, pin];
       });
-      draw(markers);
+      updateMap();
     }
-    locationsSelect.addEventListener("change", function () { place = locationsSelect.value; paint(); });
+    locationsSelect.addEventListener("change", function () {
+      place = locationsSelect.value;
+      paint();
+      reveal(place);
+    });
     paint();
     openLegacyRoute = function (view, id) {
       const item = records.find(entry => entry.id === id);
@@ -12269,6 +12392,7 @@ window.EXPO_DATA = {
         for (const select of [method, status, year, geography]) select.value = "";
         place = item.place || district(item);
         paint();
+        reveal(place);
       }
       selectTab(views.indexOf(view));
       const target = item ? document.getElementById("legacy-record-" + item.id) : tabs.children[views.indexOf(view)];
