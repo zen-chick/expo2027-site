@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'sha256-4BPcLuHMAHH26tgccOFoWubRIJr3oDS30hcufiCimVU=' 'sha256-smkB/7dKpMzE1bcfgoG4ASoVBYR8QzcZ7NiiV1ntL3s='; style-src 'sha256-ipkkcbf3FoHTOAJpp73I23YUGIErsC3m5hLvdozNaGs='; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'sha256-ZC3XHn7CYVlQ0Fo4GsqMyvLlNQtrdslF8gP5EpyCwQI=' 'sha256-ikzsVdvEah+ioNlonTXdJFo2lWLHmp8b+NCeV/r98rU='; style-src 'sha256-zH9TSfheG84TlTYYOY9Cqx0g9jw4M8i2W/QsCVapi5M='; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'">
 <title>GREEN×EXPO 2027｜非公式ガイド</title>
 <link rel="icon" href="data:,">
 <style>
@@ -2958,6 +2958,31 @@ button.retry {
 .venue-coordinate-plane [data-point="yokohama-bank-green-wall"] { left: 27.8%; top: 17.5%; }
 .venue-coordinate-plane [data-point="nippon-life-botanical-garden"] { left: 66.8%; top: 46%; }
 .venue-coordinate-plane [data-point="suntory-green-go-round"] { left: 53.4%; top: 20.8%; }
+
+.expo-legacy-browser .legacy-proportional-map { aspect-ratio: 650 / 450; }
+.expo-legacy-browser .legacy-genres, .expo-legacy-browser .legacy-filters, .international-tabs {
+  display:flex; flex-wrap:wrap; gap:6px; padding:6px 0; align-items:center;
+}
+.expo-legacy-browser .legacy-genres button, .international-tabs button { padding:0 10px; min-block-size:44px; }
+.expo-legacy-browser .legacy-genres button[aria-pressed="true"], .international-tabs button[aria-selected="true"] {
+  color:var(--main); border-color:var(--main);
+}
+.expo-legacy-browser .legacy-filters label, .expo-legacy-browser .legacy-places { display:grid; gap:4px; }
+.expo-legacy-browser :is(.legacy-filters, .legacy-places) select { max-inline-size:100%; }
+.expo-legacy-browser .legacy-places { margin-block-end:8px; }
+.expo-legacy-browser .record h4 { margin:7px 0; }
+.expo-legacy-browser .record .overview-fact { grid-template-columns:minmax(88px, 35%) 1fr; }
+.expo-legacy-browser .legacy-related { padding-inline-start:1.5em; }
+.expo-legacy-browser .pin:is(:focus-visible, [aria-pressed="true"]) { z-index:1; }
+.expo-legacy-browser .sources { margin-block:7px; }
+.international-tabs, .international-entries { padding-inline:var(--row-inset, 10px); }
+.international-tabs { border-block-end:1px solid var(--rule); }
+.international-entries { padding-block:12px; }
+.international-tabs button { font:inherit; border:1px solid var(--rule); border-radius:4px; background:var(--surface); }
+@media (max-width:680px) {
+  .expo-legacy-browser .pin { inline-size:24px; min-inline-size:24px; min-block-size:24px; }
+  .expo-legacy-browser .pin span { inline-size:21px; block-size:21px; font-size:12px; }
+}
 </style>
 </head>
 <body class="watchboard">
@@ -4707,6 +4732,22 @@ window.EXPO_DATA = {
         "publisher": "日本政府苑",
         "kind": "公式",
         "scope": "expo"
+      },
+      {
+        "source_url": "https://www.townnews.co.jp/0113/2026/12/26/869407.html",
+        "date": "2026-12-26",
+        "title": "清水建設が「シミズ 森のまち」の工事現場を公開、大屋根リング材を再利用",
+        "publisher": "タウンニュース",
+        "kind": "NEWS",
+        "facility": "シミズ 森のまち"
+      },
+      {
+        "source_url": "https://www.hamakei.com/headline/13377/",
+        "date": "2026-12-29",
+        "title": "会期中の盆踊り「みんなのぼんおどり！」は計70日間の予定",
+        "publisher": "ヨコハマ経済新聞",
+        "kind": "NEWS",
+        "scope": "expo"
       }
     ],
     "access": [
@@ -4896,284 +4937,6 @@ window.EXPO_DATA = {
         },
         "expo-legacy": {
           "label": "EXPOlegacy",
-          "groups": [
-            {
-              "title": "GREEN×EXPO 2027への継承",
-              "entries": [
-                {
-                  "title": "大屋根リング → KAJIMA TREE",
-                  "note": "大阪・関西万博の木材を補修・加工し、横浜の木造タワーの構造材に活用。",
-                  "source_url": "https://www.kajima.co.jp/sp_contents/expo2027yokohama/features/articles02/",
-                  "source_label": "鹿島建設 大屋根リングの再利用",
-                  "links": [
-                    [
-                      "map-place-pavilion-14",
-                      "KAJIMA TREEの位置"
-                    ],
-                    [
-                      "news",
-                      "新着情報"
-                    ]
-                  ],
-                  "years": [
-                    2025,
-                    2027
-                  ],
-                  "group": "GREEN×EXPO 2027への継承",
-                  "place": "yokohama",
-                  "type": "部材の再利用",
-                  "status": "再利用を公表",
-                  "additionalSources": [
-                    [
-                      "https://expo2027yokohama.or.jp/news/detail/001777.html",
-                      "再利用事業の発表"
-                    ]
-                  ]
-                },
-                {
-                  "title": "大屋根リング → かながわ館・シミズ 森のまち",
-                  "note": "かながわ館の屋外庭園では花壇やデッキに活用。シミズ 森のまちもリング材を再利用予定。",
-                  "source_url": "https://bie-bureauinternationaldesexpos.bie-paris.org/site/en/latest/blog/entry/five-components-of-expo-2025-osaka-kansai-that-will-make-an-appearance-at-horticultural-expo-2027-yokohama",
-                  "source_label": "BIE 大阪・関西万博から横浜へ引き継がれる5つの事例",
-                  "links": [
-                    [
-                      "map-place-pavilion-24",
-                      "かながわ館の位置"
-                    ],
-                    [
-                      "map-place-pavilion-19",
-                      "シミズ 森のまちの位置"
-                    ]
-                  ],
-                  "years": [
-                    2027
-                  ],
-                  "group": "GREEN×EXPO 2027への継承",
-                  "place": "yokohama",
-                  "status": "一部再利用予定"
-                },
-                {
-                  "title": "ドバイ万博日本館・ウーマンズ パビリオン → はなめぐり",
-                  "note": "ドバイ万博日本館と大阪・関西万博ウーマンズ パビリオンで使われた構造材を、横浜の屋内出展施設に再利用。",
-                  "source_url": "https://expo2027yokohama.or.jp/news/detail/001571.html",
-                  "source_label": "GREEN×EXPO協会 屋内出展施設の発表",
-                  "links": [
-                    [
-                      "map-place-pavilion-03",
-                      "はなめぐりの位置"
-                    ]
-                  ],
-                  "years": [
-                    2027
-                  ],
-                  "group": "GREEN×EXPO 2027への継承",
-                  "place": "yokohama"
-                },
-                {
-                  "title": "アイルランド館・UTAGE → メインゲート・会場内レストラン",
-                  "note": "アイルランド館の木製外装材をメインゲートとレストランに再利用予定。レストランにはUTAGEの天井に使われた構造部材も活用。",
-                  "source_url": "https://bie-bureauinternationaldesexpos.bie-paris.org/site/en/latest/blog/entry/five-components-of-expo-2025-osaka-kansai-that-will-make-an-appearance-at-horticultural-expo-2027-yokohama",
-                  "source_label": "BIE 大阪・関西万博から横浜へ引き継がれる5つの事例",
-                  "links": [
-                    [
-                      "map-place-main-gate",
-                      "メインゲートの位置"
-                    ]
-                  ],
-                  "years": [
-                    2027
-                  ],
-                  "group": "GREEN×EXPO 2027への継承",
-                  "place": "yokohama",
-                  "status": "再利用予定"
-                },
-                {
-                  "title": "イタリア館の屋上庭園 → 横浜のイタリア館",
-                  "note": "大阪・関西万博の屋上庭園を再構成して再利用。横浜のイタリア館は農と食ビレッジ6A区画。",
-                  "source_url": "https://italy-greenexpo2027yokohama.jp/italy-at-green-expo/",
-                  "source_label": "イタリア館 公式施設案内",
-                  "years": [
-                    2027
-                  ],
-                  "group": "GREEN×EXPO 2027への継承",
-                  "place": "yokohama"
-                },
-                {
-                  "title": "ノモの国 → やさしくなりたい。STUDIO",
-                  "note": "大阪・関西万博のパナソニックグループパビリオン「ノモの国」を、東邦レオの横浜出展に再利用。",
-                  "source_url": "https://expo2027yokohama.or.jp/learn-enjoy/village-theme",
-                  "source_label": "GREEN×EXPO協会 Village出展案内",
-                  "links": [
-                    [
-                      "map-place-pavilion-16",
-                      "STUDIOの位置"
-                    ],
-                    [
-                      "pavilions",
-                      "パビリオン一覧"
-                    ]
-                  ],
-                  "years": [
-                    2027
-                  ],
-                  "group": "GREEN×EXPO 2027への継承",
-                  "place": "yokohama"
-                },
-                {
-                  "title": "null² → null⁴",
-                  "note": "大阪・関西万博の展示体験とコンセプトを継承。横浜では里山ビレッジに出展。",
-                  "source_url": "https://expo2027yokohama.or.jp/assets/docs/news/07_dai42kairijikaisiryouissiki.pdf#page=39",
-                  "source_label": "GREEN×EXPO協会 第42回理事会資料（PDF）",
-                  "links": [
-                    [
-                      "map-place-pavilion-05",
-                      "null⁴の位置"
-                    ]
-                  ],
-                  "years": [
-                    2027
-                  ],
-                  "group": "GREEN×EXPO 2027への継承",
-                  "place": "yokohama"
-                },
-                {
-                  "title": "ミャクミャク → スペシャルサポーター",
-                  "note": "大阪・関西万博の公式キャラクターが、GREEN×EXPO 2027のスペシャルサポーターに就任。",
-                  "source_url": "https://www.expo2025.or.jp/news/news-20261203-01/",
-                  "source_label": "大阪・関西万博協会の発表",
-                  "links": [
-                    [
-                      "schedule",
-                      "花博のスケジュール"
-                    ]
-                  ],
-                  "years": [
-                    2027
-                  ],
-                  "group": "GREEN×EXPO 2027への継承",
-                  "status": "就任"
-                },
-                {
-                  "title": "未来につなぐ万博展 → Blooming RING Action",
-                  "note": "大阪・関西万博の巡回展で横浜花博を紹介。福岡・札幌・仙台で応援企画を実施し、PRブースではボランティア募集も案内。",
-                  "source_url": "https://prtimes.jp/main/html/rd/p/000000072.000097656.html",
-                  "source_label": "GREEN×EXPO協会 メモリアルキャラバン出展発表",
-                  "links": [
-                    [
-                      "blooming",
-                      "Bloomingの開催案内"
-                    ],
-                    [
-                      "volunteer-board",
-                      "ボランティア案内"
-                    ]
-                  ],
-                  "years": [
-                    2027
-                  ],
-                  "group": "GREEN×EXPO 2027への継承"
-                },
-                {
-                  "title": "大阪・関西万博の樹木6本 → 横浜の花博会場",
-                  "note": "大阪・関西万博会場から樹木6本を移植する計画。2026年3月6日に横浜の会場へ搬入。",
-                  "source_url": "https://www.expo2025.or.jp/news/news-20260309-01/",
-                  "source_label": "大阪・関西万博協会 樹木の継承発表",
-                  "years": [
-                    2027
-                  ],
-                  "group": "GREEN×EXPO 2027への継承",
-                  "place": "yokohama",
-                  "status": "搬入済み"
-                }
-              ]
-            },
-            {
-              "title": "過去の万博と会場跡",
-              "entries": [
-                {
-                  "title": "2025 大阪・関西万博",
-                  "note": "大阪・夢洲で開催。会期は2025年4月13日〜10月13日。",
-                  "source_url": "https://www.expo2025.or.jp/overview/",
-                  "source_label": "大阪・関西万博の公式概要",
-                  "years": [
-                    2025
-                  ],
-                  "group": "過去の万博と会場跡"
-                },
-                {
-                  "title": "2005 愛・地球博 → 愛・地球博記念公園",
-                  "note": "愛知県の長久手会場跡地をモリコロパークとして整備。",
-                  "source_url": "https://aichinow.pref.aichi.jp/spots/detail/27/",
-                  "source_label": "愛知県公式観光サイト 愛・地球博記念公園",
-                  "years": [
-                    1970
-                  ],
-                  "group": "過去の万博と会場跡"
-                },
-                {
-                  "title": "1990 花の万博 → 花博記念公園鶴見緑地",
-                  "note": "大阪・鶴見緑地で開催。跡地の公園には国際庭園の跡地や茶室が残る。",
-                  "source_url": "https://www.tsurumi-ryokuchi.jp/facility/yamanoarea.html",
-                  "source_label": "花博記念公園鶴見緑地 山のエリア",
-                  "links": [
-                    [
-                      "overview",
-                      "GREEN×EXPO 2027の開催概要"
-                    ]
-                  ],
-                  "years": [
-                    1970
-                  ],
-                  "group": "過去の万博と会場跡"
-                },
-                {
-                  "title": "1970 大阪万博 → 万博記念公園",
-                  "note": "太陽の塔を大阪府吹田市の会場跡地に保存。塔の内部展示も再生・公開。",
-                  "source_url": "https://www.expo70-park.jp/cause/expo/tower-of-sun/",
-                  "source_label": "万博記念公園 太陽の塔",
-                  "years": [
-                    1970
-                  ],
-                  "group": "過去の万博と会場跡",
-                  "place": "suita"
-                }
-              ]
-            },
-            {
-              "title": "横浜会場外への再利用",
-              "entries": [
-                {
-                  "title": "大屋根リングの木材 → 石川県珠洲市",
-                  "note": "令和6年能登半島地震の復興公営住宅（仮称・大谷町団地）での活用事業。",
-                  "source_url": "https://www.city.suzu.lg.jp/soshiki/5/23677.html",
-                  "source_label": "珠洲市 復興公営住宅整備事業",
-                  "years": [
-                    2025
-                  ],
-                  "group": "横浜会場外への再利用",
-                  "place": "suzu",
-                  "type": "部材の再利用",
-                  "status": "事業計画",
-                  "additionalSources": [
-                    [
-                      "https://www.city.suzu.lg.jp/soshiki/5/23812.html",
-                      "再利用事業の発表"
-                    ]
-                  ]
-                },
-                {
-                  "title": "万博の展示物 → 関西3空港",
-                  "note": "大阪・関西万博の展示物や作品を関西国際空港・大阪国際空港（伊丹）・神戸空港へ。空港ごとの作品と展示場所は運営元の案内を参照。",
-                  "source_url": "https://www.kansai-airports.co.jp/special/expo-legacy-project/",
-                  "source_label": "関西エアポート 万博レガシー展示案内",
-                  "years": [
-                    2025
-                  ],
-                  "group": "横浜会場外への再利用"
-                }
-              ]
-            }
-          ],
           "locations": {
             "suita": {
               "label": "大阪府吹田市",
@@ -5206,63 +4969,158 @@ window.EXPO_DATA = {
               "latitude": 35.49,
               "x": 68.712,
               "y": 45.686
+            },
+            "nagakute": {
+              "label": "愛知県長久手市",
+              "site": "愛・地球博記念公園",
+              "x": 58.708,
+              "y": 47.087
+            },
+            "tsurumi": {
+              "label": "大阪市",
+              "site": "花博記念公園鶴見緑地",
+              "x": 52.375,
+              "y": 49.087
+            },
+            "yumeshima": {
+              "label": "大阪市",
+              "site": "夢洲",
+              "x": 51.583,
+              "y": 49.348
+            },
+            "yao": {
+              "label": "大阪府八尾市",
+              "site": "市立学校など・八尾市役所",
+              "x": 52.5,
+              "y": 49.435
+            },
+            "tokoname": {
+              "label": "愛知県常滑市",
+              "site": "INAXライブミュージアム",
+              "x": 57.667,
+              "y": 48.348
+            },
+            "imabari": {
+              "label": "愛媛県今治市",
+              "site": "全国植樹祭の会場",
+              "x": 41.833,
+              "y": 52.043
+            },
+            "awaji": {
+              "label": "兵庫県淡路市",
+              "site": "パソナグループの拠点",
+              "x": 49.667,
+              "y": 50.087
+            },
+            "oi": {
+              "label": "福井県おおい町",
+              "site": "福井県こども家族館",
+              "x": 52.583,
+              "y": 45.696
+            },
+            "ishigaki": {
+              "label": "沖縄県石垣市",
+              "site": "730交差点前",
+              "x": 4.833,
+              "y": 94.174
+            },
+            "yamanashi": {
+              "label": "山梨県忍野村",
+              "site": "ファナック",
+              "x": 66.083,
+              "y": 45.87
             }
           },
           "themes": {
             "1970": {
-              "title": "1970年の建物が残る場所",
-              "note": "当時の施設をその場で活用した例と、別の場所に移して使う例。"
-            },
-            "2025": {
-              "title": "閉幕後の再利用",
-              "note": "展示物として残ったものと、部材として新しい用途に使われるもの。"
-            },
-            "2027": {
-              "title": "横浜花博への継承",
-              "note": "大屋根リング材が、横浜で新しい建物の部材に。"
-            }
-          },
-          "newEntries": [
-            {
-              "title": "鉄鋼館 → EXPO’70パビリオン",
-              "note": "1970年の出展館を、万博記念公園の博覧会記念館として活用。",
-              "source_url": "https://www.expo70-park.jp/facility/watchlearn/",
-              "years": [
-                1970
+              "title": "日本万国博覧会（大阪万博）",
+              "venue": "大阪府吹田市・千里丘陵",
+              "dates": [
+                "1970-03-15",
+                "1970-09-13"
               ],
-              "type": "現地保存",
-              "status": "公開中",
-              "place": "suita"
-            },
-            {
-              "title": "ラオス館 → 昭和寺",
-              "note": "大阪万博のラオス館を長野県へ移設し、寺院として活用。",
-              "source_url": "https://www.expo70-park.jp/event/74555/",
-              "years": [
-                1970
+              "classification": "国際博覧会（World Expo）",
+              "note": "太陽の塔や旧鉄鋼館を会場跡で活用。ラオス館は長野県諏訪市へ。",
+              "records": [
+                "tower",
+                "steel",
+                "laos"
               ],
-              "type": "建物の移設",
-              "status": "移設済み",
-              "place": "suwa",
-              "additionalSources": [
+              "links": [
                 [
-                  "https://news.1242.com/article/191641",
-                  "所在地の出典"
+                  "https://www.expo70-park.jp/cause/expo/",
+                  "万博記念公園の開催記録"
+                ],
+                [
+                  "https://bie-expo.bie-paris.org/site/en/1970-osaka?layout=bieparis%3Aexpo&view=bieexpo",
+                  "BIE開催記録"
                 ]
               ]
             },
-            {
-              "title": "いのち球モニュメント → 万博記念公園",
-              "note": "2025年の展示作品を、1970年の会場跡にある大地の池北側へ移設。",
-              "source_url": "https://www.expo70-park.jp/facility/watchlearn/",
-              "years": [
-                2025
+            "2025": {
+              "title": "2025年日本国際博覧会（大阪・関西万博）",
+              "venue": "大阪市・夢洲",
+              "dates": [
+                "2025-04-13",
+                "2025-10-13"
               ],
-              "type": "展示物の移設",
-              "status": "移設済み",
-              "place": "suita"
+              "classification": "登録博（World Expo）",
+              "note": "閉幕後の展示作品・建物・木材を各地で活用。夢洲では大屋根リングの一部を保存する計画。",
+              "records": [
+                "ring-site",
+                "portugal-window",
+                "suzu-housing",
+                "blue-metz"
+              ],
+              "links": [
+                [
+                  "https://www.expo2025.or.jp/officialrecord/",
+                  "大阪・関西万博公式記録"
+                ],
+                [
+                  "https://bie-bureauinternationaldesexpos.bie-paris.org/site/en/news-announcements/world-expo/bie-general-assembly-grants-registration-to-world-expo-2025-osaka-kansai",
+                  "BIEの登録記録"
+                ],
+                [
+                  "https://www.expo2025.or.jp/project/",
+                  "テーマ事業のプロデューサー・協賛"
+                ],
+                [
+                  "https://www.expo2025.or.jp/sponsorship/development-operation/",
+                  "会場整備・運営の協賛"
+                ]
+              ]
+            },
+            "2027": {
+              "title": "2027年国際園芸博覧会（GREEN×EXPO 2027）",
+              "venue": "神奈川県横浜市・旧上瀬谷通信施設",
+              "dates": [
+                "2027-03-19",
+                "2027-09-26"
+              ],
+              "classification": "国際園芸博覧会（A1、AIPH承認・BIE認定）",
+              "note": "大阪・関西万博の木材や展示の一部を横浜で活用。ベオグラードでは同年に認定博が開催される。",
+              "records": [
+                "tree",
+                "hanameguri",
+                "null"
+              ],
+              "links": [
+                [
+                  "https://expo2027yokohama.or.jp/about/overview/",
+                  "GREEN×EXPO協会の開催概要"
+                ],
+                [
+                  "https://partners.bie-paris.org/site/en/news-announcements/bie-activity/177th-general-assembly-of-the-bie",
+                  "BIE 横浜・ベオグラードの開催準備"
+                ],
+                [
+                  "https://expo2027yokohama.or.jp/sponsorship/sponsorship/",
+                  "GREEN×EXPO 2027の協賛"
+                ]
+              ]
             }
-          ],
+          },
           "mapRings": [
             [
               [
@@ -9112,6 +8970,661 @@ window.EXPO_DATA = {
                 286.2
               ]
             ]
+          ],
+          "records": [
+            {
+              "title": "大屋根リング → KAJIMA TREE",
+              "note": "大阪・関西万博の木材を補修・加工し、横浜の木造タワーの構造材に活用。",
+              "source_url": "https://www.kajima.co.jp/sp_contents/expo2027yokohama/features/articles02/",
+              "source_label": "鹿島建設 大屋根リングの再利用",
+              "links": [
+                [
+                  "map-place-pavilion-14",
+                  "KAJIMA TREEの位置"
+                ],
+                [
+                  "news",
+                  "新着情報"
+                ]
+              ],
+              "years": [
+                2025,
+                2027
+              ],
+              "group": "GREEN×EXPO 2027への継承",
+              "place": "yokohama",
+              "status": "会期中公開予定",
+              "additionalSources": [
+                [
+                  "https://expo2027yokohama.or.jp/news/detail/001777.html",
+                  "再利用事業の発表"
+                ]
+              ],
+              "id": "tree",
+              "origin": "大屋根リング木材",
+              "destination": "KAJIMA TREE（横浜）",
+              "genre": "materials",
+              "method": "部材の再利用"
+            },
+            {
+              "title": "大屋根リング → かながわ館・シミズ 森のまち",
+              "note": "かながわ館の屋外庭園では花壇やデッキに活用。シミズ 森のまちもリング材を再利用予定。",
+              "source_url": "https://bie-bureauinternationaldesexpos.bie-paris.org/site/en/latest/blog/entry/five-components-of-expo-2025-osaka-kansai-that-will-make-an-appearance-at-horticultural-expo-2027-yokohama",
+              "source_label": "BIE 大阪・関西万博から横浜へ引き継がれる5つの事例",
+              "links": [
+                [
+                  "map-place-pavilion-24",
+                  "かながわ館の位置"
+                ],
+                [
+                  "map-place-pavilion-19",
+                  "シミズ 森のまちの位置"
+                ]
+              ],
+              "years": [
+                2025,
+                2027
+              ],
+              "group": "GREEN×EXPO 2027への継承",
+              "place": "yokohama",
+              "status": "会期中公開予定",
+              "id": "kanagawa",
+              "origin": "大屋根リング木材",
+              "destination": "かながわ館・シミズ 森のまち",
+              "genre": "materials",
+              "method": "部材の再利用"
+            },
+            {
+              "title": "ドバイ万博日本館・ウーマンズ パビリオン → はなめぐり",
+              "note": "ドバイ万博日本館と大阪・関西万博ウーマンズ パビリオンで使われた構造材を、横浜の屋内出展施設に再利用。",
+              "source_url": "https://expo2027yokohama.or.jp/news/detail/001571.html",
+              "source_label": "GREEN×EXPO協会 屋内出展施設の発表",
+              "links": [
+                [
+                  "map-place-pavilion-03",
+                  "はなめぐりの位置"
+                ]
+              ],
+              "years": [
+                2025,
+                2027
+              ],
+              "group": "GREEN×EXPO 2027への継承",
+              "place": "yokohama",
+              "id": "hanameguri",
+              "origin": "ドバイ万博日本館と大阪のウーマンズ パビリオンの構造材",
+              "destination": "はなめぐり（横浜）",
+              "genre": "materials",
+              "method": "部材の再利用",
+              "status": "会期中公開予定"
+            },
+            {
+              "title": "アイルランド館・UTAGE → メインゲート・会場内レストラン",
+              "note": "アイルランド館の木製外装材をメインゲートとレストランに再利用予定。レストランにはUTAGEの天井に使われた構造部材も活用。",
+              "source_url": "https://bie-bureauinternationaldesexpos.bie-paris.org/site/en/latest/blog/entry/five-components-of-expo-2025-osaka-kansai-that-will-make-an-appearance-at-horticultural-expo-2027-yokohama",
+              "source_label": "BIE 大阪・関西万博から横浜へ引き継がれる5つの事例",
+              "links": [
+                [
+                  "map-place-main-gate",
+                  "メインゲートの位置"
+                ]
+              ],
+              "years": [
+                2025,
+                2027
+              ],
+              "group": "GREEN×EXPO 2027への継承",
+              "place": "yokohama",
+              "status": "会期中公開予定",
+              "id": "gate",
+              "origin": "アイルランド館外装材・UTAGEの天井部材",
+              "destination": "メインゲート・会場内レストラン（横浜）",
+              "genre": "food",
+              "method": "部材の再利用"
+            },
+            {
+              "title": "イタリア館の屋上庭園 → 横浜のイタリア館",
+              "note": "大阪・関西万博の屋上庭園を再構成して再利用。横浜のイタリア館は農と食ビレッジ6A区画。",
+              "source_url": "https://italy-greenexpo2027yokohama.jp/italy-at-green-expo/",
+              "source_label": "イタリア館 公式施設案内",
+              "years": [
+                2025,
+                2027
+              ],
+              "group": "GREEN×EXPO 2027への継承",
+              "place": "yokohama",
+              "id": "italy",
+              "origin": "イタリア館の屋上庭園",
+              "destination": "横浜のイタリア館",
+              "genre": "architecture",
+              "method": "展示の再利用",
+              "status": "会期中公開予定"
+            },
+            {
+              "title": "ノモの国 → やさしくなりたい。STUDIO",
+              "note": "大阪・関西万博のパナソニックグループパビリオン「ノモの国」を、東邦レオの横浜出展に再利用。",
+              "source_url": "https://expo2027yokohama.or.jp/learn-enjoy/village-theme",
+              "source_label": "GREEN×EXPO協会 Village出展案内",
+              "links": [
+                [
+                  "map-place-pavilion-16",
+                  "STUDIOの位置"
+                ],
+                [
+                  "pavilions",
+                  "パビリオン一覧"
+                ]
+              ],
+              "years": [
+                2025,
+                2027
+              ],
+              "group": "GREEN×EXPO 2027への継承",
+              "place": "yokohama",
+              "id": "nomo",
+              "origin": "パナソニックグループパビリオン「ノモの国」",
+              "destination": "やさしくなりたい。STUDIO（横浜）",
+              "genre": "materials",
+              "method": "部材の再利用",
+              "status": "会期中公開予定"
+            },
+            {
+              "title": "null² → null⁴",
+              "note": "大阪・関西万博の展示体験とコンセプトを継承。横浜では里山ビレッジに出展。",
+              "source_url": "https://expo2027yokohama.or.jp/assets/docs/news/07_dai42kairijikaisiryouissiki.pdf#page=39",
+              "source_label": "GREEN×EXPO協会 第42回理事会資料（PDF）",
+              "links": [
+                [
+                  "map-place-pavilion-05",
+                  "null⁴の位置"
+                ]
+              ],
+              "years": [
+                2025,
+                2027
+              ],
+              "group": "GREEN×EXPO 2027への継承",
+              "place": "yokohama",
+              "id": "null",
+              "origin": "null²の展示体験と企画",
+              "destination": "null⁴（横浜）",
+              "genre": "exhibits",
+              "method": "企画継承",
+              "status": "会期中公開予定",
+              "credits": [
+                [
+                  "null² プロデューサー",
+                  "落合陽一"
+                ]
+              ],
+              "additionalSources": [
+                [
+                  "https://www.expo2025.or.jp/expo-archive/project/ochiai/team.html",
+                  "null² 制作チーム"
+                ],
+                [
+                  "https://www.expo2025.or.jp/project/",
+                  "テーマ事業の協賛"
+                ]
+              ]
+            },
+            {
+              "title": "ミャクミャク → スペシャルサポーター",
+              "note": "大阪・関西万博の公式キャラクターが、GREEN×EXPO 2027のスペシャルサポーターに就任。",
+              "source_url": "https://www.expo2025.or.jp/news/news-20261203-01/",
+              "source_label": "大阪・関西万博協会の発表",
+              "links": [
+                [
+                  "schedule",
+                  "花博のスケジュール"
+                ]
+              ],
+              "years": [
+                2025,
+                2027
+              ],
+              "group": "GREEN×EXPO 2027への継承",
+              "status": "就任発表",
+              "id": "myaku",
+              "origin": "大阪・関西万博の公式キャラクター",
+              "destination": "GREEN×EXPO 2027 スペシャルサポーター",
+              "genre": "exhibits",
+              "method": "企画継承"
+            },
+            {
+              "title": "未来につなぐ万博展 → Blooming RING Action",
+              "note": "大阪・関西万博の巡回展で横浜花博を紹介。福岡・札幌・仙台で応援企画を実施し、PRブースではボランティア募集も案内。",
+              "source_url": "https://prtimes.jp/main/html/rd/p/000000072.000097656.html",
+              "source_label": "GREEN×EXPO協会 メモリアルキャラバン出展発表",
+              "links": [
+                [
+                  "blooming",
+                  "Bloomingの開催案内"
+                ],
+                [
+                  "volunteer-board",
+                  "ボランティア案内"
+                ]
+              ],
+              "years": [
+                2025,
+                2027
+              ],
+              "group": "GREEN×EXPO 2027への継承",
+              "id": "blooming",
+              "origin": "未来につなぐ万博展",
+              "destination": "Blooming RING Action",
+              "genre": "exhibits",
+              "method": "企画継承",
+              "status": "開催記録"
+            },
+            {
+              "title": "大阪・関西万博の樹木6本 → 横浜の花博会場",
+              "note": "大阪・関西万博会場から樹木6本を移植する計画。2026年3月6日に横浜の会場へ搬入。",
+              "source_url": "https://www.expo2025.or.jp/news/news-20260309-01/",
+              "source_label": "大阪・関西万博協会 樹木の継承発表",
+              "years": [
+                2025,
+                2027
+              ],
+              "group": "GREEN×EXPO 2027への継承",
+              "place": "yokohama",
+              "status": "搬入済み",
+              "id": "trees",
+              "origin": "大阪・関西万博会場の樹木6本",
+              "destination": "横浜の花博会場",
+              "genre": "exhibits",
+              "method": "樹木の移植"
+            },
+            {
+              "title": "2005 愛・地球博 → 愛・地球博記念公園",
+              "note": "愛知県の長久手会場跡地をモリコロパークとして整備。",
+              "source_url": "https://aichinow.pref.aichi.jp/spots/detail/27/",
+              "source_label": "愛知県公式観光サイト 愛・地球博記念公園",
+              "years": [
+                2005
+              ],
+              "group": "過去の万博と会場跡",
+              "id": "aichi",
+              "origin": "愛・地球博 長久手会場",
+              "destination": "愛・地球博記念公園",
+              "genre": "architecture",
+              "method": "会場跡の活用",
+              "status": "公開中",
+              "place": "nagakute"
+            },
+            {
+              "title": "1990 花の万博 → 花博記念公園鶴見緑地",
+              "note": "大阪・鶴見緑地で開催。跡地の公園には国際庭園の跡地や茶室が残る。",
+              "source_url": "https://www.tsurumi-ryokuchi.jp/facility/yamanoarea.html",
+              "source_label": "花博記念公園鶴見緑地 山のエリア",
+              "links": [
+                [
+                  "overview",
+                  "GREEN×EXPO 2027の開催概要"
+                ]
+              ],
+              "years": [
+                1990
+              ],
+              "group": "過去の万博と会場跡",
+              "id": "tsurumi",
+              "origin": "国際花と緑の博覧会 会場",
+              "destination": "花博記念公園鶴見緑地",
+              "genre": "architecture",
+              "method": "会場跡の活用",
+              "status": "公開中",
+              "place": "tsurumi"
+            },
+            {
+              "title": "1970 大阪万博 → 万博記念公園",
+              "note": "太陽の塔を大阪府吹田市の会場跡地に保存。塔の内部展示も再生・公開。",
+              "source_url": "https://www.expo70-park.jp/cause/expo/tower-of-sun/",
+              "source_label": "万博記念公園 太陽の塔",
+              "years": [
+                1970
+              ],
+              "group": "過去の万博と会場跡",
+              "place": "suita",
+              "id": "tower",
+              "origin": "太陽の塔",
+              "destination": "万博記念公園",
+              "genre": "architecture",
+              "method": "現地保存",
+              "status": "公開中",
+              "credits": [
+                [
+                  "制作者",
+                  "岡本太郎"
+                ]
+              ]
+            },
+            {
+              "title": "大屋根リングの木材 → 石川県珠洲市",
+              "note": "令和6年能登半島地震の復興公営住宅（仮称・大谷町団地）での活用事業。",
+              "source_url": "https://www.city.suzu.lg.jp/soshiki/5/23812.html",
+              "source_label": "珠洲市 復興公営住宅整備事業",
+              "years": [
+                2025
+              ],
+              "group": "横浜会場外への再利用",
+              "place": "suzu",
+              "status": "整備事業",
+              "additionalSources": [
+                [
+                  "https://www.city.suzu.lg.jp/soshiki/5/23812.html",
+                  "再利用事業の発表"
+                ]
+              ],
+              "id": "suzu-housing",
+              "origin": "大屋根リング木材",
+              "destination": "珠洲市大谷町の復興公営住宅整備事業",
+              "genre": "materials",
+              "method": "部材の再利用"
+            },
+            {
+              "title": "万博の展示物 → 関西3空港",
+              "note": "大阪・関西万博の展示物や作品を関西国際空港・大阪国際空港（伊丹）・神戸空港へ。空港ごとの作品と展示場所は運営元の案内を参照。",
+              "source_url": "https://www.kansai-airports.co.jp/special/expo-legacy-project/",
+              "source_label": "関西エアポート 万博レガシー展示案内",
+              "years": [
+                2025
+              ],
+              "group": "横浜会場外への再利用",
+              "id": "airports",
+              "origin": "大阪・関西万博の展示物",
+              "destination": "関西国際空港・大阪国際空港（伊丹）・神戸空港",
+              "genre": "exhibits",
+              "method": "展示の再利用",
+              "status": "空港ごとの案内を参照"
+            },
+            {
+              "title": "鉄鋼館 → EXPO’70パビリオン",
+              "note": "1970年の出展館を、万博記念公園の博覧会記念館として活用。",
+              "source_url": "https://www.expo70-park.jp/facility/watchlearn/other-07/",
+              "years": [
+                1970
+              ],
+              "status": "公開中",
+              "place": "suita",
+              "id": "steel",
+              "origin": "鉄鋼館",
+              "destination": "EXPO’70パビリオン",
+              "genre": "architecture",
+              "method": "現地保存",
+              "additionalSources": [
+                [
+                  "https://www.expo70-park.jp/info/76844/",
+                  "文化財登録の発表"
+                ]
+              ]
+            },
+            {
+              "title": "ラオス館 → 昭和寺",
+              "note": "大阪万博のラオス館を長野県へ移設し、寺院として活用。",
+              "source_url": "https://www.expo70-park.jp/cause/expo/laos/",
+              "years": [
+                1970
+              ],
+              "status": "移設済み",
+              "place": "suwa",
+              "additionalSources": [
+                [
+                  "https://news.1242.com/article/191641",
+                  "所在地の出典"
+                ]
+              ],
+              "id": "laos",
+              "origin": "ラオス館",
+              "destination": "長野県諏訪市・昭和寺",
+              "genre": "architecture",
+              "method": "建物の移設"
+            },
+            {
+              "title": "いのち球モニュメント → 万博記念公園",
+              "note": "2025年の展示作品を、1970年の会場跡にある大地の池北側へ移設。",
+              "source_url": "https://www.expo70-park.jp/facility/watchlearn/inochidama/",
+              "years": [
+                2025
+              ],
+              "status": "公開中",
+              "place": "suita",
+              "id": "inochidama",
+              "origin": "いのち球モニュメント",
+              "destination": "万博記念公園・大地の池北側",
+              "genre": "exhibits",
+              "method": "展示の再利用"
+            },
+            {
+              "id": "ring-site",
+              "title": "大屋根リングの一部",
+              "origin": "大屋根リング",
+              "destination": "夢洲の会場跡",
+              "note": "北東側の一部を記念公園で保存・活用する計画。",
+              "years": [
+                2025
+              ],
+              "genre": "architecture",
+              "method": "現地保存",
+              "status": "保存計画",
+              "source_url": "https://www.city.osaka.lg.jp/seisakukikakushitsu/page/0000673022.html",
+              "source_label": "大阪市の継承計画",
+              "place": "yumeshima"
+            },
+            {
+              "id": "portugal-window",
+              "title": "《A JANELA（窓）》",
+              "origin": "ポルトガル館のタイル作品",
+              "destination": "INAXライブミュージアム",
+              "note": "常設の屋外展示。冬季の観覧条件は施設の案内を確認。",
+              "years": [
+                2025
+              ],
+              "genre": "exhibits",
+              "method": "展示の再利用",
+              "status": "公開中",
+              "source_url": "https://newsroom.lixil.com/ja/2025112002",
+              "source_label": "LIXIL 受贈発表",
+              "place": "tokoname",
+              "additionalSources": [
+                [
+                  "https://livingculture.lixil.com/ilm/information/winterprotection/",
+                  "冬季の観覧案内"
+                ]
+              ],
+              "credits": [
+                [
+                  "制作者",
+                  "ディオゴ・マシャード"
+                ],
+                [
+                  "受入先",
+                  "INAXライブミュージアム"
+                ]
+              ]
+            },
+            {
+              "id": "ehime-ring",
+              "title": "全国植樹祭での木材活用",
+              "origin": "大屋根リング木材",
+              "destination": "第76回全国植樹祭えひめ2026（今治市）",
+              "note": "今治市の式典に活用。開催当日の記録を参照。",
+              "years": [
+                2025
+              ],
+              "genre": "materials",
+              "method": "部材の再利用",
+              "status": "期間終了",
+              "source_url": "https://www.pref.ehime.jp/page/164132.html",
+              "source_label": "愛媛県の開催記録",
+              "place": "imabari",
+              "additionalSources": [
+                [
+                  "https://www.pref.ehime.jp/page/125784.html",
+                  "愛媛県の連携発表"
+                ]
+              ]
+            },
+            {
+              "id": "yao-ring",
+              "title": "八尾市の学校展示計画",
+              "origin": "大屋根リング木材",
+              "destination": "八尾市の学校など",
+              "note": "展示用に加工し、市立小中学校などで活用する計画。",
+              "years": [
+                2025
+              ],
+              "genre": "materials",
+              "method": "部材の再利用",
+              "status": "計画公表",
+              "source_url": "https://www.city.yao.osaka.jp/_res/projects/default_project/_page_/001/023/310/080521oyane.pdf#page=1",
+              "source_label": "八尾市の発表・1ページ",
+              "place": "yao"
+            },
+            {
+              "id": "yao-jelly",
+              "title": "クラゲ館の記帳台",
+              "origin": "クラゲ館の記帳台",
+              "destination": "八尾市役所（展示記録）",
+              "note": "市の発表資料に、市役所での展示風景を掲載。",
+              "years": [
+                2025
+              ],
+              "genre": "exhibits",
+              "method": "展示の再利用",
+              "status": "展示記録",
+              "source_url": "https://www.city.yao.osaka.jp/_res/projects/default_project/_page_/001/023/310/080521oyane.pdf#page=2",
+              "source_label": "八尾市の発表・2ページ",
+              "place": "yao"
+            },
+            {
+              "id": "dutch",
+              "title": "オランダ館「A New Dawn」",
+              "origin": "オランダパビリオン",
+              "destination": "パソナグループ（淡路島）",
+              "note": "譲渡契約を締結し、社員向けオフィスとして活用する計画。",
+              "years": [
+                2025
+              ],
+              "genre": "architecture",
+              "method": "建物の移設",
+              "status": "譲渡契約締結",
+              "source_url": "https://www.pasonagroup.co.jp/news/tabid312.html?dispmid=821&itemid=5794",
+              "source_label": "パソナグループの発表",
+              "place": "awaji",
+              "credits": [
+                [
+                  "受入先",
+                  "パソナグループ"
+                ]
+              ]
+            },
+            {
+              "id": "fukui",
+              "title": "フクイラプトルの実物大模型など",
+              "origin": "関西パビリオン 福井県ゾーン",
+              "destination": "福井県こども家族館",
+              "note": "実物大模型や発掘体験、VR展示を県内施設で再開。",
+              "years": [
+                2025
+              ],
+              "genre": "exhibits",
+              "method": "展示の再利用",
+              "status": "公開中",
+              "source_url": "https://www.pref.fukui.lg.jp/doc/brandeigyou/afterexpo2025.html",
+              "source_label": "福井県の公開案内",
+              "place": "oi"
+            },
+            {
+              "id": "ishigaki-cat",
+              "title": "イリオモテヤマネコ像",
+              "origin": "フランス館のイリオモテヤマネコ像",
+              "destination": "石垣市730交差点前",
+              "note": "竹富町が交差点前への設置を公表。",
+              "years": [
+                2025
+              ],
+              "genre": "exhibits",
+              "method": "展示の再利用",
+              "status": "設置済み",
+              "source_url": "https://www.town.taketomi.lg.jp/administration/1761005688/france006/",
+              "source_label": "竹富町の設置発表",
+              "place": "ishigaki"
+            },
+            {
+              "id": "fanuc",
+              "title": "null²のロボットアーム",
+              "origin": "null²のロボットアーム（ご神体）",
+              "destination": "ファナック（山梨県忍野村）",
+              "note": "協会の移設先資料に掲載。",
+              "years": [
+                2025
+              ],
+              "genre": "exhibits",
+              "method": "展示の再利用",
+              "status": "活用資料に掲載",
+              "source_url": "https://www.meti.go.jp/shingikai/mono_info_service/results_verification/pdf/002_s09_00.pdf",
+              "source_label": "経産省 成果検証委員会・参考資料9",
+              "place": "yamanashi"
+            },
+            {
+              "id": "blue-bangkok",
+              "title": "BLUE OCEAN DOME A・B",
+              "origin": "BLUE OCEAN DOMEのドームA・B",
+              "destination": "タイ・バンコク（Asiatique The Riverfront）",
+              "note": "出展協力企業がバンコクへの移設計画を公表。",
+              "years": [
+                2025
+              ],
+              "genre": "architecture",
+              "method": "建物の移設",
+              "status": "移設計画",
+              "source_url": "https://mail.saraya.world/news/after-the-expo-the-blue-ocean-dome-heads-to-bangkok-and-metz",
+              "source_label": "サラヤの移設発表",
+              "area": "国外"
+            },
+            {
+              "id": "blue-metz",
+              "title": "BLUE OCEAN DOME C",
+              "origin": "BLUE OCEAN DOMEのドームC",
+              "destination": "フランス・メス（Centre Pompidou-Metz）",
+              "note": "受入施設の2027年プログラムに掲載。",
+              "years": [
+                2025
+              ],
+              "genre": "architecture",
+              "method": "建物の移設",
+              "status": "2027年プログラムに掲載",
+              "source_url": "https://api.centrepompidou-metz.fr/files/921c1878/dpprog27_avp_en.pdf#page=43",
+              "source_label": "受入施設の2027年プログラム・43ページ",
+              "area": "国外",
+              "additionalSources": [
+                [
+                  "https://mail.saraya.world/news/after-the-expo-the-blue-ocean-dome-heads-to-bangkok-and-metz",
+                  "サラヤの発表"
+                ]
+              ],
+              "credits": [
+                [
+                  "設計",
+                  "坂茂"
+                ]
+              ]
+            }
+          ],
+          "mapSources": [
+            [
+              "https://www.expo2025.or.jp/expo-map-index/main-facilities/grandring/",
+              "協会の大屋根リング木材譲渡先マップ"
+            ],
+            [
+              "https://www.meti.go.jp/shingikai/mono_info_service/results_verification/pdf/002_s09_00.pdf",
+              "経産省の参考資料9"
+            ],
+            [
+              "https://www.naturalearthdata.com/about/terms-of-use/",
+              "地図データ Natural Earth"
+            ]
           ]
         }
       },
@@ -9455,7 +9968,43 @@ window.EXPO_DATA = {
             "source_url": "https://expo2027yokohama.or.jp/tickets-index/"
           }
         }
-      ]
+      ],
+      "internationalPavilions": {
+        "exhibits": [
+          {
+            "title": "イタリア",
+            "note": "循環型経済をテーマとするパビリオンの出展を発表。",
+            "url": "https://ambtokyo.esteri.it/it/news/dall_ambasciata/2026/07/comunicato-stampa-green-x-expo-2027-yokohama-litalia-firma-il-contratto-ufficiale-di-partecipazione-nel-segno-delleconomia-circolare/",
+            "label": "在日イタリア大使館"
+          },
+          {
+            "title": "カタール",
+            "note": "文化遺産と持続可能性をテーマにしたパビリオンを発表。",
+            "url": "https://qna.org.qa/en/news/news-details?date=9%2F12%2F2026&id=official-qatar-pavilion-to-blend-heritage-innovation-and-sustainability-at-expo-2027-yokohama",
+            "label": "カタール国営通信"
+          }
+        ],
+        "participation": [
+          {
+            "title": "参加表明を公表した国・国際機関",
+            "note": "2026年12月25日に協会が公表対象を更新。",
+            "url": "https://expo2027yokohama.or.jp/news/detail/001804.html",
+            "label": "GREEN×EXPO協会"
+          },
+          {
+            "title": "外務省の参加表明一覧",
+            "note": "対外公表の準備が整った国・国際機関を掲載。",
+            "url": "https://www.mofa.go.jp/mofaj/ecm/epc/pagew_000001_01820.html",
+            "label": "外務省"
+          },
+          {
+            "title": "韓国",
+            "note": "協会が正式参加契約の締結を発表。",
+            "url": "https://expo2027yokohama.or.jp/en/news/detail/001074.html",
+            "label": "GREEN×EXPO協会"
+          }
+        ]
+      }
     },
     "pavilionSourceNews": [
       {
@@ -11494,203 +12043,265 @@ window.EXPO_DATA = {
     return facts;
   }
 
+  var openLegacyRoute;
+
   function renderExpoLegacy(container, data) {
-    const groups = data.groups
-    const allEntries = [...groups.flatMap(group => group.entries), ...data.newEntries]
-    const browser = el("div", "expo-legacy-browser")
-    const tabList = el("div", "tabs")
-    tabList.setAttribute("role", "tablist")
-    tabList.setAttribute("aria-label", "EXPOlegacyの開催年と地図")
-    const panel = el("div")
-    panel.id = "legacy-panel"
-    panel.setAttribute("role", "tabpanel")
-    panel.tabIndex = 0
-    const tabs = ["1970", "2025", "2027", "map"].map(view => {
-      const tab = el("button", "", view === "map" ? "地図" : view)
-      tab.type = "button"
-      tab.id = "legacy-tab-" + view
-      tab.dataset.view = view
-      tab.setAttribute("role", "tab")
-      tab.setAttribute("aria-controls", panel.id)
-      return tab
-    })
-    tabList.append(...tabs)
-    browser.append(tabList, panel)
-    container.replaceChildren(browser)
+    const { locations, records, themes } = data;
+    const views = ["1970", "2025", "2027", "map"];
+    const labels = [["", "すべて"], ["architecture", "施設・建築"], ["food", "食・店舗"],
+      ["exhibits", "展示・モニュメント"], ["materials", "資材・部材"]];
+    const width = 650;
+    const height = 450;
+    const browser = el("div", "expo-legacy-browser");
+    const tabs = el("div", "tabs");
+    tabs.setAttribute("aria-label", "EXPOlegacy");
+    const panels = views.map(function (view) {
+      const tab = el("button", "", view);
+      tab.type = "button";
+      tabs.appendChild(tab);
+      const panel = el("div");
+      panel.id = "legacy-page-" + view;
+      return panel;
+    });
+    browser.append(tabs, ...panels);
+    container.replaceChildren(browser);
+    const selectTab = connectTabs(tabs, panels, "legacy-tab", false);
+    const panel = panels[3];
 
-    const baseMap = "https://www.naturalearthdata.com/about/terms-of-use/"
-    const offsets = { suwa:[-3,-1], yokohama:[9,4], suita:[-10,4], suzu:[-16,-8] }
-    let active = "2027", mapYear = "", selectedPlace = "yokohama"
-
-    function button(label,click,className="") {
-      const node=el("button",className,label)
-      node.type="button"
-      node.addEventListener("click",click)
-      return node
+    function linkTo(route, text) {
+      const link = el("a", "", text);
+      link.href = "#legacy-" + route;
+      return link;
     }
-    function record(entry, withMapLink) {
-      const item=el("article","record")
-      const tags = el("div", "tags")
-      if (entry.type) tags.append(el("span", "tag", entry.type))
-      if (entry.status) {
-        const status = el("span", "tag status", entry.status)
-        status.dataset.ready = String(["移設済み", "公開中", "搬入済み", "就任"].includes(entry.status))
-        tags.append(status)
+    function sources(links) {
+      const row = el("div", "sources");
+      for (const [url, label] of links) {
+        const link = sourceLink(url, label);
+        if (link) row.appendChild(link);
       }
-      if (tags.childElementCount) item.append(tags)
-      const title=el("h3")
-      title.append(sourceLink(entry.source_url, entry.title, entry.source_label) || entry.title)
-      const location=data.locations[entry.place]
-      const actions=el("div","sources")
-      for (const [url, label] of entry.additionalSources || []) {
-        const link = sourceLink(url, label)
-        if (link) actions.append(link)
+      return row;
+    }
+    for (const [index, year] of views.slice(0, 3).entries()) {
+      const theme = themes[year];
+      const facts = overviewFactList([["会期", ...dateRange(...theme.dates)], ["会場", theme.venue], ["区分", theme.classification]]);
+      const list = el("ul", "legacy-related");
+      for (const record of theme.records) {
+        const item = el("li");
+        item.appendChild(linkTo("item-" + record, records.find(entry => entry.id === record).title));
+        list.appendChild(item);
       }
+      panels[index].append(el("h3", "watchboard-subheading", theme.title), facts,
+        el("p", "", theme.note), sources(theme.links), el("h4", "", "mapの関連項目"), list, linkTo("map", "mapを開く"));
+    }
+
+    const filters = el("div", "legacy-filters");
+    const genres = el("div", "legacy-genres");
+    genres.setAttribute("role", "group");
+    genres.setAttribute("aria-label", "ジャンル");
+    let genre = "";
+    let place = "";
+    const genreButtons = labels.map(function ([value, name]) {
+      const button = el("button", "", name);
+      button.type = "button";
+      button.addEventListener("click", function () { genre = value; clearPlace(); });
+      genres.appendChild(button);
+      return [value, button];
+    });
+    const method = filter("継承方法", records.map(record => record.method));
+    const status = filter("公開・移設の状況", records.map(record => record.status));
+    const year = filter("開催年", records.flatMap(record => record.years.map(String)).sort());
+    const geography = filter("所在地", ["国内", "国外", "複数・位置未掲載"]);
+    const count = el("p", "map-note");
+    count.setAttribute("role", "status");
+    const map = el("div", "legacy-map legacy-proportional-map");
+    const canvas = el("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    canvas.setAttribute("aria-hidden", "true");
+    const pins = el("div", "pins");
+    map.append(canvas, pins);
+    const mapColumn = el("div");
+    mapColumn.append(map, el("p", "map-note", "ピンは所在地の目安。南西諸島は右下の小地図に表示。"),
+      sources(data.mapSources));
+    const guide = el("label", "legacy-places", "表示する場所");
+    const locationsSelect = el("select");
+    guide.appendChild(locationsSelect);
+    const detail = el("div", "map-detail");
+    const side = el("div");
+    side.append(guide, detail);
+    const body = el("div", "map-body");
+    body.append(mapColumn, side);
+    panel.append(el("h3", "watchboard-subheading", "保存先・移設先"), genres, filters, count, body);
+
+    function options(select, values, allLabel) {
+      select.replaceChildren(...[["", allLabel], ...values].map(function ([value, label]) {
+        const option = el("option", "", label);
+        option.value = value;
+        return option;
+      }));
+    }
+    function filter(title, values) {
+      const field = el("label", "", title);
+      const select = el("select");
+      options(select, [...new Set(values)].map(value => [value, value]), "すべて");
+      select.addEventListener("change", clearPlace);
+      field.appendChild(select);
+      filters.appendChild(field);
+      return select;
+    }
+    function clearPlace() {
+      place = "";
+      paint();
+    }
+    function district(entry) {
+      if (entry.area === "国外") return "国外";
+      return locations[entry.place] ? "国内" : "複数・位置未掲載";
+    }
+    function card(entry) {
+      const article = el("article", "record");
+      const heading = el("h4", "", entry.title);
+      heading.tabIndex = -1;
+      heading.id = "legacy-record-" + entry.id;
+      const tags = el("div", "tags");
+      for (const value of entry.years) {
+        tags.appendChild(themes[value] ? linkTo(String(value), value + "年") : el("span", "tag", value + "年"));
+      }
+      tags.append(el("span", "tag", entry.method), el("span", "tag status", entry.status));
+      const refs = sources([[entry.source_url, entry.source_label || "原典"], ...(entry.additionalSources || [])]);
       for (const [id, label] of entry.links || []) {
-        const link = el("a", "", label)
-        link.href = "#" + id
-        actions.append(link)
+        const link = el("a", "", label);
+        link.href = "#" + id;
+        refs.appendChild(link);
       }
-      if (withMapLink && location) actions.append(button("地図で見る",() => {
-        mapYear=""
-        selectedPlace=entry.place
-        show("map",true)
-      }))
-      item.append(title, el("p", "", entry.note))
-      if (location) item.append(el("p", "place", location.label + " · " + location.site))
-      if (actions.childElementCount) item.append(actions)
-      return item
+      refs.appendChild(linkTo("item-" + entry.id, "この項目へのリンク"));
+      article.append(tags, heading, overviewFactList([
+        ["元の展示・資材", entry.origin], ["移設・活用先", entry.destination], ...(entry.credits || [])
+      ]), el("p", "", entry.note), refs);
+      return article;
     }
-    function comparison() {
-      const block=el("div","compare")
-      const text=el("p","","1970年の大阪万博でも会場の大屋根が使われ、その一部が万博記念公園に残る。2025年の大屋根リングから2027年のKAJIMA TREEへは、木材の再利用が公表されている。 ")
-      text.append(sourceLink("https://www.expo70-park.jp/info/76844/", "1970年の大屋根")," · ",
-        sourceLink("https://expo2027yokohama.or.jp/news/detail/001777.html", "2027年の再利用"))
-      block.append(el("h3","","共通点 · 会場の景観を形づくる大屋根"),text)
-      return block
+    function project(x, y) {
+      if (x < 205 && y > 380) return [x * .73 + 445, (y - 380) * .73 + 352];
+      return [x * .81 + 72, y * 1.19 + 8];
     }
-    function renderYear(year) {
-      const theme=data.themes[year]
-      const intro=el("div","intro")
-      intro.append(el("h2","",theme.title),el("p","",theme.note))
-      const cards=el("div","cards")
-      for (const group of groups) {
-        const records = group.entries.filter(entry => entry.years.includes(Number(year)))
-        if (records.length) cards.append(el("h3", "legacy-group-title", group.title), ...records.map(entry => record(entry, true)))
+    function draw(markers) {
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = "#1b322a";
+      ctx.fillRect(441, 325, 172, 111);
+      ctx.strokeStyle = "#789889";
+      ctx.strokeRect(441.5, 325.5, 171, 110);
+      ctx.fillStyle = "#e1ece5";
+      ctx.font = "15px sans-serif";
+      ctx.fillText("南西諸島", 452, 348);
+      ctx.fillStyle = "#426451";
+      for (const ring of data.mapRings) {
+        ctx.beginPath();
+        ring.forEach(function ([x, y], index) {
+          const coords = project(x, y);
+          if (index) ctx.lineTo(...coords);
+          else ctx.moveTo(...coords);
+        });
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
       }
-      cards.append(...data.newEntries.filter(entry => entry.years.includes(Number(year))).map(entry => record(entry, true)))
-      panel.replaceChildren(intro,cards,comparison())
-    }
-    function drawMap(canvas, places) {
-      const context=canvas.getContext("2d")
-      context.fillStyle="#203d2f"
-      context.strokeStyle="#5b7764"
-      context.lineWidth=1
-      for(const ring of data.mapRings) {
-        context.beginPath()
-        ring.forEach(([x,y],i)=>i===0 ? context.moveTo(x,y) : context.lineTo(x,y))
-        context.closePath()
-        context.fill()
-        context.stroke()
-      }
-      context.strokeStyle="#8cab98"
-      for(const id of places) {
-        const {x,y}=data.locations[id]
-        const [dx,dy]=offsets[id]
-        context.beginPath()
-        context.moveTo(x*6.6,y*5.1)
-        context.lineTo((x+dx)*6.6,(y+dy)*5.1)
-        context.stroke()
+      for (const [x, y, dx, dy] of markers) {
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + dx, y + dy);
+        ctx.stroke();
       }
     }
-    function renderMap() {
-      const entries=allEntries.filter(entry => entry.place && (!mapYear || entry.years.includes(Number(mapYear))))
-      const places=Object.keys(data.locations).filter(id=>entries.some(entry=>entry.place===id))
-      if (!places.includes(selectedPlace)) selectedPlace=places[0]
-      const controls=el("div","map-tools")
-      const yearField=el("label","","開催年")
-      const years=el("select")
-      years.setAttribute("aria-label","開催年")
-      for(const [value,label] of [["","すべて"],["1970","1970"],["2025","2025"],["2027","2027"]]) {
-        const option=el("option","",label)
-        option.value=value
-        years.appendChild(option)
+    const offsets = {
+      suita: [11, -24], yumeshima: [-27, -7], yao: [12, 24], tsurumi: [29, -10],
+      awaji: [-31, 15], oi: [-11, -20], nagakute: [18, -10], tokoname: [21, 15],
+      suwa: [-7, -25], yamanashi: [-2, 15], yokohama: [11, 11], suzu: [-12, -11]
+    };
+    function paint() {
+      const matches = records.filter(function (entry) {
+        return (!genre || entry.genre === genre) && (!method.value || entry.method === method.value) &&
+          (!status.value || entry.status === status.value) && (!year.value || entry.years.includes(Number(year.value))) &&
+          (!geography.value || geography.value === district(entry));
+      });
+      for (const [value, button] of genreButtons) button.setAttribute("aria-pressed", String(value === genre));
+      const keys = Object.keys(locations).filter(id => matches.some(entry => entry.place === id));
+      const choices = keys.map((id, i) => [id, (i + 1) + " " + locations[id].label + "・" + locations[id].site]);
+      for (const value of ["国外", "複数・位置未掲載"]) {
+        if (matches.some(entry => district(entry) === value)) choices.push([value, value]);
       }
-      years.value=mapYear
-      years.addEventListener("change",()=>{
-        mapYear=years.value
-        renderMap()
-        panel.querySelector("select").focus({preventScroll:true})
-      })
-      yearField.appendChild(years)
-      controls.append(el("h2","","全国の保存先・移設先"),yearField)
-      const mapColumn=el("div")
-      const map=el("div","legacy-map")
-      const canvas=el("canvas")
-      canvas.width=660
-      canvas.height=510
-      canvas.setAttribute("aria-hidden","true")
-      const pins=el("div","pins")
-      map.append(canvas,pins)
-      const mapNote=el("p","map-note","所在地を掲載している主な施設・事業地を表示。ピンは位置の目安。地図データ ")
-      mapNote.append(sourceLink(baseMap, "Natural Earth"))
-      mapColumn.append(map,mapNote)
-      const body=el("div","map-body")
-      const side=el("div")
-      const list=el("div","locations")
-      list.setAttribute("aria-label","所在地から選ぶ")
-      const detail=el("div","map-detail")
-      detail.setAttribute("aria-live","polite")
-      const controlsByPlace=[]
-      function select(id) {
-        selectedPlace=id
-        controlsByPlace.forEach(([key,pin,choice])=>{
-          for(const node of [pin,choice]) node.setAttribute("aria-pressed",String(key===id))
-        })
-        detail.replaceChildren(el("h3","",data.locations[id].site),
-          ...entries.filter(entry=>entry.place===id).map(entry=>record(entry,false)))
+      options(locationsSelect, choices, "一致するすべての項目");
+      if (!choices.some(([id]) => id === place)) place = "";
+      locationsSelect.value = place;
+      const visible = matches.filter(entry => !place || entry.place === place || district(entry) === place);
+      count.textContent = matches.length + "件" + (place ? "・選択した場所に" + visible.length + "件" : "");
+      detail.replaceChildren(...(visible.length ? visible.map(card) : [el("p", "state", "該当する項目なし")]));
+      const markers = [];
+      pins.replaceChildren();
+      keys.forEach(function (id, index) {
+        const point = locations[id];
+        const [x, y] = project(point.x * 6.6, point.y * 5.1);
+        const [dx, dy] = offsets[id] || [0, 0];
+        markers.push([x, y, dx, dy]);
+        const pin = el("button", "pin");
+        pin.type = "button";
+        pin.dataset.location = id;
+        pin.appendChild(el("span", "", String(index + 1)));
+        pin.setAttribute("aria-label", choices[index][1]);
+        pin.setAttribute("aria-pressed", String(id === place));
+        pin.style.left = (x + dx) * 100 / width + "%";
+        pin.style.top = (y + dy) * 100 / height + "%";
+        pin.addEventListener("click", function () {
+          place = place === id ? "" : id;
+          paint();
+          pins.querySelector('[data-location="' + id + '"]').focus({ preventScroll: true });
+        });
+        pins.appendChild(pin);
+      });
+      draw(markers);
+    }
+    locationsSelect.addEventListener("change", function () { place = locationsSelect.value; paint(); });
+    paint();
+    openLegacyRoute = function (view, id) {
+      const item = records.find(entry => entry.id === id);
+      if (item) {
+        genre = "";
+        for (const select of [method, status, year, geography]) select.value = "";
+        place = item.place || district(item);
+        paint();
       }
-      places.forEach((id,index)=>{
-        const place=data.locations[id]
-        const [dx,dy]=offsets[id]
-        const pin=button("",()=>select(id),"pin")
-        pin.append(el("span","",String(index+1)))
-        pin.setAttribute("aria-label",place.label+" "+place.site)
-        pin.style.left=(place.x+dx)+"%"
-        pin.style.top=(place.y+dy)+"%"
-        const choice=button((index+1)+" "+place.label,()=>select(id))
-        pins.appendChild(pin)
-        list.appendChild(choice)
-        controlsByPlace.push([id,pin,choice])
-      })
-      select(selectedPlace)
-      drawMap(canvas,places)
-      side.append(list,detail)
-      body.append(mapColumn,side)
-      panel.replaceChildren(controls,body)
+      selectTab(views.indexOf(view));
+      const target = item ? document.getElementById("legacy-record-" + item.id) : tabs.children[views.indexOf(view)];
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: "nearest" });
+    };
+  }
+
+  function renderPavilionDirectory(container, sections, onPavilionChange) {
+    const international = sections.watchboard.internationalPavilions;
+    const tabs = el("div", "international-tabs");
+    tabs.setAttribute("aria-label", "パビリオンの案内");
+    for (const label of ["施設一覧", "国際出展"]) {
+      const tab = el("button", "", label);
+      tab.type = "button";
+      tabs.appendChild(tab);
     }
-    function show(view,focus=false) {
-      active=view
-      tabs.forEach(tab=>{
-        const selected=tab.dataset.view===active
-        tab.setAttribute("aria-selected",String(selected))
-        tab.tabIndex=selected?0:-1
-      })
-      panel.setAttribute("aria-labelledby","legacy-tab-"+view)
-      if(view==="map") renderMap()
-      else renderYear(view)
-      if (focus) tabs.find(tab => tab.dataset.view === view).focus()
+    const domestic = el("div");
+    domestic.id = "pavilion-domestic";
+    const countries = el("div", "international-entries");
+    countries.id = "pavilion-international";
+    container.replaceChildren(tabs, domestic, countries);
+    const selectFacility = renderWatchboardPavilions(domestic, sections, onPavilionChange);
+    const selectTab = connectTabs(tabs, [domestic, countries], "pavilion-view", false);
+    function group(title, entries) {
+      countries.append(el("h3", "watchboard-subheading", title),
+        overviewFactList(entries.map(entry => [
+          entry.title, entry.note, sourceLink(entry.url, entry.label) || ""
+        ])));
     }
-    tabs.forEach((tab,index)=>{
-      tab.addEventListener("click",()=>show(tab.dataset.view))
-      tab.addEventListener("keydown",event=>{
-        const destinations={ArrowLeft:(index+tabs.length-1)%tabs.length,ArrowRight:(index+1)%tabs.length,Home:0,End:tabs.length-1}
-        if(!Object.hasOwn(destinations,event.key))return
-        event.preventDefault()
-        show(tabs[destinations[event.key]].dataset.view,true)
-      })
-    })
-    show(active)
+    group("展示内容を発表した出展", international.exhibits);
+    group("参加表明・参加契約", international.participation);
+    return function (entry) { selectTab(0); selectFacility(entry); };
   }
 
   function renderBloomingSchedule(container, tab, sources, today) {
@@ -12211,7 +12822,7 @@ window.EXPO_DATA = {
           renderBloomingSchedule(container, data.sections.watchboard.relatedTabs.blooming, data.sections.survey.sources, today);
         } else if (data.sections.watchboard?.relatedTabs?.[section.id]) {
           var related = data.sections.watchboard.relatedTabs[section.id];
-          if (related.groups) renderExpoLegacy(container, related);
+          if (related.records) renderExpoLegacy(container, related);
           else container.replaceChildren(overviewFactList(related.entries.map(function (entry) {
             return [sourceLink(entry.source_url, entry.title, entry.source_label) || entry.title, entry.note];
           })));
@@ -14362,7 +14973,7 @@ DATA.marks.forEach(function(m){
 
   function renderSection(container, id, sections, onPavilionChange) {
     if (id === "pavilions" && watchboardMode) {
-      return renderWatchboardPavilions(container, sections, onPavilionChange);
+      return renderPavilionDirectory(container, sections, onPavilionChange);
     }
     var groups;
     if (id === "calendar") {
@@ -14594,6 +15205,12 @@ DATA.marks.forEach(function(m){
     function fromHash() {
       var hash = location.hash.slice(1);
       if (hash === "main") return;
+      const legacyRoute = /^legacy-(?:(map|1970|2025|2027)|item-([a-z0-9-]+))$/.exec(hash);
+      if (legacyRoute && openLegacyRoute) {
+        select("expo-legacy");
+        openLegacyRoute(legacyRoute[1] || "map", legacyRoute[2]);
+        return;
+      }
       var place = watchboardMode && /^map-place-([a-z0-9-]+)$/.exec(hash);
       if (place) {
         select("venue-map");
